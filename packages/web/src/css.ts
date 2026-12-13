@@ -502,7 +502,6 @@ const tabbed = [
 
 const TB = `[data-slot="toolbar"]`;
 const rod = `[data-slot="toolbar-separator"]`;
-const boxes = `[data-slot="segmented-control"]`;
 
 /** A separator runs across its toolbar: it stands up in a row and lies down in a column. */
 const toolbars = [
@@ -511,18 +510,7 @@ const toolbars = [
   `${TB} ${rod}{flex:none;align-self:stretch;background-color:${ref("color", toolbar.separator)}}`,
   `${TB} ${rod}[data-orientation="vertical"]{width:1px}`,
   `${TB} ${rod}[data-orientation="horizontal"]{height:1px}`,
-  ...sizes.flatMap((size) => {
-    const here = `${TB}[data-size="${size}"]`;
-    const room = px(clearance(size));
-    return [
-      `${here} ${rod}{margin:${room}}`,
-      ...orientations.flatMap((orientation) => {
-        const [before, after] = orientation === "horizontal" ? ["left", "right"] : ["top", "bottom"];
-        const row = `${here}[data-orientation="${orientation}"]`;
-        return [`${row}>${rod}+${boxes}{margin-${before}:${room}}`, `${row}>${boxes}:has(+${rod}){margin-${after}:${room}}`];
-      }),
-    ];
-  }),
+  ...sizes.map((size) => `${TB}[data-size="${size}"] ${rod}{margin:${px(clearance(size))}}`),
 ];
 
 export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...menus, ...selects, ...tooltips, ...popovers, ...choices, ...dialogs, ...toasts, ...tabbed, ...toolbars].join("\n");
