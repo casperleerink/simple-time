@@ -1,7 +1,13 @@
-import { type Color, font, type Space, type Text, text } from "./tokens";
+import { type Color, font, type Space, type Text, text, type Weight } from "./tokens";
 
 /** How a control is painted: its fill, the colour of its text and icons, and the line around it. */
 export type Look = { fill?: Color; text: Color; edge?: Color };
+
+/** A line of text beside a control. */
+export type Words = { text: Text; weight: Weight; color: Color };
+
+/** The name of a control, shown beside it. It is quiet, so that the value is the bright thing. */
+export const caption = { text: "label", weight: "medium", color: "textSecondary" } as const satisfies Words;
 
 /** The measures of one control, in points. */
 export type Box = { height: number; padX: number; gap: number; labelPad: number; text: Text; icon: number };

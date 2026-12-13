@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { type ButtonVariant, button, type ControlSize, control, field, font } from "@system/core";
+import { type ButtonVariant, button, type ControlSize, control, field, font, type KnobSize, knob } from "@system/core";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button, IconButton, SegmentedControl, systemCss, TextField } from "../src";
+import { Button, IconButton, Knob, SegmentedControl, systemCss, TextField } from "../src";
 
 const sizes = Object.keys(control.sizes) as ControlSize[];
 const variants = Object.keys(button.variants) as ButtonVariant[];
@@ -19,6 +19,7 @@ const galleryCss = `
 .gallery section{display:grid;align-items:center;justify-items:start;gap:var(--space-12) var(--space-24)}
 .gallery .buttons{grid-template-columns:64px repeat(4,max-content)}
 .gallery .segments{grid-template-columns:64px repeat(3,max-content)}
+.gallery .knobs{grid-template-columns:64px repeat(2,max-content);gap:var(--space-16) var(--space-32)}
 .gallery .fields{grid-template-columns:64px repeat(2,240px);align-items:start;justify-items:stretch}
 .gallery .fields .set{display:block}
 .gallery .fields .state{padding-top:30px}
@@ -28,7 +29,7 @@ const galleryCss = `
 
 type Row = { state: string; preview?: string; cells: ReactNode[] };
 
-const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields"; heads: string[]; rows: Row[] }) => (
+const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields" | "knobs"; heads: string[]; rows: Row[] }) => (
   <section className={layout}>
     <h2>{title}</h2>
     <span />
@@ -121,6 +122,23 @@ const fields: Row[] = [
   { state: "Icon", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Tracks" leading="filter" placeholder="Filter tracks" />) },
 ];
 
+const hertz = (value: number) => (value < 1000 ? `${value} Hz` : `${(value / 1000).toFixed(1)} kHz`);
+const decibels = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(1)} dB`;
+
+const dials = (size: KnobSize, disabled?: boolean) => [
+  <Knob key="cutoff" size={size} label="Cutoff" min={20} max={20000} defaultValue={11000} format={hertz} disabled={disabled} />,
+  <Knob key="gain" size={size} label="Gain" min={-24} max={24} step={0.5} defaultValue={6} origin={0} format={decibels} disabled={disabled} />,
+  <Knob key="mix" size={size} label="Mix" min={0} max={100} defaultValue={100} format={(value) => `${value} %`} disabled={disabled} />,
+];
+
+const knobSizes = Object.keys(knob.sizes) as KnobSize[];
+const knobs: Row[] = [
+  { state: "Rest", cells: knobSizes.map((size) => dials(size)) },
+  { state: "Hover", preview: "hover", cells: knobSizes.map((size) => dials(size)) },
+  { state: "Typing", preview: "focus", cells: knobSizes.map((size) => dials(size)) },
+  { state: "Disabled", cells: knobSizes.map((size) => dials(size, true)) },
+];
+
 const layerCss = await Bun.file(new URL(import.meta.resolve("@ui-sdk/core/layer.css"))).text();
 
 const html = `<!doctype html>
@@ -147,6 +165,7 @@ ${renderToStaticMarkup(
       />
     ))}
     <Matrix title="Segmented control" layout="segments" heads={sizes} rows={segments} />
+    <Matrix title="Knob" layout="knobs" heads={knobSizes} rows={knobs} />
     <Matrix title="Text field" layout="fields" heads={[...field.input.sizes]} rows={fields} />
   </main>,
 )}

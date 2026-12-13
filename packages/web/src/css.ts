@@ -12,6 +12,7 @@ import {
   focusOf,
   font,
   icons,
+  knob,
   type Look,
   nested,
   type Radius,
@@ -22,6 +23,7 @@ import {
   type Text,
   text,
   type Weight,
+  type Words,
   weight,
 } from "@system/core";
 
@@ -98,8 +100,8 @@ const buttons = [
 
 const F = `[data-slot="field"]`;
 const G = `[data-slot="input-group"]`;
-const words = (part: string, { text: size, weight: w, color: tone }: { text: Text; weight: Weight; color: Color }) =>
-  `${F} [data-slot="field-${part}"]{margin:0;${type(size, w)};color:${ref("color", tone)}}`;
+const written = ({ text: size, weight: w, color: tone }: Words) => `${type(size, w)};color:${ref("color", tone)}`;
+const words = (part: string, line: Words) => `${F} [data-slot="field-${part}"]{margin:0;${written(line)}}`;
 const invalid = `${F}[data-invalid] ${G}`;
 const typedIn = (group: string, look: Look) => [
   filled(group, look),
@@ -139,5 +141,35 @@ const segments = [
   ...sizes.flatMap((size) => sized(`${S}[data-size="${size}"] ${I}`, nested(size, segmented.inset), segmented.weight)),
 ];
 
+const K = `[data-slot="number-input"][data-knob]`;
+const D = `${K} [data-slot="number-input-scrub-area"]`;
+const V = `${K} [data-part="value"]`;
+const over = (alpha: number) => `color-mix(in srgb,${ref("color", knob.look.text)} ${alpha * 100}%,${ref("color", knob.look.fill)})`;
+const stroke = (tone: Color, width: number) => `fill:none;stroke:${ref("color", tone)};stroke-width:${width};stroke-linecap:round`;
+
+const knobs = [
+  `${K}{display:inline-flex;flex:none;flex-direction:column;align-items:center;gap:${knob.gap}px}`,
+  `${K}[data-disabled]{opacity:${state.disabled}}`,
+  ...Object.entries(knob.sizes).flatMap(([size, { dial, width }]) => [
+    `${K}[data-knob="${size}"]{width:${width}px}`,
+    `${K}[data-knob="${size}"] [data-part="dial"]{width:${dial}px;height:${dial}px}`,
+  ]),
+  `${D}{display:block;border-radius:50%;cursor:ns-resize;touch-action:none;user-select:none}`,
+  `${K} [data-part="dial"]{display:block}`,
+  `${K} [data-part="disc"]{fill:${ref("color", knob.look.fill)}}`,
+  `${D}:hover:not([data-disabled]) [data-part="disc"]{fill:${over(state.hover)}}`,
+  `${K}[data-scrubbing] [data-part="disc"]{fill:${over(state.pressed)}}`,
+  `${K} [data-part="track"]{${stroke(knob.track, knob.arc.stroke)}}`,
+  `${K} [data-part="arc"]{${stroke(knob.look.text, knob.arc.stroke)}}`,
+  `${K} [data-part="pointer"]{${stroke(knob.look.text, knob.pointer.stroke)}}`,
+  `${K} [data-part="caption"]{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${written(knob.label)}}`,
+  `${V}{position:relative;align-self:stretch;border-radius:${ref("radius", knob.value.radius)};text-align:center;white-space:nowrap;cursor:text;${written(knob.value)}}`,
+  `${V}:hover{background-color:${at("currentColor", state.hover)}}`,
+  `${V} input{position:absolute;inset:0;box-sizing:border-box;width:100%;margin:0;padding:0;border:0;outline:0;background:none;color:inherit;font:inherit;text-align:inherit;opacity:0}`,
+  `${V}:has(input:focus-visible) input{opacity:1}`,
+  `${V}:has(input:focus-visible) [data-part="readout"]{visibility:hidden}`,
+  ...outlined(V, { text: knob.value.color }, { focus: ":has(input:focus-visible)" }),
+];
+
 /** The whole system as one stylesheet: the tokens of the core, and each component drawn from its contract. */
-export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments].join("\n");
+export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...knobs].join("\n");
