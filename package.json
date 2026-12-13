@@ -6,7 +6,8 @@
   ],
   "scripts": {
     "check": "tsc -p . && bun test",
-    "gallery": "bun packages/web/gallery/build.tsx"
+    "gallery": "bun packages/web/gallery/build.tsx",
+    "play": "bun packages/web/gallery/play.build.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
