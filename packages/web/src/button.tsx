@@ -13,11 +13,11 @@ type Shared = Omit<ComponentProps<typeof Behavior>, "className" | "style" | "chi
 
 type Drawn = Shared & { children: ReactNode; "data-icon-only"?: ""; "aria-label"?: string };
 
-/** In a bar a button takes its size and its quiet look, and in a toolbar it is one of its stops. */
+/** In a bar a button takes its size and its quiet look, and in a toolbar it is drawn as a toolbar's button so the arrow keys reach it. */
 const Drawn = ({ variant, size, ...rest }: Drawn) => {
   const bar = useBar();
   const look = { "data-variant": variant ?? bar?.variant ?? "secondary", "data-size": size ?? bar?.size ?? "md" };
-  return bar?.stops ? <Behavior {...look} focusableWhenDisabled {...rest} render={<ToolbarButton />} /> : <Behavior {...look} {...rest} />;
+  return bar?.toolbar ? <Behavior {...look} focusableWhenDisabled {...rest} render={<ToolbarButton />} /> : <Behavior {...look} {...rest} />;
 };
 
 export type ButtonProps = Shared & { leading?: IconName; trailing?: IconName; children: string };

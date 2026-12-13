@@ -11,7 +11,7 @@ export const Toolbar = ({ label, size, children, ...rest }: ToolbarProps) => {
   const taken = size ?? around?.size ?? "md";
   return (
     <Behavior aria-label={label} data-size={taken} {...rest}>
-      <Bar size={taken} stops>
+      <Bar size={taken} toolbar>
         {children}
       </Bar>
     </Behavior>

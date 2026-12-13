@@ -23,7 +23,7 @@ export const valueControl = {
 
 export type ValueSize = keyof typeof valueControl.sizes;
 
-/** How long a fader's rail and a meter's bar are, so that the two line up side by side. */
+/** How long a fader's rail and a meter's bar are. A meter keeps the room of half a grip at both ends, so the two line up when they stand side by side from the top. */
 export const lengths = { md: 96, lg: 160 } as const satisfies Record<ValueSize, number>;
 
 export type Orientation = "vertical" | "horizontal";

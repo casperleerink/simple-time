@@ -2,6 +2,8 @@ import { type MeterKind, meter, type Orientation, positionOf, type Range, read, 
 import { Meter as Behavior } from "@ui-sdk/react/meter";
 import type { CSSProperties } from "react";
 
+export type Sized = { orientation?: "vertical"; size?: ValueSize } | { orientation: "horizontal"; size?: undefined };
+
 export type Levels = {
   /** The level of each channel, in the unit of what is measured. */
   levels: readonly number[];
@@ -31,7 +33,8 @@ export const Bars = ({ levels, peaks, kind, range, orientation }: Levels & { kin
   );
 };
 
-export type MeterProps = Levels & { label: string; kind?: MeterKind; size?: ValueSize; orientation?: Orientation };
+/** Upright it has the length of its size; across it fills the width it is given. */
+export type MeterProps = Levels & { label: string; kind?: MeterKind } & Sized;
 
 /** It is read out as the level that is farthest from where the bars start. */
 export const Meter = ({ label, levels, peaks, kind = "level", size = "md", orientation = "vertical" }: MeterProps) => {

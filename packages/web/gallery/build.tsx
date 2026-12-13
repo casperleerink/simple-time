@@ -166,14 +166,14 @@ const strip = (size: ValueSize, disabled?: boolean) => [
   <Meter key="less" size={size} kind="reduction" label="Gain reduction" levels={disabled ? [0] : [-9]} peaks={disabled ? undefined : [-14]} />,
 ];
 
-const across = (size: ValueSize, disabled?: boolean) => (
-  <div key={size} className="stack">
-    <Fader size={size} orientation="horizontal" label="Level" unit="decibel" min={-60} max={6} step={0.1} defaultValue={-12} disabled={disabled} />
-    <Fader size={size} orientation="horizontal" label="Pan" min={-100} max={100} defaultValue={30} origin={0} disabled={disabled} />
-    <Fader size={size} orientation="horizontal" label="Level" unit="decibel" min={-60} max={6} step={0.1} defaultValue={-20} levels={[-9, -15]} peaks={[-3, -8]} disabled={disabled} />
-    <Meter size={size} orientation="horizontal" label="Output" levels={disabled ? [-60, -60] : [-9, -15]} peaks={disabled ? undefined : [-3, -8]} />
-    <Meter size={size} orientation="horizontal" kind="reduction" label="Gain reduction" levels={disabled ? [0] : [-9]} peaks={disabled ? undefined : [-14]} />
-    <Meter size={size} orientation="horizontal" kind="share" label="Load" levels={disabled ? [0] : [38]} />
+const across = (disabled?: boolean) => (
+  <div className="stack">
+    <Fader orientation="horizontal" label="Level" unit="decibel" min={-60} max={6} step={0.1} defaultValue={-12} disabled={disabled} />
+    <Fader orientation="horizontal" label="Pan" min={-100} max={100} defaultValue={30} origin={0} disabled={disabled} />
+    <Fader orientation="horizontal" label="Level" unit="decibel" min={-60} max={6} step={0.1} defaultValue={-20} levels={[-9, -15]} peaks={[-3, -8]} disabled={disabled} />
+    <Meter orientation="horizontal" label="Output" levels={disabled ? [-60, -60] : [-9, -15]} peaks={disabled ? undefined : [-3, -8]} />
+    <Meter orientation="horizontal" kind="reduction" label="Gain reduction" levels={disabled ? [0] : [-9]} peaks={disabled ? undefined : [-14]} />
+    <Meter orientation="horizontal" kind="share" label="Load" levels={disabled ? [0] : [38]} />
   </div>
 );
 
@@ -182,7 +182,7 @@ const faders: Shown[] = [
   { state: "Hover", preview: "hover", cells: knobSizes.map((size) => strip(size)) },
   { state: "Focus", preview: "focus", cells: knobSizes.map((size) => strip(size)) },
   { state: "Disabled", cells: knobSizes.map((size) => strip(size, true)) },
-  { state: "Across", cells: [across("md")] },
+  { state: "Across", cells: [across()] },
 ];
 
 const nothing = () => {};

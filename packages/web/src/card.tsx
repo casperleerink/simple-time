@@ -22,7 +22,7 @@ export const Card = ({ title, description, action, footer, children }: CardProps
         </div>
         {action && (
           <div data-part="card-action">
-            <Bar size={panel.card.head} stops={false}>
+            <Bar size={panel.card.head} toolbar={false}>
               {action}
             </Bar>
           </div>
