@@ -9,7 +9,8 @@ export const field = {
   description: { text: "label", weight: "regular", color: "textSecondary" },
   error: { text: "label", weight: "regular", color: "danger" },
   input: {
-    radius: { sm: "sm", md: "md", lg: "md" },
+    sizes: ["md", "lg"],
+    radius: "md",
     weight: "regular",
     placeholder: "textMuted",
     icon: "textSecondary",
@@ -23,5 +24,7 @@ export const field = {
   label: Line;
   description: Line;
   error: Line;
-  input: { radius: Record<ControlSize, Radius>; weight: Weight; placeholder: Color; icon: Color; looks: Record<"valid" | "invalid", Look> };
+  input: { sizes: readonly ControlSize[]; radius: Radius; weight: Weight; placeholder: Color; icon: Color; looks: Record<"valid" | "invalid", Look> };
 };
+
+export type FieldSize = (typeof field.input.sizes)[number];

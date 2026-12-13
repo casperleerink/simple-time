@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { type ButtonVariant, button, type ControlSize, control, font } from "@system/core";
+import { type ButtonVariant, button, type ControlSize, control, field, font } from "@system/core";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Button, IconButton, SegmentedControl, systemCss, TextField } from "../src";
@@ -19,7 +19,7 @@ const galleryCss = `
 .gallery section{display:grid;align-items:center;justify-items:start;gap:var(--space-12) var(--space-24)}
 .gallery .buttons{grid-template-columns:64px repeat(4,max-content)}
 .gallery .segments{grid-template-columns:64px repeat(3,max-content)}
-.gallery .fields{grid-template-columns:64px repeat(3,176px);align-items:start;justify-items:stretch}
+.gallery .fields{grid-template-columns:64px repeat(2,240px);align-items:start;justify-items:stretch}
 .gallery .fields .set{display:block}
 .gallery .fields .state{padding-top:30px}
 .gallery h2{grid-column:1/-1;margin:0;font-size:14px;line-height:20px;font-weight:600}
@@ -107,17 +107,17 @@ const segments: Row[] = [
 ];
 
 const fields: Row[] = [
-  { state: "Rest", cells: sizes.map((size) => <TextField key={size} size={size} label="Name" placeholder="Untitled" description="Shown on the track." />) },
-  { state: "Hover", preview: "hover", cells: sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" />) },
-  { state: "Focus", preview: "focus", cells: sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" />) },
-  { state: "Invalid", cells: sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" error="Another track has this name." />) },
+  { state: "Rest", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Name" placeholder="Untitled" description="Shown on the track." />) },
+  { state: "Hover", preview: "hover", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" />) },
+  { state: "Focus", preview: "focus", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" />) },
+  { state: "Invalid", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" error="Another track has this name." />) },
   {
     state: "Invalid focus",
     preview: "focus",
-    cells: sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" error="Another track has this name." />),
+    cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" error="Another track has this name." />),
   },
-  { state: "Disabled", cells: sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" disabled />) },
-  { state: "Icon", cells: sizes.map((size) => <TextField key={size} size={size} label="Tracks" leading="filter" placeholder="Filter tracks" />) },
+  { state: "Disabled", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" disabled />) },
+  { state: "Icon", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Tracks" leading="filter" placeholder="Filter tracks" />) },
 ];
 
 const layerCss = await Bun.file(new URL(import.meta.resolve("@ui-sdk/core/layer.css"))).text();
@@ -146,7 +146,7 @@ ${renderToStaticMarkup(
       />
     ))}
     <Matrix title="Segmented control" layout="segments" heads={sizes} rows={segments} />
-    <Matrix title="Text field" layout="fields" heads={sizes} rows={fields} />
+    <Matrix title="Text field" layout="fields" heads={[...field.input.sizes]} rows={fields} />
   </main>,
 )}
 </body>

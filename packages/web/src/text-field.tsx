@@ -1,4 +1,4 @@
-import type { ControlSize, IconName } from "@system/core";
+import type { FieldSize, IconName } from "@system/core";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/react/field";
 import { Input, InputGroup } from "@ui-sdk/react/input";
 import type { ComponentProps } from "react";
@@ -8,7 +8,7 @@ export type TextFieldProps = Omit<ComponentProps<typeof Input>, "className" | "s
   label: string;
   description?: string;
   error?: string;
-  size?: ControlSize;
+  size?: FieldSize;
   leading?: IconName;
 };
 

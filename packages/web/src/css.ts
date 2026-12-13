@@ -105,14 +105,11 @@ const fields = [
   words("label", field.label),
   words("description", field.description),
   words("error", field.error),
-  `${G}{box-sizing:border-box;display:flex;align-items:center;cursor:text}`,
+  `${G}{box-sizing:border-box;display:flex;align-items:center;border-radius:${ref("radius", field.input.radius)};cursor:text}`,
   `${G} input{flex:1;min-width:0;height:100%;margin:0;border:0;outline:0;background:none;color:inherit;font:inherit}`,
   `${G} [data-part="icon"]{color:${ref("color", field.input.icon)}}`,
   `${G} input::placeholder{color:${ref("color", field.input.placeholder)};opacity:1}`,
-  ...sizes.flatMap((size) => [
-    ...sized(`${G}[data-size="${size}"]`, nested(size, 0), field.input.weight),
-    `${G}[data-size="${size}"]{border-radius:${ref("radius", field.input.radius[size])}}`,
-  ]),
+  ...field.input.sizes.flatMap((size) => sized(`${G}[data-size="${size}"]`, nested(size, 0), field.input.weight)),
   ...typedIn(G, field.input.looks.valid),
   ...typedIn(invalid, field.input.looks.invalid),
 ];
