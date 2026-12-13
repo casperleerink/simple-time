@@ -7,3 +7,4 @@ export * from "./knob";
 export * from "./look";
 export * from "./segmented";
 export * from "./tokens";
+export * from "./value";

@@ -142,7 +142,7 @@ const segments = [
 ];
 
 const K = `[data-slot="number-input"][data-knob]`;
-const D = `${K} [data-slot="number-input-scrub-area"]`;
+const D = `${K} [data-part="turn"]`;
 const V = `${K} [data-part="value"]`;
 const over = (alpha: number) => `color-mix(in srgb,${ref("color", knob.look.text)} ${alpha * 100}%,${ref("color", knob.look.fill)})`;
 const stroke = (tone: Color, width: number) => `fill:none;stroke:${ref("color", tone)};stroke-width:${width};stroke-linecap:round`;
@@ -152,13 +152,15 @@ const knobs = [
   `${K}[data-disabled]{opacity:${state.disabled}}`,
   ...Object.entries(knob.sizes).flatMap(([size, { dial, width }]) => [
     `${K}[data-knob="${size}"]{width:${width}px}`,
-    `${K}[data-knob="${size}"] [data-part="dial"]{width:${dial}px;height:${dial}px}`,
+    `${K}[data-knob="${size}"] [data-part="turn"]{width:${dial}px;height:${dial}px}`,
   ]),
-  `${D}{display:block;border-radius:50%;cursor:ns-resize;touch-action:none;user-select:none}`,
-  `${K} [data-part="dial"]{display:block}`,
-  `${K} [data-part="disc"]{fill:${ref("color", knob.look.fill)}}`,
-  `${D}:hover:not([data-disabled]) [data-part="disc"]{fill:${over(state.hover)}}`,
-  `${K}[data-scrubbing] [data-part="disc"]{fill:${over(state.pressed)}}`,
+  `${D}{position:relative;display:block;border-radius:50%;outline:0;cursor:ns-resize;touch-action:none;user-select:none}`,
+  `${K} [data-part="dial"]{position:absolute;inset:0;display:block}`,
+  `${D} [data-part="disc"]{position:absolute;inset:${((knob.grid / 2 - knob.disc) / knob.grid) * 100}%;border-radius:50%}`,
+  filled(`${D} [data-part="disc"]`, knob.look),
+  `${D}:hover:not([aria-disabled="true"]) [data-part="disc"]{background-color:${over(state.hover)}}`,
+  `${D}[data-dragging] [data-part="disc"]{background-color:${over(state.pressed)}}`,
+  ...outlined(`${D} [data-part="disc"]`, knob.look, { focus: ":focus-visible *" }),
   `${K} [data-part="track"]{${stroke(knob.track, knob.arc.stroke)}}`,
   `${K} [data-part="arc"]{${stroke(knob.look.text, knob.arc.stroke)}}`,
   `${K} [data-part="pointer"]{${stroke(knob.look.text, knob.pointer.stroke)}}`,

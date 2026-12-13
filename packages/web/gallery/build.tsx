@@ -12,7 +12,7 @@ const item = `[data-slot="segmented-control-item"]`;
 const previewCss = systemCss
   .replaceAll(":hover", `:is(:hover,[data-preview~="hover"] :not(${item}:not(:last-of-type)))`)
   .replaceAll(":active", `:is(:active,[data-preview~="pressed"] :not(${item}:not(:last-of-type)))`)
-  .replaceAll(":focus-visible", `:is(:focus-visible,[data-preview~="focus"] :not(${item}[data-unchecked]))`);
+  .replaceAll(":focus-visible", `:is(:focus-visible,[data-preview~="focus"] :not(${item}[data-unchecked],[data-knob] input),[data-preview~="typing"] input)`);
 
 const galleryCss = `
 .gallery{display:grid;gap:var(--space-32);padding:var(--space-16);overflow-x:auto;border-radius:var(--radius-lg);background:var(--color-frame);color:var(--color-text);font:400 12px/16px var(--font);-webkit-font-smoothing:antialiased}
@@ -122,20 +122,18 @@ const fields: Row[] = [
   { state: "Icon", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Tracks" leading="filter" placeholder="Filter tracks" />) },
 ];
 
-const hertz = (value: number) => (value < 1000 ? `${value} Hz` : `${(value / 1000).toFixed(1)} kHz`);
-const decibels = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(1)} dB`;
-
 const dials = (size: KnobSize, disabled?: boolean) => [
-  <Knob key="cutoff" size={size} label="Cutoff" min={20} max={20000} defaultValue={11000} format={hertz} disabled={disabled} />,
-  <Knob key="gain" size={size} label="Gain" min={-24} max={24} step={0.5} defaultValue={6} origin={0} format={decibels} disabled={disabled} />,
-  <Knob key="mix" size={size} label="Mix" min={0} max={100} defaultValue={100} format={(value) => `${value} %`} disabled={disabled} />,
+  <Knob key="cutoff" size={size} label="Cutoff" unit="hertz" min={20} max={20000} defaultValue={1200} disabled={disabled} />,
+  <Knob key="gain" size={size} label="Gain" unit="decibel" min={-24} max={24} step={0.5} defaultValue={6} origin={0} disabled={disabled} />,
+  <Knob key="mix" size={size} label="Mix" unit="percent" min={0} max={100} defaultValue={100} disabled={disabled} />,
 ];
 
 const knobSizes = Object.keys(knob.sizes) as KnobSize[];
 const knobs: Row[] = [
   { state: "Rest", cells: knobSizes.map((size) => dials(size)) },
   { state: "Hover", preview: "hover", cells: knobSizes.map((size) => dials(size)) },
-  { state: "Typing", preview: "focus", cells: knobSizes.map((size) => dials(size)) },
+  { state: "Focus", preview: "focus", cells: knobSizes.map((size) => dials(size)) },
+  { state: "Typing", preview: "typing", cells: knobSizes.map((size) => dials(size)) },
   { state: "Disabled", cells: knobSizes.map((size) => dials(size, true)) },
 ];
 
