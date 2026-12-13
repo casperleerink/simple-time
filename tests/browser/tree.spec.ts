@@ -95,6 +95,14 @@ test("the arrow of a row points down while the row is open, and to the side whil
   await expect(arrow(page, "Effects")).toHaveCSS("rotate", "90deg");
 });
 
+test("the arrow turns when a row is pressed, and is turned at once when the keyboard opens the row", async ({ page }) => {
+  await name(page, "Effects").click();
+  await expect(arrow(page, "Effects")).not.toHaveCSS("transition-duration", "0s");
+  await page.keyboard.press("ArrowLeft");
+  await expect(arrow(page, "Effects")).toHaveCSS("transition-duration", "0s");
+  await expect(arrow(page, "Effects")).toHaveCSS("rotate", "none");
+});
+
 test("what a row holds stands further in by the same step at every level, and names at one level start in one line, with an arrow or without", async ({ page }) => {
   await name(page, "Prepared").click();
   await expect(row(page, "Bolts")).toBeVisible();

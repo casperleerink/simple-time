@@ -20,6 +20,15 @@ test("its shortcut opens it from anywhere, with the keyboard in the field and th
   await expect(lit(page)).toHaveText(["New track"]);
 });
 
+test("its shortcut has it there at once, its trigger has it grow into place", async ({ page }) => {
+  await page.keyboard.press("Control+k");
+  await expect(palette(page)).toHaveCSS("transition-duration", "0s");
+  await page.keyboard.press("Escape");
+  await expect(palette(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Commands" }).click();
+  await expect(palette(page)).not.toHaveCSS("transition-duration", "0s");
+});
+
 test("the names of rows stand under what is typed, and the icons of rows under the icon of the field", async ({ page }) => {
   await open(page);
   const typed = await typedLeft(field(page));

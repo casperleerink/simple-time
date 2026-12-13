@@ -61,6 +61,22 @@ test("its trigger opens it in the middle of the window, over a page that is dimm
   }).toPass();
 });
 
+test("opened by the pointer it grows into place, opened by the keyboard it is there at once", async ({ page }) => {
+  await button(page, "Export…").click();
+  await expect(dialog(page)).not.toHaveCSS("transition-duration", "0s");
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toHaveCount(0);
+  await button(page, "Export…").press("Enter");
+  await expect(dialog(page)).toHaveCSS("transition-duration", "0s");
+  await expect(page.locator('[data-slot="dialog-backdrop"]')).toHaveCSS("transition-duration", "0s");
+});
+
+test("a toast that answers a key still slides in, because it is news", async ({ page }) => {
+  await button(page, "Delete track…").press("Enter");
+  await question(page).getByRole("button", { name: "Delete" }).press("Enter");
+  await expect(toasts(page).first()).not.toHaveCSS("transition-duration", "0s");
+});
+
 test("Tab goes round inside it: its fields, then its answers, and its close button last", async ({ page }) => {
   await open(page);
   const inside = dialog(page);

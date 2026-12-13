@@ -98,6 +98,11 @@ const capped = (words: Words, height: number = text[words.text].line) => (font.c
 /** Only a pointer that can rest on a thing hovers. A finger would leave the hover behind after a tap. */
 const hovered = (rule: string) => `@media (hover:hover) and (pointer:fine){${rule}}`;
 const ease = `cubic-bezier(${motion.out.join(",")})`;
+const glide = `cubic-bezier(${motion.inOut.join(",")})`;
+
+/** While the keyboard was used last, nothing moves. A toast still does: it is news, and not the answer to a key. */
+const keyed = `:root[data-input="keyboard"] :not([data-slot="toast"])`;
+const unmoved = `${keyed},${keyed}::before,${keyed}::after{transition:none}`;
 
 const filled = (control: string, look: Look) => `${control}{background-color:${look.fill ? ref("color", look.fill) : "transparent"};color:${ref("color", look.text)}}`;
 
@@ -452,7 +457,7 @@ const floating = (float: string, { enter, exit, scale }: { enter: number; exit: 
     filled(float, look),
     `${hidden}{opacity:0;scale:${scale}}`,
     `${float}[data-ending-style]{transition-duration:${exit}ms}`,
-    `${float}:is([data-instant],[data-modality="keyboard"]){transition:none}`,
+    `${float}[data-instant]{transition:none}`,
     `@media (prefers-reduced-motion:reduce){${hidden}{scale:none}}`,
   ];
 };
@@ -630,9 +635,8 @@ const choices = [
   `${CH} :is([data-slot="radio"],[data-slot="switch"],[data-slot="radio-indicator"],[data-slot="switch-thumb"]){border-radius:${ref("radius", "full")}}`,
   `${CH} [data-slot="radio-indicator"]{width:${px(choice.radio.dot)};height:${px(choice.radio.dot)};background-color:currentColor}`,
   `${CH} [data-slot="switch"]{justify-content:flex-start;width:${px(choice.switch.width)};padding:0 ${px(choice.switch.inset)};transition:background-color ${motion.slide}ms ${ease}}`,
-  `${CH} [data-slot="switch-thumb"]{width:${px(thumb)};height:${px(thumb)};background-color:currentColor;transition:translate ${motion.slide}ms ${ease}}`,
+  `${CH} [data-slot="switch-thumb"]{width:${px(thumb)};height:${px(thumb)};background-color:currentColor;transition:translate ${motion.slide}ms ${glide}}`,
   `${CH} [data-slot="switch-thumb"][data-checked]{translate:${px(choice.switch.width - 2 * choice.switch.inset - thumb)} 0}`,
-  `${CH} [data-slot="switch"]:focus-visible,${CH} [data-slot="switch"]:focus-visible [data-slot="switch-thumb"]{transition:none}`,
   `@media (prefers-reduced-motion:reduce){${CH} [data-slot="switch-thumb"]{transition:none}}`,
 ];
 
@@ -645,11 +649,32 @@ const drawn = `border-radius:${ref("radius", "full")};background-color:${ref("co
 
 /** Where the rule and the line on it lie: under a row of tabs, and beside a column of them. `long` runs along the tabs. */
 const laid = {
-  horizontal: { flow: "row", stand: `0 0 ${px(tabs.stand)}`, rule: "0 -1px", from: "left", long: "width", side: "bottom", short: "height" },
-  vertical: { flow: "column", stand: `0 ${px(tabs.stand)} 0 0`, rule: "-1px 0", from: "top", long: "height", side: "right", short: "width" },
-} as const satisfies Record<Orientation, Record<string, string>>;
+  horizontal: {
+    flow: "row",
+    stand: `0 0 ${px(tabs.stand)}`,
+    rule: "0 -1px",
+    from: "left",
+    long: "width",
+    side: "bottom",
+    short: "height",
+    shown: (start: string, end: string) => `0 ${end} 0 ${start}`,
+  },
+  vertical: {
+    flow: "column",
+    stand: `0 ${px(tabs.stand)} 0 0`,
+    rule: "-1px 0",
+    from: "top",
+    long: "height",
+    side: "right",
+    short: "width",
+    shown: (start: string, end: string) => `${start} 0 ${end} 0`,
+  },
+} as const satisfies Record<Orientation, Record<string, string | ((start: string, end: string) => string)>>;
 
-/** The line is drawn by the open tab until the indicator knows where that tab is. From then on the indicator draws it, and slides to the tab that opens. */
+/**
+ * The line is drawn by the open tab until the indicator knows where that tab is. From then on the indicator draws it, and slides to the tab that opens.
+ * The indicator lies along the whole rule, and shows only the part of itself that is at the open tab. So the line slides without anything changing its place or its size.
+ */
 const tabbed = [
   `[data-slot="tabs"]{display:flex;flex-direction:column;gap:${px(tabs.panelGap)}}`,
   `[data-slot="tabs"][data-orientation="vertical"]{flex-direction:row}`,
@@ -662,19 +687,20 @@ const tabbed = [
   `${TAB}[data-disabled]{opacity:${state.disabled}}`,
   ...outlined(TAB, tabs.open, { focus: ":focus-visible" }),
   ...tabs.sizes.flatMap((size) => sized(`${TL}[data-size="${size}"] ${TAB}`, tabBox(size), tabs.weight)),
-  `${TI}{position:absolute;pointer-events:none;${drawn};transition-duration:${motion.slide}ms;transition-timing-function:${ease}}`,
+  `${TI}{position:absolute;pointer-events:none;background-color:${ref("color", tabs.mark)};transition:clip-path ${motion.slide}ms ${glide}}`,
   `${TI}:not([data-visible]){display:none}`,
   `${TL}:not(:has(${TI}[data-visible])) ${TAB}[data-selected]::after{content:"";position:absolute;${drawn}}`,
   ...orientations.flatMap((orientation) => {
-    const { flow, stand, rule, from, long, side, short } = laid[orientation];
+    const { flow, stand, rule, from, long, side, short, shown } = laid[orientation];
+    const [start, size] = [`var(--active-tab-${from})`, `var(--active-tab-${long})`];
     const here = `[data-orientation="${orientation}"]`;
     return [
       `${TL}${here}{flex-direction:${flow};padding:${stand};box-shadow:inset ${rule} ${ref("color", tabs.rule)}}`,
-      `${TI}${here}{${from}:var(--active-tab-${from});${long}:var(--active-tab-${long});${side}:0;${short}:${px(tabs.line)};transition-property:${from},${long}}`,
+      `${TI}${here}{${from}:0;${long}:100%;${side}:0;${short}:${px(tabs.line)};clip-path:inset(${shown(start, `calc(100% - ${start} - ${size})`)} round ${px(tabs.line / 2)})}`,
       `${TAB}${here}::after{${from}:0;${long}:100%;${side}:${px(-tabs.stand)};${short}:${px(tabs.line)}}`,
     ];
   }),
-  `${TI}[data-activation-direction="none"],${TL}:has(:focus-visible) ${TI}{transition:none}`,
+  `${TI}[data-activation-direction="none"]{transition:none}`,
   `@media (prefers-reduced-motion:reduce){${TI}{transition:none}}`,
   `${TP}{flex:1;min-width:0;border-radius:${ref("radius", tabs.radius)}}`,
   ...outlined(TP, tabs.open, { focus: ":focus-visible" }),
@@ -713,7 +739,6 @@ const collapsibles = [
   `${CT}[data-open] [data-part="icon"]{rotate:180deg}`,
   `${CP}{height:var(--collapsible-panel-height);margin:0 ${px(-reach)} ${px(-reach)};overflow:hidden;transition:height ${motion.slide}ms ${ease}}`,
   `${CP}:is([data-starting-style],[data-ending-style]){height:0}`,
-  `${CO}:has(${CT}:focus-visible) :is(${CP},${CT} [data-part="icon"]){transition:none}`,
   `@media (prefers-reduced-motion:reduce){${CO} :is(${CP},${CT} [data-part="icon"]){transition:none}}`,
   `${CO} [data-part="collapsible-body"]{display:flex;flex-direction:column;gap:${px(gaps[panel.card.body])};min-width:0;padding:${px(collapsible.gap)} ${px(reach)} ${px(reach)}}`,
 ];
@@ -730,7 +755,6 @@ const splits = [
   `${RH}::after{content:"";position:absolute;inset:0;margin:auto;border-radius:${ref("radius", "full")};background-color:${at(ref("color", split.mark), marked.focus)};opacity:0;transition:opacity ${motion.slide}ms ${ease}}`,
   `${RH}:is([data-hovering],[data-dragging],:focus-visible):not([data-disabled])::after{opacity:1}`,
   `${RH}:is([data-dragging],:focus-visible)::after{background-color:${ref("color", split.mark)}}`,
-  `${RH}:focus-visible::after{transition:none}`,
   `${RH}[data-orientation="horizontal"]{width:${px(gaps[split.gap])}}`,
   `${RH}[data-orientation="horizontal"]::after{width:${px(split.line)};height:calc(100% - ${px(2 * radius[panel.radius])})}`,
   `${RH}[data-orientation="vertical"]{height:${px(gaps[split.gap])}}`,
@@ -738,24 +762,27 @@ const splits = [
 ];
 
 const PR = `[data-slot="progress"]`;
-const PI = `${PR} [data-slot="progress-indicator"]`;
+const PI = `${PR} [data-part="fill"]`;
 const SP = `[data-part="spinner"]`;
 const { spinner } = progress;
 
-/** The part that runs along a bar of which nobody knows how far it is starts before the bar and ends past it. */
+/**
+ * The fill of a bar is as long as the bar, and is moved out of it at the start by what is still to do. So it fills without changing its size.
+ * The part that runs along a bar of which nobody knows how far it is starts before the bar and ends past it.
+ */
 const progresses = [
   `${PR}{display:grid;grid-template:"caption value" auto "track track" auto/1fr auto;align-items:center;gap:${px(progress.gap)} ${px(progress.gap * 2)};min-width:0}`,
   `${PR} [data-part="caption"]{${cut};${written(progress.label)}}`,
   `${PR} [data-part="value"]{${written(progress.value)}}`,
   `${PR} [data-slot="progress-track"]{grid-area:track;height:${px(progress.bar)};overflow:hidden;border-radius:${ref("radius", "full")};background-color:${ref("color", progress.track)}}`,
-  `${PI}{height:100%;border-radius:${ref("radius", "full")};background-color:${ref("color", progress.fill)};transition:width ${motion.slide}ms ${ease}}`,
-  `${PI}[data-indeterminate]{width:${progress.sweep * 100}%;animation:progress-sweep ${progress.turn}ms ease-in-out infinite}`,
+  `${PI}{display:block;height:100%;border-radius:${ref("radius", "full")};background-color:${ref("color", progress.fill)};translate:calc(var(--progress-value) - 100%) 0;transition:translate ${motion.slide}ms ${ease}}`,
+  `${PR}[data-indeterminate] [data-part="fill"]{width:${progress.sweep * 100}%;animation:progress-sweep ${progress.turn}ms linear infinite}`,
   `@keyframes progress-sweep{from{translate:-100% 0}to{translate:${100 / progress.sweep}% 0}}`,
   `${SP}{box-sizing:border-box;display:block;flex:none;border:${px(spinner.stroke)} solid ${ref("color", progress.track)};border-top-color:currentColor;border-radius:50%;animation:spinner-turn ${spinner.turn}ms linear infinite}`,
   ...(Object.keys(spinner.sizes) as SpinnerSize[]).map((size) => `${SP}[data-size="${size}"]{width:${px(spinner.sizes[size])};height:${px(spinner.sizes[size])}}`),
   `@keyframes spinner-turn{to{rotate:360deg}}`,
   `@keyframes busy-fade{50%{opacity:${progress.faint}}}`,
-  `@media (prefers-reduced-motion:reduce){${PI}{transition:none}${PI}[data-indeterminate]{width:100%;animation:busy-fade ${progress.turn}ms ease-in-out infinite}${SP}{border-color:currentColor;animation:busy-fade ${progress.turn}ms ease-in-out infinite}}`,
+  `@media (prefers-reduced-motion:reduce){${PI}{transition:none}${PR}[data-indeterminate] [data-part="fill"]{width:100%;translate:none;animation:busy-fade ${progress.turn}ms ease-in-out infinite}${SP}{border-color:currentColor;animation:busy-fade ${progress.turn}ms ease-in-out infinite}}`,
 ];
 
 const EM = `[data-part="empty"]`;
@@ -800,4 +827,5 @@ export const systemCss = [
   ...splits,
   ...progresses,
   ...empties,
+  unmoved,
 ].join("\n");

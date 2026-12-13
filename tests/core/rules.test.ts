@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { button, type Color, color, contrast, field, grounds, type Look, meter, over, segmented, state } from "../../system/core";
+import { button, type Color, color, contrast, field, grounds, type Look, meter, motion, over, segmented, state } from "../../system/core";
+import { systemCss } from "../../system/web/css";
 
 const READABLE = 4.5;
 
@@ -33,4 +34,30 @@ test("every level colour stands out from the bar it fills, on every ground", () 
       const track = over(color[meter.track], color[ground]);
       expect([zone.color, ground, contrast(color[zone.color], track) >= 3]).toEqual([zone.color, ground, true]);
     }
+});
+
+/** What a transition may change: only what a browser can draw again without laying the page out. */
+const cheap = ["opacity", "scale", "rotate", "translate", "clip-path", "background-color"];
+/** The two things that change their real size: a part that folds open, and a toast that takes the height of the one in front of it. */
+const sized = ['[data-slot="collapsible-panel"]', '[data-slot="toast"]'];
+
+test("only what is cheap to draw moves, but for the height of a part that folds open and of a toast", () => {
+  const moved = [...systemCss.matchAll(/([^{}]+)\{[^{}]*?transition(?:-property)?:([^;}]+)/g)].flatMap(([, selector = "", value = ""]) =>
+    value
+      .split(/,(?![^(]*\))/)
+      .map((part) => part.trim().split(/\s+/)[0] ?? "")
+      .filter((property) => property !== "none")
+      .map((property) => ({ selector: selector.trim(), property })),
+  );
+  expect(moved.length).toBeGreaterThan(10);
+  expect(moved.filter(({ selector, property }) => !cheap.includes(property) && !(property === "height" && sized.includes(selector)))).toEqual([]);
+  expect(/transition:all|ease-in[;} ]/.test(systemCss)).toBe(false);
+});
+
+test("nothing takes longer than a toast, and only a dialog and a toast take longer than a float", () => {
+  const { press, float, dialog, toast, slide } = motion;
+  for (const time of [press.ms, float.enter, float.exit, slide]) expect(time).toBeLessThanOrEqual(200);
+  for (const time of [dialog.enter, dialog.exit, toast]) expect(time).toBeLessThanOrEqual(500);
+  expect(float.exit).toBeLessThan(float.enter);
+  expect(dialog.exit).toBeLessThan(dialog.enter);
 });

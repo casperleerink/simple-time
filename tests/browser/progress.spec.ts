@@ -4,11 +4,17 @@ import { box, expect, sides, stopClock, test } from "./play";
 const card = (page: Page) => page.locator('[data-part="card"]', { hasText: "Busy and empty" }).first();
 const bar = (page: Page, name: string) => page.getByRole("progressbar", { name });
 const spinner = (page: Page) => page.getByRole("status", { name: "Exporting" });
-const filled = async (progress: Locator) => (await box(progress.locator('[data-slot="progress-indicator"]'))).width / (await box(progress.locator('[data-slot="progress-track"]'))).width;
+const fill = (progress: Locator) => progress.locator('[data-part="fill"]');
+/** How much of the bar is filled, from its start. */
+const filled = async (progress: Locator) => {
+  const [lit, track] = [await box(fill(progress)), await box(progress.locator('[data-slot="progress-track"]'))];
+  return (lit.x + lit.width - track.x) / track.width;
+};
 
 test("a bar fills as its task goes on and says how far it is, and a spinner is there only while the task runs", async ({ page }) => {
   await stopClock(page);
   await expect(spinner(page)).toHaveCount(0);
+  expect(await filled(bar(page, "Export"))).toBe(0);
   await card(page).getByRole("button", { name: "Export", exact: true }).click();
   await expect(spinner(page)).toBeVisible();
   await page.clock.runFor(900);
@@ -25,8 +31,8 @@ test("a bar of a task nobody knows the length of gives no value, and a part of i
   const unknown = bar(page, "Loading samples");
   await expect(unknown).not.toHaveAttribute("aria-valuenow");
   await expect(unknown.locator('[data-part="value"]')).toHaveText("");
-  expect(await filled(unknown)).toBeLessThan(1);
-  expect(await unknown.locator('[data-slot="progress-indicator"]').evaluate((element) => element.getAnimations().map((animation) => animation.playState))).toEqual(["running"]);
+  expect((await box(fill(unknown))).width).toBeLessThan((await box(unknown.locator('[data-slot="progress-track"]'))).width);
+  expect(await fill(unknown).evaluate((element) => element.getAnimations().map((animation) => animation.playState))).toEqual(["running"]);
 });
 
 test("with reduced motion nothing runs or turns: the bar is whole and so is the ring", async ({ page }) => {

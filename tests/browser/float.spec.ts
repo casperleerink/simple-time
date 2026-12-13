@@ -51,6 +51,16 @@ test("the keyboard landing on an icon button names it too, and Escape puts the n
   await expect(button(page, "More")).toBeFocused();
 });
 
+test("the name comes softly under the pointer, and is there at once when the keyboard lands on the button", async ({ page }) => {
+  await button(page, "More").hover();
+  await expect(tip(page)).not.toHaveCSS("transition-duration", "0s");
+  await page.mouse.move(20, 800);
+  await expect(tip(page)).toHaveCount(0);
+  await button(page, "Track").focus();
+  await page.keyboard.press("Tab");
+  await expect(tip(page)).toHaveCSS("transition-duration", "0s");
+});
+
 test("a press on the button puts its tooltip away and does what the button does", async ({ page }) => {
   await button(page, "More").hover();
   await expect(tip(page)).toBeVisible();

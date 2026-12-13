@@ -6,13 +6,26 @@ const settings = (page: Page) => page.getByRole("tablist", { name: "Settings" })
 const tab = (page: Page, name: string) => page.getByRole("tab", { name });
 const open = (tabs: Locator) => tabs.getByRole("tab", { selected: true });
 const line = (tabs: Locator) => tabs.locator('[data-slot="tabs-indicator"]');
+
+/** The edges of the line: the part of the indicator that shows. The indicator itself lies along the whole rule. A browser leaves out a side that is the same as the one across from it. */
+const drawn = (tabs: Locator) =>
+  line(tabs).evaluate((mark) => {
+    const box = mark.getBoundingClientRect();
+    const insets = /inset\((.*?)(?: round .*)?\)$/.exec(getComputedStyle(mark).clipPath)?.[1]?.match(/calc\([^)]*\)|\S+/g) ?? [];
+    const points = (inset: string | undefined, whole: number) => {
+      const [, share, rest] = /^calc\(([\d.]+)% - ([\d.]+)px\)$/.exec(inset ?? "") ?? [];
+      return share === undefined ? Number.parseFloat(inset ?? "") : (Number(share) / 100) * whole - Number(rest);
+    };
+    const [top, right = top, bottom = top, left = right] = insets;
+    return { left: box.left + points(left, box.width), right: box.right - points(right, box.width), top: box.top + points(top, box.height), bottom: box.bottom - points(bottom, box.height) };
+  });
 /** What the tabs show: the one panel that is there. */
 const shown = (tabs: Locator) => tabs.locator("xpath=..").getByRole("tabpanel");
 
 /** The line lies on the rule under the open tab of a row of tabs, as wide as the tab and clear of it. */
 const under = (tabs: Locator) =>
   expect(async () => {
-    const [mark, over, list] = [await sides(line(tabs)), await sides(open(tabs)), await sides(tabs)];
+    const [mark, over, list] = [await drawn(tabs), await sides(open(tabs)), await sides(tabs)];
     expect(mark.left).toBeCloseTo(over.left, 0);
     expect(mark.right).toBeCloseTo(over.right, 0);
     expect(mark.bottom).toBeCloseTo(list.bottom, 0);
@@ -22,7 +35,7 @@ const under = (tabs: Locator) =>
 /** The line lies on the rule beside the open tab of a column of tabs, as tall as the tab and clear of it. */
 const beside = (tabs: Locator) =>
   expect(async () => {
-    const [mark, over, list] = [await sides(line(tabs)), await sides(open(tabs)), await sides(tabs)];
+    const [mark, over, list] = [await drawn(tabs), await sides(open(tabs)), await sides(tabs)];
     expect(mark.top).toBeCloseTo(over.top, 0);
     expect(mark.bottom).toBeCloseTo(over.bottom, 0);
     expect(mark.right).toBeCloseTo(list.right, 0);

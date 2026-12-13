@@ -1,4 +1,4 @@
-import { Progress as Behavior, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from "@ui-sdk/react/progress";
+import { Progress as Behavior, ProgressLabel, ProgressTrack, ProgressValue } from "@ui-sdk/react/progress";
 import type { SpinnerSize } from "../core";
 
 export type ProgressProps = {
@@ -14,7 +14,7 @@ export const Progress = ({ label, value }: ProgressProps) => (
     <ProgressLabel data-part="caption">{label}</ProgressLabel>
     <ProgressValue data-part="value" />
     <ProgressTrack>
-      <ProgressIndicator />
+      <span data-part="fill" />
     </ProgressTrack>
   </Behavior>
 );

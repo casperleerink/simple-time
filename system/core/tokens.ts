@@ -54,14 +54,17 @@ export const edge = { rest: 0.3, hover: 0.5 } as const;
 export const state = { hover: 0.08, pressed: 0.14, disabled: 0.4 } as const;
 
 /**
- * How things move. What comes or goes starts fast and settles, on the `out` curve.
+ * How things move. What comes or goes starts fast and settles, on the `out` curve. What goes from one place to another on the page starts and ends gently, on the `inOut` curve.
+ * Only what is cheap to draw moves: how see-through a thing is, where it is, how big it is drawn and how much of it shows. Two things change their real size: a part that folds open, at the height it takes, and a toast that takes the height of the one in front of it.
  * A press gives way at once. A float goes faster than it came, and grows out of what opened it, from `scale`.
  * A dialog grows out of its own middle and takes a little longer. A toast slides in from the edge it sits on, slower and softer.
- * What the keyboard did does not move at all, and with reduced motion things fade but stay in place.
+ * While the keyboard was used last nothing moves at all, but a toast, which is news and not an answer. With reduced motion things fade but stay in place.
+ * What runs for as long as a task takes, like a spinner, runs at one speed.
  * `finger` is the least size a control has to a finger, however small it is drawn. Times in milliseconds.
  */
 export const motion = {
   out: [0.23, 1, 0.32, 1],
+  inOut: [0.77, 0, 0.175, 1],
   press: { ms: 140, scale: 0.97 },
   float: { enter: 150, exit: 100, scale: 0.96 },
   dialog: { enter: 200, exit: 150, scale: 0.96 },
