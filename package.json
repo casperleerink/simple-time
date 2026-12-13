@@ -1,18 +1,25 @@
 {
-  "name": "design-system",
+  "name": "simple-time",
   "private": true,
-  "workspaces": [
-    "packages/*"
-  ],
+  "type": "module",
+  "license": "MIT",
   "scripts": {
-    "check": "tsc -p . && bun test",
-    "dev": "bun packages/web/gallery/serve.ts",
-    "gallery": "bun packages/web/gallery/build.tsx",
-    "guide": "bun packages/web/gallery/guide.tsx",
-    "play": "bun packages/web/gallery/play.build.ts"
+    "dev": "bun site/serve.ts",
+    "gallery": "bun site/gallery.tsx",
+    "play": "bun site/play.build.ts",
+    "guide": "bun site/guide.tsx",
+    "check": "tsc -p . && bun test"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.25",
+    "@ui-sdk/react": "0.1.0-beta.25",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "typescript": "^7.0.2"
   }
 }
