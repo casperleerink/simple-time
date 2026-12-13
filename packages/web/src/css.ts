@@ -81,6 +81,9 @@ const sized = (at: string, s: Box, w: Weight) => [
 const written = ({ text: size, weight: w, color: tone }: Words) => `${type(size, w)};color:${ref("color", tone)}`;
 
 /** Only a pointer that can rest on a thing hovers. A finger would leave the hover behind after a tap. */
+/** How far a name at the top of a panel is moved up, so that the padding is measured to its capitals and not to the line of `height` they stand in the middle of. */
+const capped = (height: number) => `calc((1cap - ${px(height)})/2)`;
+
 const hovered = (rule: string) => `@media (hover:hover) and (pointer:fine){${rule}}`;
 const ease = `cubic-bezier(${motion.out.join(",")})`;
 
@@ -301,14 +304,17 @@ const body = `${card} [data-part="card-body"]`;
 const head = control.sizes[panel.card.head].height;
 
 /** The name of a card stands in the middle of the first line of its head, whether or not something is written under it. */
+/** The head is moved into the padding, so that the capitals of the name stand `pad` from the top. What acts on the card moves to the side by its own padding, so that its last icon or word ends where what the card holds ends. */
+const lift = capped(head);
+
 const cards = [
   `${card}{box-sizing:border-box;display:flex;flex-direction:column;gap:${px(panel.card.gap)};min-width:0;padding:${px(panel.card.pad)};border-radius:${ref("radius", panel.radius)};${type("body", "regular")}}`,
   filled(card, panel.card.look),
-  `${card} [data-part="card-head"]{display:flex;align-items:flex-start;justify-content:space-between;gap:${px(panel.card.gap)};min-height:${px(head)}}`,
+  `${card} [data-part="card-head"]{display:flex;align-items:flex-start;justify-content:space-between;gap:${px(panel.card.gap)};min-height:${px(head)};margin-top:${lift};${type(panel.card.title.text, panel.card.title.weight)}}`,
   `${card} [data-part="card-words"]{display:flex;flex-direction:column;min-width:0;padding-top:${px((head - text[panel.card.title.text].line) / 2)}}`,
   `${card} [data-part="card-title"]{margin:0;${written(panel.card.title)}}`,
   `${card} [data-part="card-description"]{margin:0;${written(panel.card.description)}}`,
-  `${card} [data-part="card-action"]{display:flex;flex:none;align-items:center;gap:${px(toolbar.gap)}}`,
+  `${card} [data-part="card-action"]{display:flex;flex:none;align-items:center;gap:${px(toolbar.gap)};margin-right:${px(-control.sizes[panel.card.head].padX)}}`,
   `${body}{display:flex;flex:1 1 auto;flex-direction:column;gap:${px(gaps[panel.card.body])};min-width:0}`,
   `${card} [data-part="card-actions"]{display:flex;justify-content:flex-end;gap:${px(actions.gap)};margin-top:auto}`,
   `[data-part="group"]{display:flex;flex-direction:column;gap:${px(panel.card.group.gap)};min-width:0}`,
@@ -442,10 +448,10 @@ const fading = `opacity ${motion.dialog.enter}ms ${ease}`;
 const dialogs = [
   ...floating(DC, motion.dialog),
   `${DC}{inset:0;margin:auto;height:fit-content;display:flex;flex-direction:column;gap:${px(dialog.gap)};width:min(${px(dialog.width)},100% - ${px(2 * dialog.margin)});max-height:calc(100% - ${px(2 * dialog.margin)});padding:${px(dialog.pad)};${type("body", "regular")}}`,
-  `${DC} [data-part="dialog-close"]{position:absolute;top:${px(dialog.pad - 1)};right:${px(dialog.pad - control.sizes.sm.padX)};display:flex}`,
+  `${DC} [data-part="dialog-close"]{position:absolute;top:calc(${px(dialog.pad + (text[dialog.title.text].line - control.sizes.sm.height) / 2)} + ${capped(text[dialog.title.text].line)});right:${px(dialog.pad - control.sizes.sm.padX)};display:flex;${type(dialog.title.text, dialog.title.weight)}}`,
   `${DC}:has([data-part="dialog-close"]) [data-part="dialog-words"]{padding-right:${px(control.sizes.sm.height + dialog.gap)}}`,
   `${DC} [data-part="dialog-words"]{display:flex;flex-direction:column;gap:${px(dialog.actions.gap / 2)}}`,
-  `${DC} :is([data-slot="dialog-title"],[data-slot="alert-dialog-title"]){margin:0;${written(dialog.title)}}`,
+  `${DC} :is([data-slot="dialog-title"],[data-slot="alert-dialog-title"]){margin:${capped(text[dialog.title.text].line)} 0 0;${written(dialog.title)}}`,
   `${DC} :is([data-slot="dialog-description"],[data-slot="alert-dialog-description"]){margin:0;${written(dialog.description)}}`,
   `${DC} [data-part="dialog-body"]{min-height:0;overflow-y:auto}`,
   `${DC} [data-part="dialog-actions"]{display:flex;justify-content:flex-end;gap:${px(dialog.actions.gap)}}`,
