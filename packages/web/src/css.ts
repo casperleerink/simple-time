@@ -7,6 +7,7 @@ import {
   type ControlSize,
   color,
   control,
+  dialog,
   edgeOf,
   fader,
   field,
@@ -31,6 +32,7 @@ import {
   state,
   type Text,
   text,
+  toast,
   toggle,
   tooltip,
   type ValueSize,
@@ -119,7 +121,7 @@ const pressedToggle = `[data-slot="toggle"][data-variant][data-pressed]`;
 
 const buttons = [
   ...pressable(B, `:not([data-disabled],[data-pending])`, ref("radius", button.radius)),
-  `${B}[data-disabled]{opacity:${state.disabled}}`,
+  `${B}:is([data-disabled],[data-pending]){opacity:${state.disabled}}`,
   ...sizes.flatMap((size) => [
     ...sized(`${B}[data-size="${size}"]`, nested(size, 0), button.weight),
     `${B}[data-size="${size}"][data-icon-only]{width:${control.sizes[size].height}px;padding:0}`,
@@ -289,9 +291,8 @@ const cards = [
 ];
 
 /** A panel that hangs over the page. It fades and grows out of what opened it, and goes faster than it came. */
-const floating = (float: string) => {
+const floating = (float: string, { enter, exit, scale }: { enter: number; exit: number; scale: number } = motion.float) => {
   const { look, shadow } = panel.float;
-  const { enter, exit, scale } = motion.float;
   const shadows = shadow.layers.map((layer) => `0 ${px(layer.y)} ${px(layer.blur)} ${at(ref("color", shadow.color), layer.alpha)}`);
   const hidden = `${float}:is([data-starting-style],[data-ending-style])`;
   return [
@@ -378,6 +379,48 @@ const popovers = [
   `${PC} [data-slot="popover-title"]{margin:0;${written(popover.title)}}`,
 ];
 
+const DC = `:is([data-slot="dialog-content"],[data-slot="alert-dialog-content"])`;
+const DB = `:is([data-slot="dialog-backdrop"],[data-slot="alert-dialog-backdrop"])`;
+const fading = `opacity ${motion.dialog.enter}ms ${ease}`;
+
+const dialogs = [
+  ...floating(DC, motion.dialog),
+  `${DC}{inset:0;margin:auto;height:fit-content;display:flex;flex-direction:column;gap:${px(dialog.gap)};width:min(${px(dialog.width)},100% - ${px(2 * dialog.margin)});max-height:calc(100% - ${px(2 * dialog.margin)});padding:${px(dialog.pad)};${type("body", "regular")}}`,
+  `${DC} [data-part="dialog-close"]{position:absolute;top:${px(dialog.pad - 1)};right:${px(dialog.pad - control.sizes.sm.padX)};display:flex}`,
+  `${DC}:has([data-part="dialog-close"]) [data-part="dialog-words"]{padding-right:${px(control.sizes.sm.height + dialog.gap)}}`,
+  `${DC} [data-part="dialog-words"]{display:flex;flex-direction:column;gap:${px(dialog.actions.gap / 2)}}`,
+  `${DC} :is([data-slot="dialog-title"],[data-slot="alert-dialog-title"]){margin:0;${written(dialog.title)}}`,
+  `${DC} :is([data-slot="dialog-description"],[data-slot="alert-dialog-description"]){margin:0;${written(dialog.description)}}`,
+  `${DC} [data-part="dialog-body"]{min-height:0;overflow-y:auto}`,
+  `${DC} [data-part="dialog-actions"]{display:flex;justify-content:flex-end;gap:${px(dialog.actions.gap)}}`,
+  `${DB}{position:fixed;inset:0;background-color:${at(ref("color", dialog.backdrop.color), dialog.backdrop.alpha)};transition:${fading}}`,
+  `${DB}:is([data-starting-style],[data-ending-style]){opacity:0}`,
+  `${DB}[data-ending-style]{transition-duration:${motion.dialog.exit}ms;pointer-events:none}`,
+];
+
+const TR = `[data-slot="toast-region"]`;
+const T = `[data-slot="toast"]`;
+const { stack } = toast;
+
+const toasts = [
+  `${TR}{position:fixed;inset:auto ${px(toast.margin)} ${px(toast.margin)} auto;width:min(${px(toast.width)},100% - ${px(2 * toast.margin)});height:var(--toast-front-height);margin:0;padding:0;border:0;background:none;overflow:visible}`,
+  `${TR}[data-expanded]{height:calc(var(--toast-stack-height) + (var(--toast-count) - 1)*${px(stack.gap)})}`,
+  `${TR} [data-slot="toast-list"]{margin:0;padding:0;list-style:none}`,
+  ...floating(T, { enter: motion.toast, exit: motion.toast, scale: 1 }),
+  `${T}{--y:calc(var(--toast-index)*-${px(stack.peek)});position:absolute;inset:auto 0 0;z-index:calc(100 - var(--toast-index));display:flex;align-items:center;gap:${px(toast.gap)};height:var(--toast-height);padding:${px(toast.padY)} ${px(toast.padX)};overflow:hidden;translate:var(--toast-swipe-x,0px) calc(var(--y) + var(--toast-swipe-y,0px));scale:calc(1 - var(--toast-index)*${stack.shrink});transform-origin:50% 100%;transition:translate ${motion.toast}ms,scale ${motion.toast}ms,opacity ${motion.toast}ms,height ${motion.toast}ms;user-select:none;touch-action:none}`,
+  `${T}:not([data-front],[data-expanded]){height:var(--toast-front-height)}`,
+  `${T}[data-expanded]{--y:calc(-1*(var(--toast-offset) + var(--toast-index)*${px(stack.gap)}));scale:1}`,
+  `${T}:is([data-starting-style],[data-swiping]){transition:none}`,
+  `${T}[data-starting-style][data-front]{--y:100%}`,
+  `${T}:is([data-starting-style]:not([data-front]),[data-ending-style]){opacity:0}`,
+  `@media (prefers-reduced-motion:reduce){${T}{transition-property:opacity}}`,
+  `${T} [data-part="toast-words"]{flex:1;min-width:0;display:flex;flex-direction:column}`,
+  `${T} [data-slot="toast-title"]{${written(toast.title)}}`,
+  `${T} [data-slot="toast-description"]{${written(toast.description)}}`,
+  `${T} [data-part="toast-dot"]{flex:none;width:${px(toast.dot)};height:${px(toast.dot)};border-radius:${ref("radius", "full")}}`,
+  ...Object.entries(toast.tones).map(([tone, tint]) => `${T}[data-type="${tone}"] [data-part="toast-dot"]{background-color:${ref("color", tint)}}`),
+];
+
 const CH = `[data-part="choice"]`;
 const mark = `${CH} :is([data-slot="checkbox"],[data-slot="radio"],[data-slot="switch"])`;
 const on = `:is([data-checked],[data-indeterminate])`;
@@ -408,4 +451,4 @@ const choices = [
 ];
 
 /** The whole system as one stylesheet: the tokens of the core, and each component drawn from its contract. */
-export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...menus, ...selects, ...tooltips, ...popovers, ...choices].join("\n");
+export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...menus, ...selects, ...tooltips, ...popovers, ...choices, ...dialogs, ...toasts].join("\n");

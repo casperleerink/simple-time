@@ -1,7 +1,7 @@
 import { read } from "@system/core";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Button, Card, Checkbox, ContextMenu, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Popover, RadioGroup, Select, Switch, TextField, Toggle } from "../src";
+import { Button, Card, Checkbox, ContextMenu, confirm, Dialog, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Overlays, Popover, RadioGroup, Select, Switch, TextField, Toggle, toast } from "../src";
 
 const FLOOR = -60;
 
@@ -129,6 +129,52 @@ const App = () => {
           />
         </div>
       </Card>
+      <Card title="Dialogs and toasts">
+        <div className="row">
+          <Dialog
+            trigger={<Button>Export…</Button>}
+            title="Export track"
+            description="Writes the track to one audio file."
+            actions={[
+              { label: "Cancel" },
+              {
+                label: "Export",
+                variant: "primary",
+                onSelect: async () => {
+                  await new Promise((done) => setTimeout(done, 800));
+                  toast("Track exported", { tone: "success", description: "Piano.wav, 4.2 MB" });
+                },
+              },
+            ]}
+          >
+            <div className="form">
+              <TextField label="Name" defaultValue="Piano" />
+              <Select
+                label="Format"
+                defaultValue="wav"
+                options={[
+                  { value: "wav", label: "WAV" },
+                  { value: "flac", label: "FLAC" },
+                  { value: "mp3", label: "MP3" },
+                ]}
+              />
+              <Switch label="Include effects" defaultChecked />
+            </div>
+          </Dialog>
+          <Button
+            variant="danger"
+            onClick={async () => {
+              if (await confirm({ title: "Delete this track?", description: "Its clips and its sends go with it.", confirm: "Delete", danger: true }))
+                toast("Track deleted", { action: { label: "Undo", onSelect: did("Undo delete") } });
+            }}
+          >
+            Delete track…
+          </Button>
+          <Button onClick={() => toast("Saved")}>Toast</Button>
+          <Button onClick={() => toast("Export failed", { tone: "error", description: "The disk is full." })}>Failed toast</Button>
+          <Button onClick={() => toast("Input is clipping", { tone: "warning" })}>Warning toast</Button>
+        </div>
+      </Card>
       <Card title="On and off">
         <div className="row top wide">
           <div className="row">
@@ -174,6 +220,7 @@ const App = () => {
         </div>
       </Card>
       <p className="last">{last}</p>
+      <Overlays />
     </main>
   );
 };

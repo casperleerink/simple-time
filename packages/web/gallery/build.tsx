@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { type ButtonVariant, button, type ControlSize, control, field, font, type ValueSize, valueControl } from "@system/core";
+import { type ButtonVariant, button, type ControlSize, control, dialog, field, font, type ValueSize, valueControl } from "@system/core";
 import { Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button, Card, Checkbox, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Popover, RadioGroup, SegmentedControl, Select, Switch, systemCss, TextField, Toggle, Tooltip } from "../src";
+import { Button, Card, Checkbox, Dialog, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Popover, RadioGroup, SegmentedControl, Select, Switch, systemCss, TextField, Toggle, Tooltip } from "../src";
 
 const sizes = Object.keys(control.sizes) as ControlSize[];
 const variants = Object.keys(button.variants) as ButtonVariant[];
@@ -38,13 +38,17 @@ const galleryCss = `
 .gallery .floats .ground{padding:var(--space-16);border-radius:var(--radius-lg);background:var(--color-surface)}
 .gallery .choices{grid-template-columns:64px repeat(3,max-content);align-items:start;gap:var(--space-16) var(--space-32)}
 .gallery .choices .set{flex-direction:column;align-items:flex-start;gap:var(--space-6)}
+.gallery .dialogs{grid-template-columns:64px max-content}
+.gallery .dialogs .set{flex-direction:column;align-items:flex-start;gap:var(--space-8)}
+.gallery [data-slot="dialog-backdrop"]{display:none}
+.gallery [data-slot="dialog-content"]{position:relative;margin:0;width:${dialog.width}px}
 .gallery .cards{grid-template-columns:64px 280px}
 .gallery .cards .set{display:block}
 .gallery .cards .row{display:flex;gap:var(--space-16)}`;
 
 type Row = { state: string; preview?: string; cells: ReactNode[] };
 
-const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields" | "knobs" | "faders" | "floats" | "cards" | "choices"; heads: string[]; rows: Row[] }) => (
+const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields" | "knobs" | "faders" | "floats" | "cards" | "choices" | "dialogs"; heads: string[]; rows: Row[] }) => (
   <section className={layout}>
     <h2>{title}</h2>
     <span />
@@ -294,6 +298,28 @@ const selects: Row[] = [
   },
 ];
 
+const dialogs: Row[] = [
+  {
+    state: "Open",
+    cells: [
+      <Dialog
+        key="export"
+        defaultOpen
+        trigger={<Button>Export</Button>}
+        title="Export track"
+        description="Writes the track to one audio file."
+        actions={[{ label: "Cancel" }, { label: "Export", variant: "primary" }]}
+      >
+        <div className="stack" style={{ width: "auto" }}>
+          <TextField label="Name" defaultValue="Piano" />
+          <Select label="Format" options={[{ value: "wav", label: "WAV" }]} defaultValue="wav" />
+        </div>
+      </Dialog>,
+    ],
+  },
+  { state: "Short", cells: [<Dialog key="ask" defaultOpen title="Delete this track?" description="Its clips and its sends go with it." actions={[{ label: "Cancel" }, { label: "Delete", variant: "danger" }]} />] },
+];
+
 const layerCss = await Bun.file(new URL(import.meta.resolve("@ui-sdk/core/layer.css"))).text();
 
 const sections = {
@@ -305,6 +331,7 @@ const sections = {
   fader: <Matrix title="Fader and meter" layout="faders" heads={knobSizes} rows={faders} />,
   toggle: <Matrix title="Toggle" layout="buttons" heads={["Off", "On", "Icon only", "Ghost"]} rows={toggles} />,
   choice: <Matrix title="Checkbox, switch and radio" layout="choices" heads={["Checkbox", "Switch", "Radio group"]} rows={choices} />,
+  dialog: <Matrix title="Dialog" layout="dialogs" heads={[""]} rows={dialogs} />,
   card: <Matrix title="Card" layout="cards" heads={[""]} rows={cards} />,
   menu: <Matrix title="Menu" layout="floats" heads={["Actions", "Icons, groups and checks"]} rows={menus} />,
   float: <Matrix title="Tooltip and popover" layout="floats" heads={["Tooltip", "Popover"]} rows={floats} />,

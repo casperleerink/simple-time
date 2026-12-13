@@ -50,6 +50,7 @@ export const state = { hover: 0.08, pressed: 0.14, disabled: 0.4 } as const;
 /**
  * How things move. What comes or goes starts fast and settles, on the `out` curve.
  * A press gives way at once. A float goes faster than it came, and grows out of what opened it, from `scale`.
+ * A dialog grows out of its own middle and takes a little longer. A toast slides in from the edge it sits on, slower and softer.
  * What the keyboard did does not move at all, and with reduced motion things fade but stay in place.
  * `finger` is the least size a control has to a finger, however small it is drawn. Times in milliseconds.
  */
@@ -57,6 +58,8 @@ export const motion = {
   out: [0.23, 1, 0.32, 1],
   press: { ms: 140, scale: 0.97 },
   float: { enter: 150, exit: 100, scale: 0.96 },
+  dialog: { enter: 200, exit: 150, scale: 0.96 },
+  toast: 400,
   slide: 150,
   finger: 44,
 } as const;
