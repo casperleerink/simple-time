@@ -11,6 +11,7 @@ export const field = {
   input: {
     sizes: ["md", "lg"],
     radius: "md",
+    gap: 8,
     weight: "regular",
     placeholder: "textMuted",
     icon: "textSecondary",
@@ -24,7 +25,7 @@ export const field = {
   label: Line;
   description: Line;
   error: Line;
-  input: { sizes: readonly ControlSize[]; radius: Radius; weight: Weight; placeholder: Color; icon: Color; looks: Record<"valid" | "invalid", Look> };
+  input: { sizes: readonly ControlSize[]; radius: Radius; gap: Space; weight: Weight; placeholder: Color; icon: Color; looks: Record<"valid" | "invalid", Look> };
 };
 
 export type FieldSize = (typeof field.input.sizes)[number];

@@ -15,8 +15,7 @@ export const color = {
   danger: "#F7657A",
 } as const;
 
-/** `capHeight` and `bearing` are shares of the font size: how tall a capital is, and the blank space before one. */
-export const font = { family: "Instrument Sans", fallback: "system-ui, sans-serif", capHeight: 0.72, bearing: 0.08 } as const;
+export const font = { family: "Instrument Sans", fallback: "system-ui, sans-serif" } as const;
 
 export const text = {
   label: { size: 12, line: 16 },
