@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { box, expect, focused, inkLeft, last, test, typedLeft } from "./play";
+import { box, expect, focused, inkLeft, last, settled, test, typedLeft } from "./play";
 
 const palette = (page: Page) => page.locator('[data-part="palette"][data-open]');
 const field = (page: Page) => page.locator('[data-slot="command-input"]');
@@ -10,6 +10,7 @@ const lit = (page: Page) => page.locator('[data-slot="command-item"][data-highli
 const open = async (page: Page) => {
   await page.keyboard.press("Control+k");
   await expect(palette(page)).toBeVisible();
+  await settled(palette(page));
 };
 
 test("its shortcut opens it from anywhere, with the keyboard in the field and the first command lit", async ({ page }) => {

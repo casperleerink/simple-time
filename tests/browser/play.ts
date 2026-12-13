@@ -24,6 +24,9 @@ export const exampleTest = on("examples.html");
 
 export { expect };
 
+/** Waits until a thing has stopped moving, so that it can be measured: a float grows as it opens. */
+export const settled = (thing: Locator) => thing.evaluate((element) => Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished)));
+
 /** Where the letters of a thing start, not the box they are in. */
 export const inkLeft = (words: Locator) =>
   words.evaluate((element) => {
