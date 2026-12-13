@@ -1,5 +1,5 @@
-import type { Look } from "./control";
-import type { Color, Space, Text, Weight } from "./tokens";
+import type { ControlSize, Look } from "./control";
+import type { Color, Radius, Space, Text, Weight } from "./tokens";
 
 type Line = { text: Text; weight: Weight; color: Color };
 
@@ -9,6 +9,7 @@ export const field = {
   description: { text: "label", weight: "regular", color: "textSecondary" },
   error: { text: "label", weight: "regular", color: "danger" },
   input: {
+    radius: { sm: "sm", md: "md", lg: "md" },
     weight: "regular",
     placeholder: "textMuted",
     icon: "textSecondary",
@@ -22,5 +23,5 @@ export const field = {
   label: Line;
   description: Line;
   error: Line;
-  input: { weight: Weight; placeholder: Color; icon: Color; looks: Record<"valid" | "invalid", Look> };
+  input: { radius: Record<ControlSize, Radius>; weight: Weight; placeholder: Color; icon: Color; looks: Record<"valid" | "invalid", Look> };
 };

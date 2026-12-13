@@ -1,7 +1,8 @@
 import type { Look } from "./control";
-import type { Weight } from "./tokens";
+import type { Radius, Weight } from "./tokens";
 
 export const button = {
+  radius: "full",
   weight: "medium",
   variants: {
     primary: { fill: "ink", text: "onInk" },
@@ -9,6 +10,6 @@ export const button = {
     ghost: { text: "text" },
     danger: { text: "danger" },
   },
-} as const satisfies { weight: Weight; variants: Record<string, Look> };
+} as const satisfies { radius: Radius; weight: Weight; variants: Record<string, Look> };
 
 export type ButtonVariant = keyof typeof button.variants;

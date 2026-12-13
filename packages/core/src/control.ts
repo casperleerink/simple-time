@@ -1,4 +1,4 @@
-import type { Color, Radius, Space, Text } from "./tokens";
+import type { Color, Space, Text } from "./tokens";
 
 /** How a control is painted: its fill, the colour of its text and icons, and the line around it. */
 export type Look = { fill?: Color; text: Color; edge?: Color };
@@ -10,13 +10,12 @@ type Size = { height: number; padX: Space; gap: Space; labelPad: Space; text: Te
  * So an icon sits closer to the edge than text does.
  */
 export const control = {
-  radius: "full",
   sizes: {
     sm: { height: 24, padX: 6, gap: 2, labelPad: 2, text: "label", icon: 14 },
     md: { height: 32, padX: 10, gap: 4, labelPad: 2, text: "body", icon: 16 },
     lg: { height: 40, padX: 14, gap: 6, labelPad: 2, text: "body", icon: 16 },
   },
-} as const satisfies { radius: Radius; sizes: Record<string, Size> };
+} as const satisfies { sizes: Record<string, Size> };
 
 export type ControlSize = keyof typeof control.sizes;
 

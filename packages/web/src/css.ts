@@ -12,6 +12,7 @@ import {
   icons,
   type Look,
   nested,
+  type Radius,
   radius,
   segmented,
   space,
@@ -66,8 +67,8 @@ const focused = (focusedControl: string, look: Look) => {
 };
 
 /** A control that is pressed: it lays some of its own text colour over its fill while hovered and held. */
-const pressable = (control: string, live: string) => [
-  `${control}{box-sizing:border-box;display:inline-flex;flex:none;align-items:center;justify-content:center;margin:0;border:0;border-radius:${ref("radius", "full")};background-image:linear-gradient(var(--state,transparent),var(--state,transparent));white-space:nowrap;text-decoration:none;cursor:default;user-select:none}`,
+const pressable = (control: string, live: string, corner: Radius) => [
+  `${control}{box-sizing:border-box;display:inline-flex;flex:none;align-items:center;justify-content:center;margin:0;border:0;border-radius:${ref("radius", corner)};background-image:linear-gradient(var(--state,transparent),var(--state,transparent));white-space:nowrap;text-decoration:none;cursor:default;user-select:none}`,
   `${control}:hover${live}{--state:${at("currentColor", state.hover)}}`,
   `${control}:active${live}{--state:${at("currentColor", state.pressed)}}`,
 ];
@@ -75,7 +76,7 @@ const pressable = (control: string, live: string) => [
 const B = `[data-slot="button"][data-variant]`;
 
 const buttons = [
-  ...pressable(B, `:not([data-disabled],[data-pending])`),
+  ...pressable(B, `:not([data-disabled],[data-pending])`, button.radius),
   `${B}[data-disabled]{opacity:${state.disabled}}`,
   ...sizes.flatMap((size) => [
     ...sized(`${B}[data-size="${size}"]`, nested(size, 0), button.weight),
@@ -104,11 +105,14 @@ const fields = [
   words("label", field.label),
   words("description", field.description),
   words("error", field.error),
-  `${G}{box-sizing:border-box;display:flex;align-items:center;border-radius:${ref("radius", control.radius)};cursor:text}`,
+  `${G}{box-sizing:border-box;display:flex;align-items:center;cursor:text}`,
   `${G} input{flex:1;min-width:0;height:100%;margin:0;border:0;outline:0;background:none;color:inherit;font:inherit}`,
   `${G} [data-part="icon"]{color:${ref("color", field.input.icon)}}`,
   `${G} input::placeholder{color:${ref("color", field.input.placeholder)};opacity:1}`,
-  ...sizes.flatMap((size) => sized(`${G}[data-size="${size}"]`, nested(size, 0), field.input.weight)),
+  ...sizes.flatMap((size) => [
+    ...sized(`${G}[data-size="${size}"]`, nested(size, 0), field.input.weight),
+    `${G}[data-size="${size}"]{border-radius:${ref("radius", field.input.radius[size])}}`,
+  ]),
   ...typedIn(G, field.input.looks.valid),
   ...typedIn(invalid, field.input.looks.invalid),
 ];
@@ -119,11 +123,11 @@ const I = `[data-slot="segmented-control-item"]`;
 const idle = `:not([data-disabled],[data-checked])`;
 
 const segments = [
-  `${S}{position:relative;display:inline-flex;flex:none;padding:${segmented.inset}px;border-radius:${ref("radius", control.radius)}}`,
+  `${S}{position:relative;display:inline-flex;flex:none;gap:${segmented.gap}px;padding:${segmented.inset}px;border-radius:${ref("radius", segmented.radius)}}`,
   `${S}[data-disabled]{opacity:${state.disabled}}`,
   filled(S, segmented.track),
   ...edged(S, segmented.track.edge),
-  ...pressable(I, idle),
+  ...pressable(I, idle, segmented.radius),
   filled(I, { text: segmented.track.text }),
   `${I}:is(:hover,:active)${idle}{color:${ref("color", segmented.checked.text)}}`,
   filled(`${I}[data-checked]`, segmented.checked),
