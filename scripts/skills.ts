@@ -86,7 +86,8 @@ export const examplesOf = (component: Component) => examples.filter((example) =>
 const properties = (group: string) => [...(web.systemCss.match(/:root\{([^}]*)\}/)?.[1] ?? "").matchAll(/(--[a-z0-9-]+):([^;]+)/g)].filter((match) => match[1]?.startsWith(`--${group}`)).map((match) => [`\`${match[1]}\``, match[2] ?? ""]);
 
 const drawn = "Drawn from the source by `bun run skills`. Change the source, not this file.";
-const front = (name: string, description: string) => `---\nname: ${name}\ndescription: ${description}\n---\n`;
+/** The head of a skill. The description is quoted, so that a colon in it is not read as YAML. */
+const front = (name: string, description: string) => `---\nname: ${name}\ndescription: ${JSON.stringify(description)}\n---\n`;
 const version = (name: keyof typeof manifest.dependencies) => `${name}@${manifest.dependencies[name]}`;
 
 /** Every file of the skills, by its path in the repository. */

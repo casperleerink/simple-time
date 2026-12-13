@@ -1,6 +1,6 @@
 ---
 name: simple-time-components
-description: The components of the Simple Time design system (buttons, knobs, faders, meters, fields, menus, dialogs, lists and more), which one to use for what, and their source and examples. Use when building or changing any screen of a product that carries the Simple Time brand.
+description: "The components of the Simple Time design system (buttons, knobs, faders, meters, fields, menus, dialogs, lists and more), which one to use for what, and their source and examples. Use when building or changing any screen of a product that carries the Simple Time brand."
 ---
 
 # Components

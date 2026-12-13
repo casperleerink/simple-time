@@ -1,6 +1,6 @@
 ---
 name: simple-time-foundations
-description: The colours, font, text styles, spacing, corners and control sizes of the Simple Time design system, and what each one is for. Use before choosing a colour, a text size or a distance for anything that carries the Simple Time brand: a screen, a page, a picture.
+description: "The colours, font, text styles, spacing, corners and control sizes of the Simple Time design system, and what each one is for. Use before choosing a colour, a text size or a distance for anything that carries the Simple Time brand: a screen, a page, a picture."
 ---
 
 # Foundations
