@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { type ButtonVariant, button, type ControlSize, control, dialog, field, tabs as tabRules, font, type ValueSize, valueControl } from "@system/core";
+import { type ButtonVariant, button, command, type ControlSize, control, dialog, field, tabs as tabRules, font, type ValueSize, valueControl } from "@system/core";
 import { Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button, Card, Checkbox, Dialog, Divider, Fader, Group, IconButton, IconToggle, Knob, List, Menu, type MenuEntry, Meter, Popover, RadioGroup, Readout, Row, ScrollArea, SegmentedControl, Select, Stack, Switch, systemCss, Tabs, Text, TextField, Toggle, Toolbar, ToolbarSeparator, Tooltip, Tree } from "../src";
+import { Button, Card, Checkbox, Combobox, CommandPalette, Dialog, Divider, Fader, Group, IconButton, IconToggle, Knob, List, Menu, type MenuEntry, Meter, Popover, RadioGroup, Readout, Row, ScrollArea, SegmentedControl, Select, Stack, Switch, systemCss, Tabs, Text, TextField, Toggle, Toolbar, ToolbarSeparator, Tooltip, Tree } from "../src";
 
 const sizes = Object.keys(control.sizes) as ControlSize[];
 const variants = Object.keys(button.variants) as ButtonVariant[];
@@ -13,7 +13,7 @@ const previewCss = systemCss
   .replaceAll("@media (hover:hover) and (pointer:fine)", "@media all")
   .replaceAll(":hover", `:is(:hover,[data-preview~="hover"] :not(${item}:not(:last-of-type)))`)
   .replaceAll(":active", `:is(:active,[data-preview~="pressed"] :not(${item}:not(:last-of-type)))`)
-  .replaceAll("[data-highlighted]", `:is([data-highlighted],[data-preview] :nth-child(2 of [data-slot="menu-item"],[data-slot="select-item"]))`)
+  .replaceAll("[data-highlighted]", `:is([data-highlighted],[data-preview] :nth-child(2 of [data-slot="menu-item"],[data-slot="select-item"],[data-slot="combobox-item"],[data-slot="command-item"]))`)
   .replaceAll(`[data-modality="keyboard"]`, `:is([data-modality="keyboard"],[data-preview~="focus"] *)`)
   .replaceAll(":focus-visible", `:is(:focus-visible,[data-preview~="focus"] :not(${item}:is([data-unchecked],[role="tab"]:not([data-selected])),[data-slot="tabs-panel"],[data-control] input),[data-preview~="typing"] input)`);
 
@@ -45,6 +45,7 @@ const galleryCss = `
 .gallery .dialogs .set{flex-direction:column;align-items:flex-start;gap:var(--space-8)}
 .gallery [data-slot="dialog-backdrop"]{display:none}
 .gallery [data-slot="dialog-content"]{position:relative;margin:0;width:${dialog.width}px}
+.gallery [data-slot="dialog-content"][data-part="palette"]{width:${command.width}px}
 .gallery .cards{grid-template-columns:64px 320px;align-items:start;justify-items:stretch}
 .gallery .cards .set{display:block}
 .gallery .lists{grid-template-columns:64px repeat(2,280px);align-items:start;justify-items:stretch}
@@ -361,6 +362,42 @@ const selects: Shown[] = [
   },
 ];
 
+const searched = (shown: { disabled?: boolean; error?: string; empty?: boolean }) =>
+  field.input.sizes.map((size) => (
+    <Combobox key={size} size={size} label="Wave" placeholder="Search waves" options={waves} defaultValue={shown.empty ? undefined : "saw"} disabled={shown.disabled} error={shown.error} />
+  ));
+
+const comboboxes: Shown[] = [
+  { state: "Empty", cells: searched({ empty: true }) },
+  { state: "Rest", cells: searched({}) },
+  { state: "Hover", preview: "hover", cells: searched({}) },
+  { state: "Typing", preview: "typing", cells: searched({}) },
+  { state: "Invalid", cells: searched({ error: "This wave needs a newer version." }) },
+  { state: "Disabled", cells: searched({ disabled: true }) },
+  { state: "Open", preview: "", cells: [<Combobox key="open" label="Wave" options={waves} defaultValue="saw" defaultOpen />] },
+];
+
+const palettes: Shown[] = [
+  {
+    state: "Open",
+    preview: "",
+    cells: [
+      <CommandPalette
+        key="open"
+        defaultOpen
+        label="Search commands"
+        commands={[
+          { label: "New track", icon: "plus", shortcut: "mod+shift+t", onSelect: nothing },
+          { label: "Save project", icon: "save", shortcut: "mod+s", onSelect: nothing },
+          { label: "Export audio", onSelect: nothing },
+          { label: "Freeze track", disabled: true, onSelect: nothing },
+          { type: "group", label: "Insert", items: [{ label: "Filter", icon: "filter", onSelect: nothing }, { label: "Reverb", icon: "reverb", onSelect: nothing }, { label: "Noise gate", onSelect: nothing }] },
+        ]}
+      />,
+    ],
+  },
+];
+
 const views = (disabled?: boolean) =>
   [
     { value: "mixer", label: "Mixer", content: "Faders and meters" },
@@ -539,6 +576,8 @@ const sections = {
   menu: <Matrix title="Menu" layout="floats" heads={["Actions", "Icons, groups and checks"]} rows={menus} />,
   float: <Matrix title="Tooltip and popover" layout="floats" heads={["Tooltip", "Popover"]} rows={floats} />,
   select: <Matrix title="Select" layout="fields" heads={[...field.input.sizes]} rows={selects} />,
+  combobox: <Matrix title="Combobox" layout="fields" heads={[...field.input.sizes]} rows={comboboxes} />,
+  command: <Matrix title="Command palette" layout="dialogs" heads={[""]} rows={palettes} />,
   field: <Matrix title="Text field" layout="fields" heads={[...field.input.sizes]} rows={fields} />,
 };
 

@@ -1,7 +1,7 @@
 import { read } from "@system/core";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Button, Card, Checkbox, ContextMenu, confirm, Dialog, Fader, IconButton, IconToggle, Knob, List, Menu, type MenuEntry, Meter, Overlays, Popover, RadioGroup, Row, ScrollArea, Select, SegmentedControl, Switch, Tabs, TextField, Toggle, Toolbar, ToolbarSeparator, Tree, toast } from "../src";
+import { Button, Card, Checkbox, Combobox, CommandPalette, ContextMenu, confirm, Dialog, Fader, IconButton, IconToggle, Knob, List, Menu, type MenuEntry, Meter, Overlays, Popover, RadioGroup, Row, ScrollArea, Select, SegmentedControl, Switch, Tabs, TextField, Toggle, Toolbar, ToolbarSeparator, Tree, toast } from "../src";
 
 const presets = ["Felt", "Hall", "Tape", "Plate", "Spring", "Room", "Chamber", "Cathedral", "Tunnel", "Studio"].map((name) => ({ value: name.toLowerCase(), label: name, meta: name.length > 5 ? "Space" : "Tone" }));
 
@@ -14,6 +14,18 @@ const projects = [
 const library = [
   { value: "pianos", label: "Pianos", children: [{ value: "upright", label: "Upright" }, { value: "grand", label: "Grand" }, { value: "prepared", label: "Prepared", children: [{ value: "bolts", label: "Bolts" }] }] },
   { value: "effects", label: "Effects", children: [{ value: "wow", label: "Wow" }] },
+] as const;
+
+const plugins = [
+  { value: "compressor", label: "Compressor", keywords: ["dynamics"] },
+  { value: "limiter", label: "Limiter", keywords: ["dynamics"] },
+  { value: "gate", label: "Noise gate", keywords: ["dynamics"] },
+  { value: "equaliser", label: "Equaliser", keywords: ["eq", "tone"] },
+  { value: "filter", label: "Filter", keywords: ["tone"] },
+  { value: "reverb", label: "Reverb", keywords: ["space"] },
+  { value: "delay", label: "Delay", keywords: ["echo", "space"] },
+  { value: "chorus", label: "Chorus", disabled: true },
+  { value: "tape", label: "Tape saturation with a long name", keywords: ["drive"] },
 ] as const;
 
 const FLOOR = -60;
@@ -142,6 +154,7 @@ const App = () => {
               { value: "gate", label: "Noise gate with a long name" },
             ]}
           />
+          <Combobox label="Plugin" placeholder="Search plugins" description="Type to narrow the list." options={plugins} onValueChange={(value) => setLast(`Chose ${value}`)} />
         </div>
       </Card>
       <Card
@@ -156,6 +169,20 @@ const App = () => {
           </Toolbar>
         }
       >
+        <Row>
+        <CommandPalette
+          label="Search commands"
+          trigger={<Button leading="search">Commands</Button>}
+          commands={[
+            { label: "New track", icon: "plus", shortcut: "mod+shift+t", onSelect: did("New track") },
+            { label: "Save project", icon: "save", shortcut: "mod+s", keywords: ["write"], onSelect: did("Save project") },
+            { label: "Export audio", onSelect: () => new Promise((done) => setTimeout(done, 600)).then(did("Export audio")) },
+            { label: "Freeze track", disabled: true, onSelect: did("Freeze track") },
+            { type: "group", label: "Insert", items: plugins.map((plugin) => ({ label: plugin.label, keywords: "keywords" in plugin ? plugin.keywords : undefined, onSelect: did(`Insert ${plugin.value}`) })) },
+            { type: "group", label: "View", items: [{ label: "Show mixer", icon: "sliders", onSelect: () => setView("mixer") }, { label: "Show editor", icon: "pencil", onSelect: () => setView("editor") }] },
+          ]}
+        />
+        </Row>
         <Toolbar label="Edit">
           <IconButton icon="undo" label="Undo" shortcut="mod+z" onClick={did("Undo")} />
           <IconButton icon="redo" label="Redo" shortcut="mod+shift+z" disabled onClick={did("Redo")} />

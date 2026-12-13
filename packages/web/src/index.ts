@@ -2,6 +2,8 @@ export { type IconName, read, type Unit } from "@system/core";
 export * from "./button";
 export * from "./card";
 export * from "./choice";
+export * from "./combobox";
+export * from "./command-palette";
 export * from "./css";
 export { confirm, Dialog, type DialogAction, type DialogProps, type Question } from "./dialog";
 export * from "./fader";

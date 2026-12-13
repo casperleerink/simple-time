@@ -1,5 +1,6 @@
 export * from "./button";
 export * from "./choice";
+export * from "./command";
 export * from "./contrast";
 export * from "./control";
 export * from "./dialog";

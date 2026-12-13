@@ -9,6 +9,7 @@ import {
   type ControlSize,
   type Gap,
   color,
+  command,
   control,
   dialog,
   edgeOf,
@@ -23,6 +24,7 @@ import {
   lengths,
   list,
   type Look,
+  type MenuSize,
   menu,
   type MeterKind,
   meter,
@@ -155,6 +157,9 @@ const buttons = [
 
 const F = `[data-slot="field"]`;
 const G = `[data-slot="input-group"]`;
+const PF = `[data-part="palette-field"]`;
+/** Where text is typed: the box of a field, and the field of a command palette. */
+const typed = `:is(${G},${PF})`;
 const words = (part: string, line: Words) => `${F} [data-slot="field-${part}"]{margin:0;${written(line)}}`;
 const invalid = `${F}[data-invalid] ${G}`;
 const typedIn = (group: string, look: Look) => [
@@ -169,9 +174,9 @@ const fields = [
   words("description", field.description),
   words("error", field.error),
   `${G}{box-sizing:border-box;display:flex;align-items:center;border-radius:${ref("radius", field.input.radius)};cursor:text}`,
-  `${G} input{flex:1;min-width:0;height:100%;margin:0;border:0;outline:0;background:none;color:inherit;font:inherit}`,
-  `${G} [data-part="icon"]{color:${ref("color", field.input.icon)}}`,
-  `${G} input::placeholder{color:${ref("color", field.input.placeholder)};opacity:1}`,
+  `${typed} input{flex:1;min-width:0;height:100%;margin:0;border:0;outline:0;background:none;color:inherit;font:inherit}`,
+  `${typed} [data-part="icon"]{color:${ref("color", field.input.icon)}}`,
+  `${typed} input::placeholder{color:${ref("color", field.input.placeholder)};opacity:1}`,
   ...field.input.sizes.flatMap((size) => sized(`${G}[data-size="${size}"]`, boxed(size), field.input.weight)),
   ...typedIn(G, field.input.looks.valid),
   ...typedIn(invalid, field.input.looks.invalid),
@@ -425,10 +430,23 @@ const floating = (float: string, { enter, exit, scale }: { enter: number; exit: 
   ];
 };
 
-const MC = `:is([data-slot="menu-content"],[data-slot="select-content"])`;
-const rowsOf = (content: string) => `${content} :is([data-slot="menu-item"],[data-slot="menu-checkbox-item"],[data-slot="menu-trigger"],[data-slot="select-item"])`;
-const trailing = `:is([data-slot="menu-shortcut"],[data-slot="select-item-indicator"],[data-part="label"]~[data-part="icon"])`;
-const R = rowsOf(MC);
+const MC = `:is([data-slot="menu-content"],[data-slot="select-content"],[data-slot="combobox-content"])`;
+const CL = `[data-slot="command-list"]`;
+/** What holds the rows of a menu: a float, or the list of a command palette. */
+const MR = `:is(${MC},${CL})`;
+const rowsOf = (content: string) =>
+  `${content} :is([data-slot="menu-item"],[data-slot="menu-checkbox-item"],[data-slot="menu-trigger"],[data-slot="select-item"],[data-slot="combobox-item"],[data-slot="command-item"])`;
+const shortcut = `:is([data-slot="menu-shortcut"],[data-slot="command-shortcut"])`;
+const check = `:is([data-slot="select-item-indicator"],[data-slot="combobox-item-indicator"])`;
+const trailing = `:is(${shortcut},${check},[data-part="label"]~[data-part="icon"])`;
+const groupLabel = `:is([data-slot="menu-group-label"],[data-slot="command-group-label"])`;
+const none = `:is([data-slot="combobox-empty"],[data-slot="command-empty"])`;
+const R = rowsOf(MR);
+/** The room around what a list says when it has no rows: that of the name in a row, `pad` inside what holds it, after an icon if the row is `led` by one. */
+const blank = (size: MenuSize, pad: number, led = false) => {
+  const box = boxed(size);
+  return `padding:${px(pad + (box.height - text[box.text].line) / 2)} ${px(pad + box.padX + box.labelPad + (led ? box.icon + box.gap : 0))}`;
+};
 const lit = `:is([data-highlighted],[data-open]):not([data-disabled])`;
 
 const menus = [
@@ -438,28 +456,32 @@ const menus = [
   `${R}{box-sizing:border-box;display:flex;align-items:center;border-radius:${px(within(menu.pad))};outline:0;white-space:nowrap;cursor:default;user-select:none}`,
   filled(R, menu.item),
   filled(`${R}[data-destructive]`, menu.danger),
-  `${R}[data-disabled]{opacity:${state.disabled}}`,
+  `${R}:is([data-disabled],[data-pending]){opacity:${state.disabled}}`,
   layered(R),
   layer(`${R}${lit}`, state.hover),
   layer(`${R}${lit}:active`, state.pressed),
-  ...outlined(rowsOf(`${MC}[data-modality="keyboard"]`), menu.item, { focus: "[data-highlighted]" }),
+  ...outlined(rowsOf(`:is([data-slot="menu-content"],[data-slot="select-content"])[data-modality="keyboard"]`), menu.item, { focus: "[data-highlighted]" }),
   `${R} [data-part="label"]{flex:1}`,
-  `${R} :is([data-slot="menu-item-indicator"],[data-slot="select-item-indicator"],[data-slot="select-item-icon"]){display:flex}`,
+  `${R} :is([data-slot="menu-item-indicator"],${check},[data-slot="select-item-icon"],[data-slot="command-item-icon"]){display:flex}`,
   `${R} [data-slot="menu-item-indicator"][data-unchecked]{visibility:hidden}`,
-  `${R} [data-slot="menu-shortcut"]{${type(menu.shortcut.text, menu.shortcut.weight)}}`,
-  `${R}:not(${lit}) :is([data-slot="menu-shortcut"],[data-part="label"]~[data-part="icon"]){color:${ref("color", menu.shortcut.color)}}`,
-  `${MC} [data-slot="menu-group-label"]{${written(menu.group)}}`,
+  `${R} ${shortcut}{${type(menu.shortcut.text, menu.shortcut.weight)}}`,
+  `${R}:not(${lit}) :is(${shortcut},[data-part="label"]~[data-part="icon"]){color:${ref("color", menu.shortcut.color)}}`,
+  `${MR} ${groupLabel}{${written(menu.group)}}`,
+  `${none}{${written(menu.empty)}}`,
+  `${none}:not([data-empty],[data-loading]){display:none}`,
+  `[data-slot="combobox-empty"]{${blank(select.rows, 0)}}`,
   `${MC} [data-slot="menu-separator"]{height:1px;margin:${px(menu.pad)} -${px(menu.pad)};background-color:${ref("color", menu.separator)}}`,
   ...menu.sizes.flatMap((size) => {
     const box = boxed(size);
-    const here = `${MC}[data-size="${size}"]`;
+    const here = `${MR}[data-size="${size}"]`;
     const start = box.padX + box.labelPad;
+    const led = box.icon + box.gap;
     return [
       ...sized(rowsOf(here), box, menu.weight),
       `${rowsOf(here)} ${trailing}{margin-left:${px(menu.trail - box.gap)}}`,
-      `${rowsOf(here)}[data-inset] [data-part="label"]{margin-left:${px(box.icon + box.gap)}}`,
-      `${here} [data-slot="menu-group-label"]{padding:${px(box.gap + 2)} ${px(start)} ${px(box.gap)}}`,
-      `${here} [data-slot="menu-group-label"][data-inset]{padding-left:${px(start + box.icon + box.gap)}}`,
+      `${rowsOf(here)}[data-inset] [data-part="label"]{margin-left:${px(led)}}`,
+      `${here} ${groupLabel}{padding:${px(box.gap + 2)} ${px(start)} ${px(box.gap)}}`,
+      `${here} ${groupLabel}[data-inset]{padding-left:${px(start + led)}}`,
     ];
   }),
 ];
@@ -480,7 +502,8 @@ const selects = [
   ...field.input.sizes.flatMap((size) => sized(`${ST}[data-size="${size}"]`, boxed(size), field.input.weight)),
   ...picked(ST, field.input.looks.valid),
   ...picked(`${F}[data-invalid] ${ST}`, field.input.looks.invalid),
-  `[data-slot="select-content"]{min-width:calc(var(--anchor-width,0px) + ${px(2 * menu.pad)})}`,
+  `:is([data-slot="select-content"],[data-slot="combobox-content"]){min-width:calc(var(--anchor-width,0px) + ${px(2 * menu.pad)})}`,
+  `${G} [data-slot="combobox-trigger"]{display:flex;margin:0;padding:0;border:0;outline:0;background:none;cursor:default}`,
 ];
 
 const TT = `[data-slot="tooltip-content"]`;
@@ -516,6 +539,20 @@ const dialogs = [
   `${DB}{position:fixed;inset:0;background-color:${at(ref("color", dialog.backdrop.color), dialog.backdrop.alpha)};transition:${fading}}`,
   `${DB}:is([data-starting-style],[data-ending-style]){opacity:0}`,
   `${DB}[data-ending-style]{transition-duration:${motion.dialog.exit}ms;pointer-events:none}`,
+];
+
+const PAL = `[data-slot="dialog-content"][data-part="palette"]`;
+const paletteRow = boxed(command.rows);
+
+const palettes = [
+  `${PAL}{margin-top:${px(command.top)};gap:0;width:min(${px(command.width)},100% - ${px(2 * dialog.margin)});max-height:calc(100% - ${px(command.top + dialog.margin)});padding:0}`,
+  `${PAL} [data-slot="dialog-title"]{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`,
+  `${PAL} [data-slot="command"]{display:flex;flex-direction:column;min-height:0}`,
+  `${PF}{box-sizing:border-box;display:flex;flex:none;align-items:center;cursor:text}`,
+  ...sized(PF, { ...paletteRow, height: control.sizes[command.field].height, padX: menu.pad + paletteRow.padX }, menu.weight),
+  `${PAL} ${CL}{box-sizing:border-box;min-height:0;overflow-y:auto;max-height:${px(command.list)};padding:${px(menu.pad)};scroll-padding-block:${px(menu.pad)};border-top:1px solid ${ref("color", menu.separator)}}`,
+  `${PAL} ${CL}:empty{display:none}`,
+  `${PAL} [data-slot="command-empty"]{${blank(command.rows, menu.pad, true)};border-top:1px solid ${ref("color", menu.separator)}}`,
 ];
 
 const TR = `[data-slot="toast-region"]`;
@@ -631,4 +668,4 @@ const toolbars = [
   ...sizes.map((size) => `${TB}[data-size="${size}"] ${rod}{margin:${px(clearance(size))}}`),
 ];
 
-export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...layouts, ...lists, ...trees, ...scrolls, ...reached, ...menus, ...selects, ...tooltips, ...popovers, ...choices, ...dialogs, ...toasts, ...tabbed, ...toolbars].join("\n");
+export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...layouts, ...lists, ...trees, ...scrolls, ...reached, ...menus, ...selects, ...tooltips, ...popovers, ...choices, ...dialogs, ...palettes, ...toasts, ...tabbed, ...toolbars].join("\n");
