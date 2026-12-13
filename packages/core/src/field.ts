@@ -5,8 +5,8 @@ type Line = { text: Text; weight: Weight; color: Color };
 
 export const field = {
   gap: 6,
-  label: { text: "label", weight: "medium", color: "text" },
-  description: { text: "label", weight: "regular", color: "textSecondary" },
+  label: { text: "label", weight: "medium", color: "textSecondary" },
+  description: { text: "label", weight: "regular", color: "textMuted" },
   error: { text: "label", weight: "regular", color: "danger" },
   input: {
     sizes: ["md", "lg"],

@@ -1,7 +1,10 @@
-import type { Color, Space, Text } from "./tokens";
+import { type Color, font, type Space, type Text, text } from "./tokens";
 
 /** How a control is painted: its fill, the colour of its text and icons, and the line around it. */
 export type Look = { fill?: Color; text: Color; edge?: Color };
+
+/** The measures of one control, in points. */
+export type Box = { height: number; padX: number; gap: number; labelPad: number; text: Text; icon: number };
 
 type Size = { height: number; padX: Space; gap: Space; labelPad: Space; text: Text; icon: number };
 
@@ -20,7 +23,15 @@ export const control = {
 export type ControlSize = keyof typeof control.sizes;
 
 /** A control that sits `inset` inside another one, so that its content lines up as if the two were one control. */
-export const nested = (size: ControlSize, inset: Space) => {
+export const nested = (size: ControlSize, inset: Space): Box => {
   const outer = control.sizes[size];
   return { ...outer, height: outer.height - 2 * inset, padX: outer.padX - inset };
+};
+
+/** A box, unlike a pill, leaves the same space beside its content as above and below it: around an icon, and around the capitals of its text. */
+export const boxed = (size: ControlSize): Box => {
+  const outer = control.sizes[size];
+  const points = text[outer.text].size;
+  const padX = (outer.height - outer.icon) / 2;
+  return { ...outer, padX, labelPad: Math.round((outer.height - font.capHeight * points) / 2 - font.bearing * points - padX) };
 };
