@@ -1,9 +1,11 @@
+import { panel } from "@system/core";
 import type { ReactNode } from "react";
+import { Bar } from "./bar";
 
 export type CardProps = {
   title?: string;
   description?: string;
-  /** What acts on the whole card: a small button, a menu, a toolbar. It stands at the end of the head. */
+  /** What acts on the whole card: a button, a toggle, a menu, a toolbar. It stands at the end of the head, small and quiet. */
   action?: ReactNode;
   /** The buttons that answer the card, the main one last. */
   footer?: ReactNode;
@@ -18,12 +20,28 @@ export const Card = ({ title, description, action, footer, children }: CardProps
           {title && <h3 data-part="card-title">{title}</h3>}
           {description && <p data-part="card-description">{description}</p>}
         </div>
-        {action}
+        {action && (
+          <div data-part="card-action">
+            <Bar size={panel.card.head} stops={false}>
+              {action}
+            </Bar>
+          </div>
+        )}
       </header>
     )}
     <div data-part="card-body">
       {children}
       {footer && <footer data-part="card-actions">{footer}</footer>}
     </div>
+  </section>
+);
+
+export type GroupProps = { title: string; children: ReactNode };
+
+/** A part of what a card holds, under a name of its own. */
+export const Group = ({ title, children }: GroupProps) => (
+  <section data-part="group">
+    <h4 data-part="group-title">{title}</h4>
+    <div data-part="group-body">{children}</div>
   </section>
 );

@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { type ButtonVariant, button, type ControlSize, control, dialog, field, tabs as tabRules, font, type ValueSize, valueControl } from "@system/core";
 import { Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button, Card, Checkbox, Dialog, Divider, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Popover, RadioGroup, Row, SegmentedControl, Select, Stack, Switch, systemCss, Tabs, Text, TextField, Toggle, Toolbar, ToolbarSeparator, Tooltip } from "../src";
+import { Button, Card, Checkbox, Dialog, Divider, Fader, Group, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Popover, RadioGroup, Readout, Row, SegmentedControl, Select, Stack, Switch, systemCss, Tabs, Text, TextField, Toggle, Toolbar, ToolbarSeparator, Tooltip } from "../src";
 
 const sizes = Object.keys(control.sizes) as ControlSize[];
 const variants = Object.keys(button.variants) as ButtonVariant[];
@@ -256,7 +256,24 @@ const cards: Shown[] = [
     cells: [
       <Card key="answered" title="Output" description="Where the sound goes." footer={[<Button key="revert">Revert</Button>, <Button key="apply" variant="primary">Apply</Button>]}>
         <Select label="Device" options={[{ value: "built-in", label: "Built-in output" }]} defaultValue="built-in" />
-        <Switch label="Keep running in the background" />
+        <Switch label="Keep running in the background" description="Sound goes on while you are in another app." />
+      </Card>,
+    ],
+  },
+  {
+    state: "Grouped",
+    cells: [
+      <Card key="grouped" title="Voice" action={bypass}>
+        <Group title="Filter">
+          <Row>{dials("md")}</Row>
+        </Group>
+        <Divider />
+        <Group title="Output">
+          <Row align="start">
+            <SegmentedControl label="Mode" options={bands} defaultValue="low" size="sm" />
+            <Readout label="Reduction" value={-9} unit="decibel" />
+          </Row>
+        </Group>
       </Card>,
     ],
   },
@@ -264,11 +281,7 @@ const cards: Shown[] = [
     state: "Figure",
     cells: [
       <Card key="figure">
-        <Stack gap="xs">
-          <Text kind="caption">Tempo</Text>
-          <Text kind="display">120.0</Text>
-          <Text kind="note">Beats a minute</Text>
-        </Stack>
+        <Readout size="lg" label="Tempo" value={120} note="Beats a minute" />
       </Card>,
     ],
   },

@@ -30,6 +30,8 @@ import {
   panel,
   popover,
   radius,
+  type ReadoutSize,
+  readout,
   segmented,
   select,
   space,
@@ -63,7 +65,7 @@ const sizes = Object.keys(control.sizes) as ControlSize[];
 
 const tokens = `:root{${declare("color", color)}${space.map((points) => `--space-${points}:${points}px;`).join("")}${declare("radius", radius, "px")}--font:"${font.family}",${font.fallback}}`;
 
-const icon = `[data-part="icon"]{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:${icons.stroke};stroke-linecap:round;stroke-linejoin:round}`;
+const icon = `[data-part="icon"]{display:block;flex:none;width:${control.sizes.md.icon}px;height:${control.sizes.md.icon}px;fill:none;stroke:currentColor;stroke-width:${icons.stroke};stroke-linecap:round;stroke-linejoin:round}`;
 
 const type = (name: Text, w: Weight) =>
   `font-family:var(--font);font-size:${text[name].size}px;line-height:${text[name].line}px;font-weight:${weight[w]};font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased`;
@@ -293,35 +295,50 @@ const meters = [
 const card = `[data-part="card"]`;
 
 const body = `${card} [data-part="card-body"]`;
+const head = control.sizes[panel.card.head].height;
 
+/** The name of a card stands in the middle of the first line of its head, whether or not something is written under it. */
 const cards = [
-  `${card}{box-sizing:border-box;display:flex;flex-direction:column;gap:${px(panel.card.gap)};padding:${px(panel.card.pad)};border-radius:${ref("radius", panel.radius)};${type("body", "regular")}}`,
+  `${card}{box-sizing:border-box;display:flex;flex-direction:column;gap:${px(panel.card.gap)};min-width:0;padding:${px(panel.card.pad)};border-radius:${ref("radius", panel.radius)};${type("body", "regular")}}`,
   filled(card, panel.card.look),
-  `${card} [data-part="card-head"]{display:flex;align-items:flex-start;justify-content:space-between;gap:${px(panel.card.gap)};min-height:${px(control.sizes[panel.card.head].height)}}`,
-  `${card} [data-part="card-words"]{display:flex;flex-direction:column;align-self:center;min-width:0}`,
+  `${card} [data-part="card-head"]{display:flex;align-items:flex-start;justify-content:space-between;gap:${px(panel.card.gap)};min-height:${px(head)}}`,
+  `${card} [data-part="card-words"]{display:flex;flex-direction:column;min-width:0;padding-top:${px((head - text[panel.card.title.text].line) / 2)}}`,
   `${card} [data-part="card-title"]{margin:0;${written(panel.card.title)}}`,
   `${card} [data-part="card-description"]{margin:0;${written(panel.card.description)}}`,
+  `${card} [data-part="card-action"]{display:flex;flex:none;align-items:center;gap:${px(toolbar.gap)}}`,
   `${body}{display:flex;flex-direction:column;gap:${px(gaps[panel.card.body])};min-width:0}`,
-  `${body}>[data-part="divider"]{margin:0 ${px(-panel.card.pad)}}`,
   `${card} [data-part="card-actions"]{display:flex;justify-content:flex-end;gap:${px(actions.gap)}}`,
+  `[data-part="group"]{display:flex;flex-direction:column;gap:${px(panel.card.group.gap)};min-width:0}`,
+  `[data-part="group-title"]{margin:0;${written(panel.card.group.title)}}`,
+  `[data-part="group-body"]{display:flex;flex-direction:column;gap:${px(gaps[panel.card.body])};min-width:0}`,
 ];
 
 const set = `:is([data-part="stack"],[data-part="row"])`;
 const ends = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch", between: "space-between" };
 
 /** A divider lies across what holds it, so it stands upright in a row. */
+const wide = `:is([data-slot="field"],${FD}[data-orientation="horizontal"],${M}[data-orientation="horizontal"])`;
+
+/** A divider lies across what holds it, so it stands upright in a row. In a row, what has no width of its own takes the room that is left, down to `field.minWidth`. */
 const layouts = [
   `${set}{display:flex;min-width:0}`,
   `[data-part="stack"]{flex-direction:column}`,
   `[data-part="row"]{flex-wrap:wrap}`,
-  `[data-part="row"][data-fill]>*{flex:1 1 0;min-width:0}`,
+  `[data-part="row"]>${wide}{flex:1 1 ${px(field.minWidth)}}`,
+  `[data-part="row"][data-fill]>:not([data-part="divider"]){flex:1 1 0;min-width:0}`,
   ...(Object.keys(gaps) as Gap[]).map((gap) => `${set}[data-gap="${gap}"]{gap:${px(gaps[gap])}}`),
   ...(["start", "center", "end", "stretch"] as const).map((at) => `${set}[data-align="${at}"]{align-items:${ends[at]}}`),
-  ...(["start", "end", "between"] as const).map((at) => `[data-part="row"][data-justify="${at}"]{justify-content:${ends[at]}}`),
+  ...(["start", "center", "end", "between"] as const).map((at) => `[data-part="row"][data-justify="${at}"]{justify-content:${ends[at]}}`),
   `[data-part="divider"]{flex:none;align-self:stretch;height:1px;margin:0;border:0;background-color:${ref("color", panel.card.divider)}}`,
   `[data-part="row"]>[data-part="divider"]{width:1px;height:auto}`,
   `[data-part="text"]{margin:0;min-width:0}`,
   ...(Object.keys(writing) as Writing[]).map((kind) => `[data-part="text"][data-kind="${kind}"]{${written(writing[kind])}}`),
+  `[data-part="readout"]{display:flex;flex:none;flex-direction:column;gap:${px(readout.gap)}}`,
+  `[data-part="readout"] [data-part="caption"]{${written(readout.label)}}`,
+  `[data-part="readout"] [data-part="note"]{${written(readout.note)}}`,
+  ...(Object.keys(readout.sizes) as ReadoutSize[]).map((size) => `[data-part="readout"][data-size="${size}"] [data-part="value"]{${written(readout.sizes[size])}}`),
+  `[data-part="named"]{display:inline-flex;flex:none;flex-direction:column;align-items:flex-start;gap:${px(field.gap)}}`,
+  `[data-part="named"] [data-part="caption"]{${written(field.label)}}`,
 ];
 
 /** A panel that hangs over the page. It fades and grows out of what opened it, and goes faster than it came. */
@@ -463,6 +480,8 @@ const thumb = choice.mark - 2 * choice.switch.inset;
 const choices = [
   `${CH}{position:relative;display:inline-flex;align-items:flex-start;gap:${px(choice.gap)};cursor:default;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;${written(choice.label)}}`,
   `${CH}:has([data-disabled]){opacity:${state.disabled}}`,
+  `${CH} [data-part="words"]{display:flex;flex-direction:column;min-width:0}`,
+  `${CH} [data-part="description"]{${written(choice.description)}}`,
   `[data-part="choices"]{display:flex;flex-direction:column;gap:${px(choice.group.gap)}}`,
   `[data-part="choices"] [data-part="caption"]{${written(valueControl.label)}}`,
   `${mark}{box-sizing:border-box;position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;width:${px(choice.mark)};height:${px(choice.mark)};margin:${px((text[choice.label.text].line - choice.mark) / 2)} 0;padding:0;border:0;outline:0;font:inherit;cursor:inherit}`,

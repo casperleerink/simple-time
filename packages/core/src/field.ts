@@ -3,6 +3,7 @@ import type { Color, Radius, Space, Weight } from "./tokens";
 
 export const field = {
   gap: 6,
+  minWidth: 160,
   label: caption,
   description: { text: "label", weight: "regular", color: "textMuted" },
   error: { text: "label", weight: "regular", color: "danger" },
@@ -19,6 +20,7 @@ export const field = {
   },
 } as const satisfies {
   gap: Space;
+  minWidth: number;
   label: Words;
   description: Words;
   error: Words;

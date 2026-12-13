@@ -3,7 +3,7 @@ import { Button as Behavior } from "@ui-sdk/react/button";
 import { ToolbarButton } from "@ui-sdk/react/toolbar";
 import type { ComponentProps, ReactNode } from "react";
 import { Icon } from "./icon";
-import { useToolbar } from "./toolbar";
+import { useBar } from "./bar";
 import { Tooltip } from "./tooltip";
 
 type Shared = Omit<ComponentProps<typeof Behavior>, "className" | "style" | "children" | "render"> & {
@@ -13,11 +13,11 @@ type Shared = Omit<ComponentProps<typeof Behavior>, "className" | "style" | "chi
 
 type Drawn = Shared & { children: ReactNode; "data-icon-only"?: ""; "aria-label"?: string };
 
-/** In a toolbar a button is one of its stops, and takes its size and its quiet look. */
+/** In a bar a button takes its size and its quiet look, and in a toolbar it is one of its stops. */
 const Drawn = ({ variant, size, ...rest }: Drawn) => {
-  const bar = useToolbar();
+  const bar = useBar();
   const look = { "data-variant": variant ?? bar?.variant ?? "secondary", "data-size": size ?? bar?.size ?? "md" };
-  return bar ? <Behavior {...look} focusableWhenDisabled {...rest} render={<ToolbarButton />} /> : <Behavior {...look} {...rest} />;
+  return bar?.stops ? <Behavior {...look} focusableWhenDisabled {...rest} render={<ToolbarButton />} /> : <Behavior {...look} {...rest} />;
 };
 
 export type ButtonProps = Shared & { leading?: IconName; trailing?: IconName; children: string };

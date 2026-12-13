@@ -1,5 +1,7 @@
 import { caption, type Words } from "./control";
 import { heading } from "./panel";
+import type { Space } from "./tokens";
+import { valueControl } from "./value-control";
 
 /**
  * The kinds of text an app writes itself.
@@ -16,3 +18,16 @@ export const writing = {
 } as const satisfies Record<string, Words>;
 
 export type Writing = keyof typeof writing;
+
+/**
+ * A value that is only shown, under its name. Small, it is written like the name and the value of a knob, so it can stand among controls.
+ * Large, the figure is what the card is about, and a note can stand under it.
+ */
+export const readout = {
+  gap: valueControl.gap,
+  label: caption,
+  note: writing.note,
+  sizes: { md: valueControl.value, lg: writing.display },
+} as const satisfies { gap: Space; label: Words; note: Words; sizes: Record<string, Words> };
+
+export type ReadoutSize = keyof typeof readout.sizes;

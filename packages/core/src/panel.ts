@@ -14,8 +14,9 @@ export const actions = { gap: 8 } as const satisfies { gap: Space };
 /**
  * A panel is a surface with one corner. A card lies on the frame.
  * A card has a head, with its name and what acts on the whole card, then what it holds, then the buttons that answer it.
- * The head is `gap` above what the card holds, and never lower than a small control, so the names of cards side by side stand in line.
- * What a card holds stands `body` apart. A divider between two parts of it runs from edge to edge.
+ * The head is `gap` above what the card holds. It is as high as a control of the size `head`, and what acts on the card has that size and the quiet look of a toolbar, so the names of cards side by side stand in line.
+ * What a card holds stands `body` apart.
+ * A group is a part of what a card holds, with a name of its own `group.gap` above it. The name is quieter than the name of the card.
  * A float hangs over the page, `gap` away from what opened it, so it also has a line around it and a shadow under it.
  */
 export const panel = {
@@ -29,6 +30,7 @@ export const panel = {
     title: heading,
     description: { text: "label", weight: "regular", color: "textSecondary" },
     divider: "border",
+    group: { gap: 8, title: { text: "body", weight: "medium", color: "textSecondary" } },
   },
   float: {
     look: { fill: "surface", text: "text", edge: "ink" },
@@ -43,7 +45,7 @@ export const panel = {
   },
 } as const satisfies {
   radius: Radius;
-  card: { look: Fill; pad: Space; gap: Space; body: Gap; head: ControlSize; title: Words; description: Words; divider: Color };
+  card: { look: Fill; pad: Space; gap: Space; body: Gap; head: ControlSize; title: Words; description: Words; divider: Color; group: { gap: Space; title: Words } };
   float: { look: Fill & { edge: Color }; gap: Space; shadow: { color: Color; layers: readonly { y: number; blur: number; alpha: number }[] } };
 };
 

@@ -1,44 +1,73 @@
 import { Checkbox as CheckboxBehavior, CheckboxIndicator } from "@ui-sdk/react/checkbox";
 import { Radio, RadioGroup as RadioGroupBehavior, RadioIndicator } from "@ui-sdk/react/radio";
 import { Switch as SwitchBehavior, SwitchThumb } from "@ui-sdk/react/switch";
-import { type ComponentProps, useId } from "react";
+import { type ComponentProps, type ReactElement, useId } from "react";
 import { Icon } from "./icon";
 
-type Held = "checked" | "defaultChecked" | "onCheckedChange" | "disabled" | "readOnly" | "required" | "name" | "value" | "form";
+type Held = "checked" | "defaultChecked" | "disabled" | "readOnly" | "required" | "name" | "value" | "form";
+type Said = { label: string; description?: string; onCheckedChange?: (checked: boolean) => void };
+type Named = { "aria-labelledby": string; "aria-describedby": string | undefined };
 
-export type CheckboxProps = Pick<ComponentProps<typeof CheckboxBehavior>, Held> & { label: string };
+/** A mark with its name beside it, and under the name what it means, if that needs saying. */
+const Choice = ({ label, description, mark }: Said & { mark: (named: Named) => ReactElement }) => {
+  const [name, meaning] = [useId(), useId()];
+  return (
+    <label data-part="choice">
+      {mark({ "aria-labelledby": name, "aria-describedby": description && meaning })}
+      <span data-part="words">
+        <span data-part="label" id={name}>
+          {label}
+        </span>
+        {description && (
+          <span data-part="description" id={meaning}>
+            {description}
+          </span>
+        )}
+      </span>
+    </label>
+  );
+};
 
-export const Checkbox = ({ label, ...rest }: CheckboxProps) => (
-  <label data-part="choice">
-    <CheckboxBehavior {...rest}>
-      <CheckboxIndicator>{(state) => <Icon name={state.indeterminate ? "minus" : "check"} />}</CheckboxIndicator>
-    </CheckboxBehavior>
-    <span data-part="label">{label}</span>
-  </label>
+export type CheckboxProps = Pick<ComponentProps<typeof CheckboxBehavior>, Held> & Said;
+
+export const Checkbox = ({ label, description, onCheckedChange, ...rest }: CheckboxProps) => (
+  <Choice
+    label={label}
+    description={description}
+    mark={(named) => (
+      <CheckboxBehavior onCheckedChange={(checked) => onCheckedChange?.(checked === true)} {...named} {...rest}>
+        <CheckboxIndicator>{(state) => <Icon name={state.indeterminate ? "minus" : "check"} />}</CheckboxIndicator>
+      </CheckboxBehavior>
+    )}
+  />
 );
 
-export type SwitchProps = Pick<ComponentProps<typeof SwitchBehavior>, Held> & { label: string };
+export type SwitchProps = Pick<ComponentProps<typeof SwitchBehavior>, Held> & Said;
 
-export const Switch = ({ label, ...rest }: SwitchProps) => (
-  <label data-part="choice">
-    <SwitchBehavior {...rest}>
-      <SwitchThumb />
-    </SwitchBehavior>
-    <span data-part="label">{label}</span>
-  </label>
+export const Switch = ({ label, description, onCheckedChange, ...rest }: SwitchProps) => (
+  <Choice
+    label={label}
+    description={description}
+    mark={(named) => (
+      <SwitchBehavior onCheckedChange={(checked) => onCheckedChange?.(checked === true)} {...named} {...rest}>
+        <SwitchThumb />
+      </SwitchBehavior>
+    )}
+  />
 );
 
-export type RadioGroupProps<Value extends string> = Pick<ComponentProps<typeof RadioGroupBehavior<Value>>, "onValueChange" | "disabled" | "readOnly" | "required" | "name" | "form"> & {
+export type RadioGroupProps<Value extends string> = Pick<ComponentProps<typeof RadioGroupBehavior<Value>>, "disabled" | "readOnly" | "required" | "name" | "form"> & {
   label: string;
-  value?: NoInfer<Value> | null;
-  defaultValue?: NoInfer<Value> | null;
+  value?: NoInfer<Value>;
+  defaultValue?: NoInfer<Value>;
+  onValueChange?: (value: Value) => void;
   options: readonly { value: Value; label: string; disabled?: boolean }[];
 };
 
-export const RadioGroup = <Value extends string>({ label, options, ...rest }: RadioGroupProps<Value>) => {
+export const RadioGroup = <Value extends string>({ label, options, onValueChange, ...rest }: RadioGroupProps<Value>) => {
   const caption = useId();
   return (
-    <RadioGroupBehavior data-part="choices" aria-labelledby={caption} {...rest}>
+    <RadioGroupBehavior<Value> data-part="choices" aria-labelledby={caption} onValueChange={(value) => value !== null && onValueChange?.(value)} {...rest}>
       <span data-part="caption" id={caption}>
         {label}
       </span>

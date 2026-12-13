@@ -1,4 +1,4 @@
-import type { Gap, Writing } from "@system/core";
+import { type Gap, type ReadoutSize, read, type Unit, type Writing } from "@system/core";
 import type { ReactNode } from "react";
 
 type Laid = { gap?: Gap; children: ReactNode };
@@ -13,13 +13,16 @@ export const Stack = ({ gap = "md", align = "stretch", children }: StackProps) =
 );
 
 export type RowProps = Laid & {
-  align?: "start" | "center" | "end";
-  justify?: "start" | "end" | "between";
-  /** Each thing in the row takes an equal share of its width. */
+  align?: "start" | "center" | "end" | "stretch";
+  justify?: "start" | "center" | "end" | "between";
+  /** Each thing in the row takes an equal share of its width, like columns. */
   fill?: boolean;
 };
 
-/** Things side by side. They go on to a next line when the row is too narrow for them. */
+/**
+ * Things side by side. They go on to a next line when the row is too narrow for them.
+ * What has no width of its own takes the room that is left: a field, a fader or a meter that lies across.
+ */
 export const Row = ({ gap = "md", align = "center", justify = "start", fill, children }: RowProps) => (
   <div data-part="row" data-gap={gap} data-align={align} data-justify={justify} data-fill={fill ? "" : undefined}>
     {children}
@@ -35,4 +38,15 @@ export const Text = ({ kind = "body", children }: TextProps) => (
   <p data-part="text" data-kind={kind}>
     {children}
   </p>
+);
+
+export type ReadoutProps = { label: string; note?: string; size?: ReadoutSize } & ({ value: number; unit?: Unit } | { value: string; unit?: undefined });
+
+/** A value that is only shown, under its name. A number reads in its `unit`, as it would on a knob. */
+export const Readout = ({ label, note, size = "md", value, unit = "plain" }: ReadoutProps) => (
+  <div data-part="readout" data-size={size}>
+    <span data-part="caption">{label}</span>
+    <span data-part="value">{typeof value === "number" ? read(unit, value) : value}</span>
+    {note && <span data-part="note">{note}</span>}
+  </div>
 );

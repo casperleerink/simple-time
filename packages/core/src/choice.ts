@@ -1,14 +1,16 @@
 import type { Look, Words } from "./control";
+import { field } from "./field";
 import type { Radius, Space } from "./tokens";
 
 /**
  * A control that is on or off. Off, it is a well with a line around it. On, it is ink, like the primary button.
- * Its mark is as large as an icon, so a check lines up with the icons around it. Sizes in points.
+ * Its mark is as large as an icon, so a check lines up with the icons around it. What it means, if that needs saying, stands under its name. Sizes in points.
  */
 export const choice = {
   off: { fill: "well", text: "textSecondary", edge: "ink" },
   on: { fill: "ink", text: "onInk" },
   label: { text: "body", weight: "regular", color: "text" },
+  description: field.description,
   gap: 8,
   mark: 16,
   checkbox: { radius: "sm", check: 12, stroke: 3 },
@@ -19,6 +21,7 @@ export const choice = {
   off: Look;
   on: Look;
   label: Words;
+  description: Words;
   gap: Space;
   mark: number;
   checkbox: { radius: Radius; check: number; stroke: number };

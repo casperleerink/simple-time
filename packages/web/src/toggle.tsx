@@ -2,7 +2,7 @@ import type { ControlSize, IconName, ToggleVariant } from "@system/core";
 import { Toggle as Behavior } from "@ui-sdk/react/toggle";
 import type { ComponentProps, ReactNode } from "react";
 import { Icon } from "./icon";
-import { useToolbar } from "./toolbar";
+import { useBar } from "./bar";
 import { Tooltip } from "./tooltip";
 
 type Shared = Pick<ComponentProps<typeof Behavior>, "defaultPressed" | "onPressedChange" | "disabled"> & {
@@ -11,9 +11,9 @@ type Shared = Pick<ComponentProps<typeof Behavior>, "defaultPressed" | "onPresse
   size?: ControlSize;
 };
 
-/** In a toolbar a toggle takes its size and its quiet look. */
+/** In a bar a toggle takes its size and its quiet look. */
 const Drawn = ({ variant, size, ...rest }: Shared & { children: ReactNode; "data-icon-only"?: ""; "aria-label"?: string }) => {
-  const bar = useToolbar();
+  const bar = useBar();
   return <Behavior data-variant={variant ?? bar?.variant ?? "secondary"} data-size={size ?? bar?.size ?? "md"} {...rest} />;
 };
 
