@@ -36,7 +36,7 @@ export const Select = <Value extends string>({ label, description, error, size =
         }}
         {...rest}
       >
-        <SelectTrigger data-size={size}>
+        <SelectTrigger data-size={size} data-inset={inset}>
           <SelectValueIcon />
           <SelectValue data-part="label" />
           <Icon name="down" />

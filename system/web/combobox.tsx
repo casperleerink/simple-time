@@ -10,7 +10,6 @@ import {
   ComboboxTrigger,
 } from "@ui-sdk/react/combobox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/react/field";
-import { InputGroup } from "@ui-sdk/react/input";
 import { useState } from "react";
 import { type FieldSize, menu, panel, select } from "../core";
 import { Icon } from "./icon";
@@ -48,18 +47,18 @@ export const Combobox = <Value extends string>({
     <Field name={name} disabled={disabled} invalid={error ? true : undefined}>
       <FieldLabel>{label}</FieldLabel>
       <Behavior<Value>
-        autoHighlight
+        autoHighlight="always"
         onValueChange={(value) => {
           if (value !== null) onValueChange?.(value);
         }}
         {...rest}
       >
-        <InputGroup ref={setBox} data-size={size}>
+        <div ref={setBox} data-part="combobox-box" data-size={size}>
           <ComboboxInput data-part="label" placeholder={placeholder} />
           <ComboboxTrigger aria-label="Show options">
             <Icon name="down" />
           </ComboboxTrigger>
-        </InputGroup>
+        </div>
         <ComboboxContent data-size={select.rows} anchor={box} sideOffset={panel.float.gap} alignOffset={-menu.pad}>
           <ComboboxEmpty>{empty}</ComboboxEmpty>
           <ComboboxList>

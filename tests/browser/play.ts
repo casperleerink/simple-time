@@ -24,8 +24,11 @@ export const exampleTest = on("examples.html");
 
 export { expect };
 
-/** Waits until a thing has stopped moving, so that it can be measured: a float grows as it opens. */
-export const settled = (thing: Locator) => thing.evaluate((element) => Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished)));
+/** Waits until a thing has stopped moving, so that it can be measured. A float waits out of sight for a moment before it starts to grow. */
+export const settled = async (thing: Locator) => {
+  await expect(thing).not.toHaveAttribute("data-starting-style");
+  await thing.evaluate((element) => Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished)));
+};
 
 /** Where the letters of a thing start, not the box they are in. */
 export const inkLeft = (words: Locator) =>
@@ -43,6 +46,21 @@ export const box = async (thing: Locator) => {
   if (!found) throw new Error("It is not on the page");
   return found;
 };
+
+/** Where a float is once it has opened all the way. */
+export const rested = async (float: Locator) => {
+  await settled(float);
+  return box(float);
+};
+
+/** The edges of a thing, and its middle. */
+export const sides = async (thing: Locator) => {
+  const { x, y, width, height } = await box(thing);
+  return { left: x, top: y, right: x + width, bottom: y + height, height, middle: { x: x + width / 2, y: y + height / 2 } };
+};
+
+/** The toasts that are showing, by what they say. */
+export const said = (page: Page) => page.locator('[data-slot="toast-title"]');
 
 /** The part of the system the keyboard is on. */
 export const focused = (page: Page) => page.evaluate(() => document.activeElement?.getAttribute("data-slot") ?? document.activeElement?.tagName);

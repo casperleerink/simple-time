@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { box, expect, last, test } from "./play";
+import { expect, last, sides, test } from "./play";
 
 const edit = (page: Page) => page.getByRole("toolbar", { name: "Edit" });
 const transport = (page: Page) => page.getByRole("toolbar", { name: "Transport" });
@@ -17,11 +17,6 @@ const controls = (page: Page) => [
   press(page, "Clip"),
   press(page, "Swing"),
 ];
-
-const sides = async (thing: Locator) => {
-  const { x, y, width, height } = await box(thing);
-  return { left: x, top: y, right: x + width, bottom: y + height, height };
-};
 
 const fill = (thing: Locator) => thing.evaluate((element) => getComputedStyle(element).backgroundColor);
 

@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { box, expect, last, test } from "./play";
+import { expect, last, sides, test } from "./play";
 
 const views = (page: Page) => page.getByRole("tablist", { name: "Views" });
 const settings = (page: Page) => page.getByRole("tablist", { name: "Settings" });
@@ -8,11 +8,6 @@ const open = (tabs: Locator) => tabs.getByRole("tab", { selected: true });
 const line = (tabs: Locator) => tabs.locator('[data-slot="tabs-indicator"]');
 /** What the tabs show: the one panel that is there. */
 const shown = (tabs: Locator) => tabs.locator("xpath=..").getByRole("tabpanel");
-
-const sides = async (thing: Locator) => {
-  const { x, y, width, height } = await box(thing);
-  return { left: x, top: y, right: x + width, bottom: y + height };
-};
 
 /** The line lies on the rule under the open tab of a row of tabs, as wide as the tab and clear of it. */
 const under = (tabs: Locator) =>

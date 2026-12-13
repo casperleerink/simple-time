@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, inkLeft, last, test } from "./play";
+import { expect, inkLeft, last, said, test } from "./play";
 
 const tree = (page: Page) => page.getByRole("tree", { name: "Library" });
 const row = (page: Page, name: string) => tree(page).getByRole("treeitem", { name, exact: true });
@@ -7,8 +7,6 @@ const row = (page: Page, name: string) => tree(page).getByRole("treeitem", { nam
 const name = (page: Page, of: string) => tree(page).getByText(of, { exact: true });
 const chosen = (page: Page) => tree(page).getByRole("treeitem", { selected: true });
 const arrow = (page: Page, of: string) => row(page, of).locator('[data-slot="tree-indicator"]').first();
-const said = (page: Page) => page.locator('[data-slot="toast-title"]');
-
 test("Tab lands on the chosen row, and the next Tab leaves the tree", async ({ page }) => {
   await page.getByRole("list", { name: "Recent projects" }).getByRole("button", { name: "Glass Harbour" }).focus();
   await page.keyboard.press("Tab");

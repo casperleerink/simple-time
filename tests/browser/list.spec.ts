@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { box, expect, inkLeft, last, test } from "./play";
+import { expect, inkLeft, last, said, sides, test } from "./play";
 
 const presets = (page: Page) => page.getByRole("listbox", { name: "Presets" });
 const preset = (page: Page, name: string) => presets(page).getByRole("option", { name });
@@ -9,13 +9,6 @@ const place = (page: Page) => page.getByRole("region", { name: "Presets" });
 const bar = (page: Page) => page.locator('[data-slot="scroll-area"]', { has: presets(page) }).locator('[data-slot="scroll-area-scrollbar"]');
 const recent = (page: Page) => page.getByRole("list", { name: "Recent projects" });
 const project = (page: Page, name: string) => recent(page).getByRole("button", { name });
-const said = (page: Page) => page.locator('[data-slot="toast-title"]');
-
-const sides = async (thing: Locator) => {
-  const { x, y, width, height } = await box(thing);
-  return { left: x, top: y, right: x + width, bottom: y + height };
-};
-
 /** How much of a row is cut off by the place it scrolls in. */
 const cut = async (row: Locator, within: Locator) => {
   const [inner, outer] = [await sides(row), await sides(within)];

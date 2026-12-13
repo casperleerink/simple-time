@@ -1,13 +1,11 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { toast as rules } from "../../system/core";
-import { box, expect, last, stopClock, test } from "./play";
+import { box, expect, last, said, sides, stopClock, test } from "./play";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const dialog = (page: Page) => page.getByRole("dialog", { name: "Export track" });
 const question = (page: Page) => page.getByRole("alertdialog", { name: "Delete this track?" });
 const toasts = (page: Page) => page.locator('[data-slot="toast"]');
-const said = (page: Page) => page.locator('[data-slot="toast-title"]');
-
 const open = async (page: Page) => {
   await button(page, "Export…").click();
   await expect(dialog(page)).toBeVisible();
@@ -16,12 +14,6 @@ const open = async (page: Page) => {
 const ask = async (page: Page) => {
   await button(page, "Delete track…").click();
   await expect(question(page)).toBeVisible();
-};
-
-/** The sides of a thing, and its middle. */
-const sides = async (thing: Locator) => {
-  const { x, y, width, height } = await box(thing);
-  return { left: x, top: y, right: x + width, bottom: y + height, middle: { x: x + width / 2, y: y + height / 2 } };
 };
 
 const windowSize = (page: Page) => page.evaluate(() => ({ width: innerWidth, height: innerHeight }));

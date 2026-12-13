@@ -152,7 +152,8 @@ const buttons = [
 ];
 
 const F = `[data-slot="field"]`;
-const G = `[data-slot="input-group"]`;
+/** The box text is typed in: that of a text field, and that of a combobox. */
+const G = `:is([data-slot="input-group"],[data-part="combobox-box"])`;
 const PF = `[data-part="palette-field"]`;
 /** Where text is typed: the box of a field, and the field of a command palette. */
 const typed = `:is(${G},${PF})`;
@@ -491,7 +492,10 @@ const selects = [
   `${ST} [data-part="icon"]{color:${ref("color", field.input.icon)}}`,
   `${ST} [data-slot="select-value"]{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`,
   `${ST} [data-slot="select-value"][data-placeholder]{color:${ref("color", field.input.placeholder)}}`,
-  ...field.input.sizes.flatMap((size) => sized(`${ST}[data-size="${size}"]`, boxed(size), field.input.weight)),
+  ...field.input.sizes.flatMap((size) => [
+    ...sized(`${ST}[data-size="${size}"]`, boxed(size), field.input.weight),
+    `${ST}[data-size="${size}"][data-inset]:not(:has([data-slot="select-value-icon"]:not(:empty))) [data-slot="select-value"]{margin-left:${px(boxed(size).icon + boxed(size).gap)}}`,
+  ]),
   ...picked(ST, field.input.looks.valid),
   ...picked(`${F}[data-invalid] ${ST}`, field.input.looks.invalid),
   `:is([data-slot="select-content"],[data-slot="combobox-content"]){min-width:calc(var(--anchor-width,0px) + ${px(2 * menu.pad)})}`,
