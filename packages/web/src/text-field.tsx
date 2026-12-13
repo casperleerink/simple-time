@@ -17,7 +17,7 @@ export const TextField = ({ label, description, error, size = "md", leading, nam
     <FieldLabel>{label}</FieldLabel>
     <InputGroup data-size={size}>
       {leading && <Icon name={leading} />}
-      <Input {...rest} />
+      <Input data-part="label" {...rest} />
     </InputGroup>
     {description && <FieldDescription>{description}</FieldDescription>}
     {error ? <FieldError match>{error}</FieldError> : <FieldError />}

@@ -1,5 +1,6 @@
 import {
   type Box,
+  boxed,
   button,
   type Color,
   type ControlSize,
@@ -43,7 +44,7 @@ const type = (name: Text, w: Weight) =>
 /** The box of a control: its height, the distance from its edge to an icon, and the padding text carries itself. */
 const sized = (at: string, s: Box, w: Weight) => [
   `${at}{height:${s.height}px;padding:0 ${s.padX}px;gap:${s.gap}px;${type(s.text, w)}}`,
-  ...(s.labelPad ? [`${at} [data-part="label"]{padding:0 ${s.labelPad}px}`] : []),
+  `${at} [data-part="label"]{padding:0 ${s.labelPad}px}`,
   `${at} [data-part="icon"]{width:${s.icon}px;height:${s.icon}px}`,
 ];
 
@@ -107,10 +108,10 @@ const fields = [
   words("description", field.description),
   words("error", field.error),
   `${G}{box-sizing:border-box;display:flex;align-items:center;border-radius:${ref("radius", field.input.radius)};cursor:text}`,
-  `${G} input{flex:1;min-width:0;height:100%;margin:0;padding:0;border:0;outline:0;background:none;color:inherit;font:inherit}`,
+  `${G} input{flex:1;min-width:0;height:100%;margin:0;border:0;outline:0;background:none;color:inherit;font:inherit}`,
   `${G} [data-part="icon"]{color:${ref("color", field.input.icon)}}`,
   `${G} input::placeholder{color:${ref("color", field.input.placeholder)};opacity:1}`,
-  ...field.input.sizes.flatMap((size) => sized(`${G}[data-size="${size}"]`, { ...control.sizes[size], gap: field.input.gap, labelPad: 0 }, field.input.weight)),
+  ...field.input.sizes.flatMap((size) => sized(`${G}[data-size="${size}"]`, boxed(size), field.input.weight)),
   ...typedIn(G, field.input.looks.valid),
   ...typedIn(invalid, field.input.looks.invalid),
 ];
