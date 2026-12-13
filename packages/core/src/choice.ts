@@ -1,6 +1,7 @@
-import type { Look, Words } from "./control";
+import type { Look } from "./control";
 import { field } from "./field";
 import type { Radius, Space } from "./tokens";
+import { type Words, writing } from "./writing";
 
 /**
  * A control that is on or off. Off, it is a well with a line around it. On, it is ink, like the primary button.
@@ -9,7 +10,7 @@ import type { Radius, Space } from "./tokens";
 export const choice = {
   off: { fill: "well", text: "textSecondary", edge: "ink" },
   on: { fill: "ink", text: "onInk" },
-  label: { text: "body", weight: "regular", color: "text" },
+  label: writing.body,
   description: field.description,
   gap: 8,
   mark: 16,

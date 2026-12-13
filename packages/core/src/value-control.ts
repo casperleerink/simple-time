@@ -1,5 +1,6 @@
-import { caption, type Look, type Words } from "./control";
+import type { Look } from "./control";
 import type { Color, Radius, Space } from "./tokens";
+import { type Words, writing } from "./writing";
 
 /**
  * What a knob and a fader share: a handle that is dragged, with a grip on it, and the name and the value of the control.
@@ -10,8 +11,8 @@ export const valueControl = {
   sizes: { md: { width: 64 }, lg: { width: 80 } },
   look: { fill: "raised", text: "ink" },
   track: "border",
-  label: caption,
-  value: { text: "label", weight: "medium", color: "text", radius: "sm" },
+  label: writing.caption,
+  value: { ...writing.value, radius: "sm" },
 } as const satisfies {
   gap: Space;
   sizes: Record<string, { width: number }>;

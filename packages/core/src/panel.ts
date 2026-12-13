@@ -1,9 +1,7 @@
-import type { ControlSize, Look, Words } from "./control";
+import type { ControlSize, Look } from "./control";
 import type { Gap } from "./layout";
 import { type Color, type Ground, type Radius, radius, type Space } from "./tokens";
-
-/** The name at the top of a panel. */
-export const heading = { text: "body", weight: "medium", color: "text" } as const satisfies Words;
+import { type Words, writing } from "./writing";
 
 /** A panel is itself a ground, so what is readable on the page is readable on it. */
 type Fill = Look & { fill: Ground };
@@ -28,10 +26,10 @@ export const panel = {
     gap: 12,
     body: "md",
     head: "sm",
-    title: heading,
-    description: { text: "label", weight: "regular", color: "textSecondary" },
+    title: writing.heading,
+    description: writing.note,
     divider: "border",
-    group: { gap: 8, title: { text: "body", weight: "medium", color: "textSecondary" } },
+    group: { gap: 8, title: { ...writing.heading, color: "textSecondary" } },
   },
   float: {
     look: { fill: "surface", text: "text", edge: "ink" },

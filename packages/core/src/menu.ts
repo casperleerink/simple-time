@@ -1,5 +1,6 @@
-import { caption, type ControlSize, type Look, type Words } from "./control";
+import type { ControlSize, Look } from "./control";
 import type { Color, Space, Weight } from "./tokens";
+import { type Words, writing } from "./writing";
 
 /**
  * A float that holds one row per action. A row is a boxed control `pad` inside the panel.
@@ -14,8 +15,8 @@ export const menu = {
   trail: 16,
   item: { text: "text" },
   danger: { text: "danger" },
-  shortcut: { text: "label", weight: "regular", color: "textSecondary" },
-  group: caption,
+  shortcut: writing.note,
+  group: writing.caption,
   separator: "border",
 } as const satisfies {
   pad: Space;

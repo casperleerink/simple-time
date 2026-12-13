@@ -1,13 +1,7 @@
-import { type Color, font, type Space, type Text, text, type Weight } from "./tokens";
+import { type Color, font, type Space, type Text, text } from "./tokens";
 
 /** How a control is painted: its fill, the colour of its text and icons, and the line around it. */
 export type Look = { fill?: Color; text: Color; edge?: Color };
-
-/** A line of text beside a control. */
-export type Words = { text: Text; weight: Weight; color: Color };
-
-/** The name of a control, shown beside it. It is quiet, so that the value is the bright thing. */
-export const caption = { text: "label", weight: "medium", color: "textSecondary" } as const satisfies Words;
 
 /** The measures of one control, in points. */
 export type Box = { height: number; padX: number; gap: number; labelPad: number; text: Text; icon: number };
@@ -20,9 +14,9 @@ type Size = { height: number; padX: Space; gap: Space; labelPad: Space; text: Te
  */
 export const control = {
   sizes: {
-    sm: { height: 24, padX: 6, gap: 2, labelPad: 2, text: "label", icon: 14 },
-    md: { height: 32, padX: 10, gap: 4, labelPad: 2, text: "body", icon: 16 },
-    lg: { height: 40, padX: 14, gap: 6, labelPad: 2, text: "body", icon: 16 },
+    sm: { height: 24, padX: 6, gap: 2, labelPad: 2, text: "xs", icon: 14 },
+    md: { height: 32, padX: 10, gap: 4, labelPad: 2, text: "sm", icon: 16 },
+    lg: { height: 40, padX: 14, gap: 6, labelPad: 2, text: "sm", icon: 16 },
   },
 } as const satisfies { sizes: Record<string, Size> };
 

@@ -8,7 +8,6 @@ export const color = {
   text: "#E9EBEF",
   textSecondary: "#989CA8",
   textMuted: "#838793",
-  fill: "#FFFFFF0D",
   border: "#FFFFFF17",
   sound: "#7EE0A0",
   hot: "#F3D27A",
@@ -18,12 +17,19 @@ export const color = {
 /** `capHeight` and `bearing` are shares of the font size: how tall a capital is, and the blank space before one. */
 export const font = { family: "Instrument Sans", fallback: "system-ui, sans-serif", capHeight: 0.72, bearing: 0.08 } as const;
 
+/** The sizes text comes in: its size and the height of its line in points, and how far its letters are pulled together, as a share of the size. */
 export const text = {
-  label: { size: 12, line: 16 },
-  body: { size: 14, line: 20 },
-  title: { size: 16, line: 22 },
-  display: { size: 24, line: 32 },
-} as const;
+  xs: { size: 12, line: 16, tracking: 0 },
+  sm: { size: 14, line: 20, tracking: 0 },
+  base: { size: 16, line: 24, tracking: 0 },
+  lg: { size: 18, line: 28, tracking: 0 },
+  xl: { size: 20, line: 28, tracking: 0 },
+  "2xl": { size: 24, line: 32, tracking: 0 },
+  "3xl": { size: 30, line: 36, tracking: -0.02 },
+  "4xl": { size: 36, line: 40, tracking: -0.02 },
+  "5xl": { size: 48, line: 52, tracking: -0.03 },
+  "6xl": { size: 60, line: 64, tracking: -0.03 },
+} as const satisfies Record<string, { size: number; line: number; tracking: number }>;
 
 export const weight = { regular: 400, medium: 500, semibold: 600 } as const;
 

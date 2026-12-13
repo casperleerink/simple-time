@@ -1,6 +1,6 @@
-import type { Words } from "./control";
 import { actions } from "./panel";
 import type { Color, Space } from "./tokens";
+import { type Words, writing } from "./writing";
 
 /**
  * A float in the middle of the window that takes the page over until it is answered. The page behind it dims.
@@ -12,8 +12,8 @@ export const dialog = {
   margin: 24,
   pad: 24,
   gap: 16,
-  title: { text: "title", weight: "semibold", color: "text" },
-  description: { text: "body", weight: "regular", color: "textSecondary" },
+  title: writing.title,
+  description: writing.quiet,
   actions,
   backdrop: { color: "well", alpha: 0.6 },
 } as const satisfies {

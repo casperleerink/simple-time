@@ -1,12 +1,13 @@
-import { type ControlSize, caption, type Look, type Words } from "./control";
+import type { ControlSize, Look } from "./control";
 import type { Color, Radius, Space, Weight } from "./tokens";
+import { type Words, writing } from "./writing";
 
 export const field = {
   gap: 6,
   minWidth: 160,
-  label: caption,
-  description: { text: "label", weight: "regular", color: "textMuted" },
-  error: { text: "label", weight: "regular", color: "danger" },
+  label: writing.caption,
+  description: { ...writing.note, color: "textMuted" },
+  error: { ...writing.note, color: "danger" },
   input: {
     sizes: ["md", "lg"],
     radius: "md",
