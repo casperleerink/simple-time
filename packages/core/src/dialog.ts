@@ -1,4 +1,5 @@
 import type { Words } from "./control";
+import { actions } from "./panel";
 import type { Color, Space } from "./tokens";
 
 /**
@@ -13,7 +14,7 @@ export const dialog = {
   gap: 16,
   title: { text: "title", weight: "semibold", color: "text" },
   description: { text: "body", weight: "regular", color: "textSecondary" },
-  actions: { gap: 8 },
+  actions,
   backdrop: { color: "well", alpha: 0.6 },
 } as const satisfies {
   width: number;

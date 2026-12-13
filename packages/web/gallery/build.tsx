@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { type ButtonVariant, button, type ControlSize, control, dialog, field, tabs as tabRules, font, type ValueSize, valueControl } from "@system/core";
 import { Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button, Card, Checkbox, Dialog, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Popover, RadioGroup, SegmentedControl, Select, Switch, systemCss, Tabs, TextField, Toggle, Toolbar, ToolbarSeparator, Tooltip } from "../src";
+import { Button, Card, Checkbox, Dialog, Divider, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Popover, RadioGroup, Row, SegmentedControl, Select, Stack, Switch, systemCss, Tabs, Text, TextField, Toggle, Toolbar, ToolbarSeparator, Tooltip } from "../src";
 
 const sizes = Object.keys(control.sizes) as ControlSize[];
 const variants = Object.keys(button.variants) as ButtonVariant[];
@@ -45,13 +45,12 @@ const galleryCss = `
 .gallery .dialogs .set{flex-direction:column;align-items:flex-start;gap:var(--space-8)}
 .gallery [data-slot="dialog-backdrop"]{display:none}
 .gallery [data-slot="dialog-content"]{position:relative;margin:0;width:${dialog.width}px}
-.gallery .cards{grid-template-columns:64px 280px}
-.gallery .cards .set{display:block}
-.gallery .cards .row{display:flex;gap:var(--space-16)}`;
+.gallery .cards{grid-template-columns:64px 320px;align-items:start;justify-items:stretch}
+.gallery .cards .set{display:block}`;
 
-type Row = { state: string; preview?: string; cells: ReactNode[] };
+type Shown = { state: string; preview?: string; cells: ReactNode[] };
 
-const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields" | "knobs" | "faders" | "floats" | "cards" | "choices" | "dialogs" | "tabs" | "bars"; heads: string[]; rows: Row[] }) => (
+const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields" | "knobs" | "faders" | "floats" | "cards" | "choices" | "dialogs" | "tabs" | "bars"; heads: string[]; rows: Shown[] }) => (
   <section className={layout}>
     <h2>{title}</h2>
     <span />
@@ -120,7 +119,7 @@ const effects = [
   { value: "reverb", label: "Reverb", icon: "reverb" },
 ] as const;
 
-const segments: Row[] = [
+const segments: Shown[] = [
   ...pressed.map(({ state, preview, disabled }) => ({
     state,
     preview,
@@ -129,7 +128,7 @@ const segments: Row[] = [
   { state: "Icons", cells: sizes.map((size) => <SegmentedControl key={size} label="Effect" size={size} options={effects} defaultValue="filter" />) },
 ];
 
-const fields: Row[] = [
+const fields: Shown[] = [
   { state: "Rest", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Name" placeholder="Untitled" description="Shown on the track." />) },
   { state: "Hover", preview: "hover", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" />) },
   { state: "Focus", preview: "focus", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" />) },
@@ -151,7 +150,7 @@ const dials = (size: ValueSize, disabled?: boolean) => [
 ];
 
 const knobSizes = Object.keys(valueControl.sizes) as ValueSize[];
-const knobs: Row[] = [
+const knobs: Shown[] = [
   { state: "Rest", cells: knobSizes.map((size) => dials(size)) },
   { state: "Hover", preview: "hover", cells: knobSizes.map((size) => dials(size)) },
   { state: "Focus", preview: "focus", cells: knobSizes.map((size) => dials(size)) },
@@ -175,7 +174,7 @@ const across = (size: ValueSize, disabled?: boolean) => (
   </div>
 );
 
-const faders: Row[] = [
+const faders: Shown[] = [
   { state: "Rest", cells: knobSizes.map((size) => strip(size)) },
   { state: "Hover", preview: "hover", cells: knobSizes.map((size) => strip(size)) },
   { state: "Focus", preview: "focus", cells: knobSizes.map((size) => strip(size)) },
@@ -208,19 +207,19 @@ const opened = (size: "sm" | "md") => [
   <Menu key="view" size={size} defaultOpen trigger={<Button size={size} trailing="down">View</Button>} items={view} />,
 ];
 
-const menus: Row[] = [
+const menus: Shown[] = [
   { state: "md, hover", preview: "", cells: opened("md") },
   { state: "md, keyboard", preview: "focus", cells: opened("md") },
   { state: "sm, hover", preview: "", cells: opened("sm") },
 ];
 
-const floats: Row[] = [
+const floats: Shown[] = [
   {
     state: "On the frame",
     cells: [
       <Tooltip key="tip" defaultOpen label="Bypass" shortcut="mod+b"><Button variant="ghost">Tooltip</Button></Tooltip>,
       <Popover key="pop" defaultOpen title="Filter" trigger={<Button trailing="down">Popover</Button>}>
-        <div style={{ display: "flex", gap: 8 }}>{dials("md").slice(0, 2)}</div>
+        <Row gap="sm">{dials("md").slice(0, 2)}</Row>
       </Popover>,
     ],
   },
@@ -229,19 +228,53 @@ const floats: Row[] = [
     cells: [
       <div key="tip" className="ground set"><Tooltip defaultOpen label="Bypass" shortcut="mod+b"><Button variant="ghost">Tooltip</Button></Tooltip></div>,
       <div key="pop" className="ground set"><Popover defaultOpen title="Filter" trigger={<Button trailing="down">Popover</Button>}>
-        <div style={{ display: "flex", gap: 8 }}>{dials("md").slice(0, 2)}</div>
+        <Row gap="sm">{dials("md").slice(0, 2)}</Row>
       </Popover></div>,
     ],
   },
 ];
 
-const cards: Row[] = [
-  { state: "Plain", cells: [<Card key="plain"><div className="row">{dials("md")}</div></Card>] },
-  { state: "Title", cells: [<Card key="title" title="Filter"><div className="row">{dials("md")}</div></Card>] },
-  { state: "Action", cells: [<Card key="action" title="Filter" action={<IconButton size="sm" variant="ghost" icon="power" label="Bypass" />}><div className="row">{dials("md")}</div></Card>] },
+const bypass = <IconButton size="sm" variant="ghost" icon="power" label="Bypass" />;
+
+const cards: Shown[] = [
+  { state: "Plain", cells: [<Card key="plain"><Row>{dials("md")}</Row></Card>] },
+  { state: "Title", cells: [<Card key="title" title="Filter"><Row>{dials("md")}</Row></Card>] },
+  { state: "Action", cells: [<Card key="action" title="Filter" action={bypass}><Row>{dials("md")}</Row></Card>] },
+  { state: "Described", cells: [<Card key="described" title="Filter" description="Cuts what is above the cutoff." action={bypass}><Row>{dials("md")}</Row></Card>] },
+  {
+    state: "Divided",
+    cells: [
+      <Card key="divided" title="Filter" action={bypass}>
+        <Row>{dials("md")}</Row>
+        <Divider />
+        <Switch label="Follow the keyboard" defaultChecked />
+      </Card>,
+    ],
+  },
+  {
+    state: "Answered",
+    cells: [
+      <Card key="answered" title="Output" description="Where the sound goes." footer={[<Button key="revert">Revert</Button>, <Button key="apply" variant="primary">Apply</Button>]}>
+        <Select label="Device" options={[{ value: "built-in", label: "Built-in output" }]} defaultValue="built-in" />
+        <Switch label="Keep running in the background" />
+      </Card>,
+    ],
+  },
+  {
+    state: "Figure",
+    cells: [
+      <Card key="figure">
+        <Stack gap="xs">
+          <Text kind="caption">Tempo</Text>
+          <Text kind="display">120.0</Text>
+          <Text kind="note">Beats a minute</Text>
+        </Stack>
+      </Card>,
+    ],
+  },
 ];
 
-const toggles: Row[] = pressed.map(({ state, preview, disabled }) => ({
+const toggles: Shown[] = pressed.map(({ state, preview, disabled }) => ({
   state,
   preview,
   cells: [
@@ -257,7 +290,7 @@ const grid = [
   { value: "8", label: "1/8" },
 ] as const;
 
-const choices: Row[] = pressed
+const choices: Shown[] = pressed
   .filter(({ state }) => state !== "Pressed")
   .map(({ state, preview, disabled }) => ({
     state,
@@ -287,7 +320,7 @@ const picker = (shown: { preview?: string; disabled?: boolean; error?: string; e
     <Select key={size} size={size} label="Wave" placeholder="Choose a wave" options={waves} defaultValue={shown.empty ? undefined : "saw"} disabled={shown.disabled} error={shown.error} />
   ));
 
-const selects: Row[] = [
+const selects: Shown[] = [
   { state: "Empty", cells: picker({ empty: true }) },
   { state: "Rest", cells: picker({}) },
   { state: "Hover", preview: "hover", cells: picker({}) },
@@ -314,7 +347,7 @@ const pictured = [
   { value: "browser", label: "Browser", icon: "folder", content: "Sounds and presets" },
 ] as const;
 
-const tabbed: Row[] = [
+const tabbed: Shown[] = [
   ...pressed.map(({ state, preview, disabled }) => ({
     state,
     preview,
@@ -342,7 +375,7 @@ const bar = (size: ControlSize, disabled?: boolean) => (
   </Toolbar>
 );
 
-const bars: Row[] = [
+const bars: Shown[] = [
   ...pressed.map(({ state, preview, disabled }) => ({ state, preview, cells: sizes.map((size) => bar(size, disabled)) })),
   {
     state: "Segments",
@@ -370,7 +403,7 @@ const bars: Row[] = [
   },
 ];
 
-const dialogs: Row[] = [
+const dialogs: Shown[] = [
   {
     state: "Open",
     cells: [

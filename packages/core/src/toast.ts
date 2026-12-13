@@ -1,5 +1,5 @@
 import type { Words } from "./control";
-import { heading } from "./panel";
+import { heading, panel } from "./panel";
 import type { Color, Space } from "./tokens";
 
 /**
@@ -17,7 +17,7 @@ export const toast = {
   visible: 3,
   stack: { peek: 10, shrink: 0.05, gap: 8 },
   title: heading,
-  description: { text: "label", weight: "regular", color: "textSecondary" },
+  description: panel.card.description,
   dot: 6,
   tones: { success: "sound", warning: "hot", error: "danger" },
 } as const satisfies {

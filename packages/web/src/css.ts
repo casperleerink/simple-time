@@ -1,4 +1,5 @@
 import {
+  actions,
   type Box,
   boxed,
   button,
@@ -6,6 +7,7 @@ import {
   clearance,
   type Color,
   type ControlSize,
+  type Gap,
   color,
   control,
   dialog,
@@ -15,6 +17,7 @@ import {
   focus,
   focusOf,
   font,
+  gaps,
   icons,
   knob,
   lengths,
@@ -43,8 +46,10 @@ import {
   valueControl,
   type Weight,
   type Words,
+  type Writing,
   weight,
   within,
+  writing,
 } from "@system/core";
 
 const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
@@ -287,11 +292,36 @@ const meters = [
 
 const card = `[data-part="card"]`;
 
+const body = `${card} [data-part="card-body"]`;
+
 const cards = [
   `${card}{box-sizing:border-box;display:flex;flex-direction:column;gap:${px(panel.card.gap)};padding:${px(panel.card.pad)};border-radius:${ref("radius", panel.radius)};${type("body", "regular")}}`,
   filled(card, panel.card.look),
-  `${card} [data-part="card-head"]{display:flex;align-items:center;justify-content:space-between;gap:${px(panel.card.gap)}}`,
+  `${card} [data-part="card-head"]{display:flex;align-items:flex-start;justify-content:space-between;gap:${px(panel.card.gap)};min-height:${px(control.sizes[panel.card.head].height)}}`,
+  `${card} [data-part="card-words"]{display:flex;flex-direction:column;align-self:center;min-width:0}`,
   `${card} [data-part="card-title"]{margin:0;${written(panel.card.title)}}`,
+  `${card} [data-part="card-description"]{margin:0;${written(panel.card.description)}}`,
+  `${body}{display:flex;flex-direction:column;gap:${px(gaps[panel.card.body])};min-width:0}`,
+  `${body}>[data-part="divider"]{margin:0 ${px(-panel.card.pad)}}`,
+  `${card} [data-part="card-actions"]{display:flex;justify-content:flex-end;gap:${px(actions.gap)}}`,
+];
+
+const set = `:is([data-part="stack"],[data-part="row"])`;
+const ends = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch", between: "space-between" };
+
+/** A divider lies across what holds it, so it stands upright in a row. */
+const layouts = [
+  `${set}{display:flex;min-width:0}`,
+  `[data-part="stack"]{flex-direction:column}`,
+  `[data-part="row"]{flex-wrap:wrap}`,
+  `[data-part="row"][data-fill]>*{flex:1 1 0;min-width:0}`,
+  ...(Object.keys(gaps) as Gap[]).map((gap) => `${set}[data-gap="${gap}"]{gap:${px(gaps[gap])}}`),
+  ...(["start", "center", "end", "stretch"] as const).map((at) => `${set}[data-align="${at}"]{align-items:${ends[at]}}`),
+  ...(["start", "end", "between"] as const).map((at) => `[data-part="row"][data-justify="${at}"]{justify-content:${ends[at]}}`),
+  `[data-part="divider"]{flex:none;align-self:stretch;height:1px;margin:0;border:0;background-color:${ref("color", panel.card.divider)}}`,
+  `[data-part="row"]>[data-part="divider"]{width:1px;height:auto}`,
+  `[data-part="text"]{margin:0;min-width:0}`,
+  ...(Object.keys(writing) as Writing[]).map((kind) => `[data-part="text"][data-kind="${kind}"]{${written(writing[kind])}}`),
 ];
 
 /** A panel that hangs over the page. It fades and grows out of what opened it, and goes faster than it came. */
@@ -513,4 +543,4 @@ const toolbars = [
   ...sizes.map((size) => `${TB}[data-size="${size}"] ${rod}{margin:${px(clearance(size))}}`),
 ];
 
-export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...menus, ...selects, ...tooltips, ...popovers, ...choices, ...dialogs, ...toasts, ...tabbed, ...toolbars].join("\n");
+export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...layouts, ...menus, ...selects, ...tooltips, ...popovers, ...choices, ...dialogs, ...toasts, ...tabbed, ...toolbars].join("\n");

@@ -6,6 +6,7 @@ export { confirm, Dialog, type DialogAction, type DialogProps, type Question } f
 export * from "./fader";
 export * from "./icon";
 export * from "./knob";
+export * from "./layout";
 export * from "./menu";
 export * from "./meter";
 export * from "./popover";
