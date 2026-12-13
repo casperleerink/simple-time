@@ -301,21 +301,27 @@ const selects: Row[] = [
   },
 ];
 
-const views = (shown: { icons?: boolean; disabled?: boolean }) =>
+const views = (disabled?: boolean) =>
   [
-    { value: "mixer", label: "Mixer", icon: shown.icons ? "filter" : undefined, content: "Faders and meters" },
-    { value: "editor", label: "Editor", icon: shown.icons ? "pencil" : undefined, content: "Notes and clips" },
-    { value: "browser", label: "Browser", icon: shown.icons ? "reverb" : undefined, disabled: shown.disabled, content: "Sounds and presets" },
+    { value: "mixer", label: "Mixer", content: "Faders and meters" },
+    { value: "editor", label: "Editor", content: "Notes and clips" },
+    { value: "browser", label: "Browser", disabled, content: "Sounds and presets" },
   ] as const;
+
+const pictured = [
+  { value: "mixer", label: "Mixer", icon: "sliders", content: "Faders and meters" },
+  { value: "editor", label: "Editor", icon: "pencil", content: "Notes and clips" },
+  { value: "browser", label: "Browser", icon: "folder", content: "Sounds and presets" },
+] as const;
 
 const tabbed: Row[] = [
   ...pressed.map(({ state, preview, disabled }) => ({
     state,
     preview,
-    cells: tabRules.sizes.map((size) => <Tabs key={size} label="Views" size={size} tabs={views({ disabled })} defaultValue="mixer" />),
+    cells: tabRules.sizes.map((size) => <Tabs key={size} label="Views" size={size} tabs={views(disabled)} defaultValue="mixer" />),
   })),
-  { state: "Icons", cells: tabRules.sizes.map((size) => <Tabs key={size} label="Views" size={size} tabs={views({ icons: true })} defaultValue="editor" />) },
-  { state: "Vertical", cells: tabRules.sizes.map((size) => <Tabs key={size} label="Views" size={size} orientation="vertical" tabs={views({})} defaultValue="editor" />) },
+  { state: "Icons", cells: tabRules.sizes.map((size) => <Tabs key={size} label="Views" size={size} tabs={pictured} defaultValue="editor" />) },
+  { state: "Vertical", cells: tabRules.sizes.map((size) => <Tabs key={size} label="Views" size={size} orientation="vertical" tabs={pictured} defaultValue="editor" />) },
 ];
 
 const tools = [

@@ -10,7 +10,7 @@ export const useToolbar = () => useContext(Bar);
 export type ToolbarProps = Pick<ComponentProps<typeof Behavior>, "orientation"> & { label: string; size?: ControlSize; children: ReactNode };
 
 export const Toolbar = ({ label, size = "md", children, ...rest }: ToolbarProps) => (
-  <Behavior aria-label={label} {...rest}>
+  <Behavior aria-label={label} data-size={size} {...rest}>
     <Bar value={{ size, variant: toolbar.variant }}>{children}</Bar>
   </Behavior>
 );

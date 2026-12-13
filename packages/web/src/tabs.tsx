@@ -1,11 +1,11 @@
-import type { IconName, TabsSize } from "@system/core";
+import type { Alike, TabsSize } from "@system/core";
 import { Tabs as Behavior, TabsIndicator, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import type { ComponentProps, ReactNode } from "react";
 import { Icon } from "./icon";
 
 export type TabsProps<Value extends string> = Pick<ComponentProps<typeof Behavior>, "orientation"> & {
   label: string;
-  tabs: readonly { value: Value; label: string; icon?: IconName; disabled?: boolean; content: ReactNode }[];
+  tabs: Alike<{ value: Value; label: string; disabled?: boolean; content: ReactNode }>;
   value?: NoInfer<Value>;
   defaultValue?: NoInfer<Value>;
   onValueChange?: (value: Value) => void;

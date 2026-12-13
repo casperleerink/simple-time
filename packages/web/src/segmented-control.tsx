@@ -1,4 +1,4 @@
-import type { ControlSize, IconName } from "@system/core";
+import type { Alike, ControlSize } from "@system/core";
 import { SegmentedControl as Behavior, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 import type { ComponentProps } from "react";
 import { Icon } from "./icon";
@@ -11,7 +11,7 @@ export type SegmentedControlProps<Value extends string> = Omit<
   label: string;
   value?: NoInfer<Value> | null;
   defaultValue?: NoInfer<Value> | null;
-  options: readonly { value: Value; label: string; icon?: IconName; disabled?: boolean }[];
+  options: Alike<{ value: Value; label: string; disabled?: boolean }>;
   size?: ControlSize;
 };
 

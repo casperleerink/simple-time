@@ -175,6 +175,7 @@ const App = () => {
             {
               value: "mixer",
               label: "Mixer",
+              icon: "sliders",
               content: (
                 <div className="row">
                   <Knob label="Send" unit="percent" min={0} max={100} defaultValue={20} />
@@ -183,8 +184,8 @@ const App = () => {
               ),
             },
             { value: "editor", label: "Editor", icon: "pencil", content: <div className="form"><TextField label="Clip name" defaultValue="Verse" /><Switch label="Quantise" defaultChecked /></div> },
-            { value: "browser", label: "Browser", content: "Sounds and presets show here. This panel holds nothing to focus, so the keyboard stops on the panel itself." },
-            { value: "score", label: "Score", disabled: true, content: "Not there yet." },
+            { value: "browser", label: "Browser", icon: "folder", content: "Sounds and presets show here. This panel holds nothing to focus, so the keyboard stops on the panel itself." },
+            { value: "score", label: "Score", icon: "note", disabled: true, content: "Not there yet." },
           ]}
         />
         <Tabs

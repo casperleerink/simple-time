@@ -34,10 +34,13 @@ export const nested = (size: ControlSize, inset: Space): Box => {
   return { ...outer, height: outer.height - 2 * inset, padX: outer.padX - inset };
 };
 
-/** A box, unlike a pill, leaves the same space beside its content as above and below it: around an icon, and around the capitals of its text. */
-export const boxed = (size: ControlSize): Box => {
+/**
+ * A box, unlike a pill, leaves the same space beside its content as above and below it: around an icon, and around the capitals of its text.
+ * `icon` is the size of its icon, if that is not the size the control has for one.
+ */
+export const boxed = (size: ControlSize, icon: number = control.sizes[size].icon): Box => {
   const outer = control.sizes[size];
   const points = text[outer.text].size;
-  const padX = (outer.height - outer.icon) / 2;
-  return { ...outer, padX, labelPad: Math.round((outer.height - font.capHeight * points) / 2 - font.bearing * points - padX) };
+  const padX = (outer.height - icon) / 2;
+  return { ...outer, icon, padX, labelPad: Math.round((outer.height - font.capHeight * points) / 2 - font.bearing * points - padX) };
 };

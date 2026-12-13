@@ -1,5 +1,5 @@
-import type { ControlSize, Look } from "./control";
-import type { Color, Radius, Space, Weight } from "./tokens";
+import { type Box, boxed, type ControlSize, control, type Look } from "./control";
+import { type Color, type Radius, type Space, text, type Weight } from "./tokens";
 
 /**
  * Tabs switch what is shown in one place. They stand `stand` off a rule that parts them from what they show, and a `line` of ink on that rule marks the tab that is open.
@@ -33,3 +33,6 @@ export const tabs = {
 };
 
 export type TabsSize = (typeof tabs.sizes)[number];
+
+/** The box of a tab. Its icon goes with its name and does not stand for it, so it is no bigger than the text. */
+export const tabBox = (size: TabsSize): Box => boxed(size, text[control.sizes[size].text].size);

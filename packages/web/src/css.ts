@@ -3,6 +3,7 @@ import {
   boxed,
   button,
   choice,
+  clearance,
   type Color,
   type ControlSize,
   color,
@@ -31,6 +32,7 @@ import {
   space,
   state,
   type Text,
+  tabBox,
   tabs,
   text,
   toast,
@@ -478,7 +480,7 @@ const tabbed = [
   filled(`${TAB}[data-selected]`, tabs.open),
   `${TAB}[data-disabled]{opacity:${state.disabled}}`,
   ...outlined(TAB, tabs.open, { focus: ":focus-visible" }),
-  ...tabs.sizes.flatMap((size) => sized(`${TL}[data-size="${size}"] ${TAB}`, boxed(size), tabs.weight)),
+  ...tabs.sizes.flatMap((size) => sized(`${TL}[data-size="${size}"] ${TAB}`, tabBox(size), tabs.weight)),
   `${TI}{position:absolute;pointer-events:none;${drawn};transition-duration:${motion.slide}ms;transition-timing-function:${ease}}`,
   `${TI}:not([data-visible]){display:none}`,
   `${TL}:not(:has(${TI}[data-visible])) ${TAB}[data-selected]::after{content:"";position:absolute;${drawn}}`,
@@ -499,15 +501,28 @@ const tabbed = [
 ];
 
 const TB = `[data-slot="toolbar"]`;
-const rod = `${TB} [data-slot="toolbar-separator"]`;
+const rod = `[data-slot="toolbar-separator"]`;
+const boxes = `[data-slot="segmented-control"]`;
 
 /** A separator runs across its toolbar: it stands up in a row and lies down in a column. */
 const toolbars = [
   `${TB}{display:inline-flex;flex:none;align-items:center;gap:${px(toolbar.gap)}}`,
   `${TB}[data-orientation="vertical"]{flex-direction:column}`,
-  `${rod}{flex:none;align-self:stretch;background-color:${ref("color", toolbar.separator.color)}}`,
-  `${rod}[data-orientation="vertical"]{width:1px;margin:${px(toolbar.separator.inset)} ${px(toolbar.separator.gap)}}`,
-  `${rod}[data-orientation="horizontal"]{height:1px;margin:${px(toolbar.separator.gap)} ${px(toolbar.separator.inset)}}`,
+  `${TB} ${rod}{flex:none;align-self:stretch;background-color:${ref("color", toolbar.separator)}}`,
+  `${TB} ${rod}[data-orientation="vertical"]{width:1px}`,
+  `${TB} ${rod}[data-orientation="horizontal"]{height:1px}`,
+  ...sizes.flatMap((size) => {
+    const here = `${TB}[data-size="${size}"]`;
+    const room = px(clearance(size));
+    return [
+      `${here} ${rod}{margin:${room}}`,
+      ...orientations.flatMap((orientation) => {
+        const [before, after] = orientation === "horizontal" ? ["left", "right"] : ["top", "bottom"];
+        const row = `${here}[data-orientation="${orientation}"]`;
+        return [`${row}>${rod}+${boxes}{margin-${before}:${room}}`, `${row}>${boxes}:has(+${rod}){margin-${after}:${room}}`];
+      }),
+    ];
+  }),
 ];
 
 export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...menus, ...selects, ...tooltips, ...popovers, ...choices, ...dialogs, ...toasts, ...tabbed, ...toolbars].join("\n");
