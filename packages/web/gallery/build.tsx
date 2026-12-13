@@ -145,7 +145,6 @@ const strip = (size: ValueSize, disabled?: boolean) => [
   <Fader key="level" size={size} label="Level" unit="decibel" min={-60} max={6} step={0.1} defaultValue={-12} disabled={disabled} />,
   <Fader key="pan" size={size} label="Pan" min={-100} max={100} defaultValue={30} origin={0} disabled={disabled} />,
   <Fader key="behind" size={size} label="Level" unit="decibel" min={-60} max={6} step={0.1} defaultValue={-20} levels={[-9, -15]} peaks={[-3, -8]} disabled={disabled} />,
-  <Meter key="meter" size={size} label="Output" levels={disabled ? [-60, -60] : [-9, -15]} peaks={disabled ? undefined : [-3, -8]} />,
   <Meter key="loud" size={size} label="Input" levels={disabled ? [-60] : [2]} peaks={disabled ? undefined : [4]} />,
 ];
 
