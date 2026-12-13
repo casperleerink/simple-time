@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { type ButtonVariant, button, type ControlSize, control, field, font, type ValueSize, valueControl } from "@system/core";
 import { Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button, Card, Fader, IconButton, Knob, Menu, type MenuEntry, Meter, Popover, SegmentedControl, systemCss, TextField, Tooltip } from "../src";
+import { Button, Card, Checkbox, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Popover, RadioGroup, SegmentedControl, Switch, systemCss, TextField, Toggle, Tooltip } from "../src";
 
 const sizes = Object.keys(control.sizes) as ControlSize[];
 const variants = Object.keys(button.variants) as ButtonVariant[];
@@ -10,6 +10,7 @@ const variants = Object.keys(button.variants) as ButtonVariant[];
 /** The stylesheet with each pointer and focus state also shown inside `data-preview`, so every state is on the page at once. Of a segmented control it shows one item in that state. */
 const item = `[data-slot="segmented-control-item"]`;
 const previewCss = systemCss
+  .replaceAll("@media (hover:hover) and (pointer:fine)", "@media all")
   .replaceAll(":hover", `:is(:hover,[data-preview~="hover"] :not(${item}:not(:last-of-type)))`)
   .replaceAll(":active", `:is(:active,[data-preview~="pressed"] :not(${item}:not(:last-of-type)))`)
   .replaceAll("[data-highlighted]", `:is([data-highlighted],[data-preview] :nth-child(2 of [data-slot="menu-item"]))`)
@@ -35,13 +36,15 @@ const galleryCss = `
 .gallery .floats{grid-template-columns:64px repeat(2,max-content);align-items:start;gap:var(--space-24) var(--space-32)}
 .gallery .floats .set{flex-direction:column;align-items:flex-start;gap:var(--space-4)}
 .gallery .floats .ground{padding:var(--space-16);border-radius:var(--radius-lg);background:var(--color-surface)}
+.gallery .choices{grid-template-columns:64px repeat(3,max-content);align-items:start;gap:var(--space-16) var(--space-32)}
+.gallery .choices .set{flex-direction:column;align-items:flex-start;gap:var(--space-6)}
 .gallery .cards{grid-template-columns:64px 280px}
 .gallery .cards .set{display:block}
 .gallery .cards .row{display:flex;gap:var(--space-16)}`;
 
 type Row = { state: string; preview?: string; cells: ReactNode[] };
 
-const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields" | "knobs" | "faders" | "floats" | "cards"; heads: string[]; rows: Row[] }) => (
+const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields" | "knobs" | "faders" | "floats" | "cards" | "choices"; heads: string[]; rows: Row[] }) => (
   <section className={layout}>
     <h2>{title}</h2>
     <span />
@@ -231,6 +234,34 @@ const cards: Row[] = [
   { state: "Action", cells: [<Card key="action" title="Filter" action={<IconButton size="sm" variant="ghost" icon="power" label="Bypass" />}><div className="row">{dials("md")}</div></Card>] },
 ];
 
+const toggles: Row[] = pressed.map(({ state, preview, disabled }) => ({
+  state,
+  preview,
+  cells: [
+    sizes.map((size) => <Toggle key={size} size={size} disabled={disabled}>Mute</Toggle>),
+    sizes.map((size) => <Toggle key={size} size={size} disabled={disabled} defaultPressed>Mute</Toggle>),
+    [<IconToggle key="off" icon="power" label="Bypass" disabled={disabled} />, <IconToggle key="on" icon="power" label="Bypass" disabled={disabled} defaultPressed />],
+    [<IconToggle key="off" variant="ghost" icon="power" label="Bypass" disabled={disabled} />, <IconToggle key="on" variant="ghost" icon="power" label="Bypass" disabled={disabled} defaultPressed />],
+  ],
+}));
+
+const grid = [
+  { value: "4", label: "1/4" },
+  { value: "8", label: "1/8" },
+] as const;
+
+const choices: Row[] = pressed
+  .filter(({ state }) => state !== "Pressed")
+  .map(({ state, preview, disabled }) => ({
+    state,
+    preview,
+    cells: [
+      [<Checkbox key="off" label="Snap to grid" disabled={disabled} />, <Checkbox key="on" label="Snap to grid" disabled={disabled} defaultChecked />, <Checkbox key="mixed" label="All tracks" disabled={disabled} checked="indeterminate" />],
+      [<Switch key="off" label="Loop" disabled={disabled} />, <Switch key="on" label="Loop" disabled={disabled} defaultChecked />],
+      <RadioGroup key="radio" label="Grid" options={grid} defaultValue="4" disabled={disabled} />,
+    ],
+  }));
+
 const layerCss = await Bun.file(new URL(import.meta.resolve("@ui-sdk/core/layer.css"))).text();
 
 const sections = {
@@ -240,6 +271,8 @@ const sections = {
   segmented: <Matrix title="Segmented control" layout="segments" heads={sizes} rows={segments} />,
   knob: <Matrix title="Knob" layout="knobs" heads={knobSizes} rows={knobs} />,
   fader: <Matrix title="Fader and meter" layout="faders" heads={knobSizes} rows={faders} />,
+  toggle: <Matrix title="Toggle" layout="buttons" heads={["Off", "On", "Icon only", "Ghost"]} rows={toggles} />,
+  choice: <Matrix title="Checkbox, switch and radio" layout="choices" heads={["Checkbox", "Switch", "Radio group"]} rows={choices} />,
   card: <Matrix title="Card" layout="cards" heads={[""]} rows={cards} />,
   menu: <Matrix title="Menu" layout="floats" heads={["Actions", "Icons, groups and checks"]} rows={menus} />,
   float: <Matrix title="Tooltip and popover" layout="floats" heads={["Tooltip", "Popover"]} rows={floats} />,

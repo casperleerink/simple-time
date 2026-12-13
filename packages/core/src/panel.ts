@@ -24,12 +24,11 @@ export const panel = {
         { y: 12, blur: 32, alpha: 0.5 },
       ],
     },
-    motion: { ms: 120, scale: 0.96 },
   },
 } as const satisfies {
   radius: Radius;
   card: { look: Fill; pad: Space; gap: Space; title: Words };
-  float: { look: Fill & { edge: Color }; gap: Space; shadow: { color: Color; layers: readonly { y: number; blur: number; alpha: number }[] }; motion: { ms: number; scale: number } };
+  float: { look: Fill & { edge: Color }; gap: Space; shadow: { color: Color; layers: readonly { y: number; blur: number; alpha: number }[] } };
 };
 
 /** The corner of what sits `pad` inside a panel, so that the two corners share one centre. */

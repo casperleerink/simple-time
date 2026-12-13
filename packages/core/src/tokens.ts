@@ -47,6 +47,20 @@ export const edge = { rest: 0.3, hover: 0.5 } as const;
 /** How much of its own text colour a control lays over its fill, and how far it fades when disabled. */
 export const state = { hover: 0.08, pressed: 0.14, disabled: 0.4 } as const;
 
+/**
+ * How things move. What comes or goes starts fast and settles, on the `out` curve.
+ * A press gives way at once. A float goes faster than it came, and grows out of what opened it, from `scale`.
+ * What the keyboard did does not move at all, and with reduced motion things fade but stay in place.
+ * `finger` is the least size a control has to a finger, however small it is drawn. Times in milliseconds.
+ */
+export const motion = {
+  out: [0.23, 1, 0.32, 1],
+  press: { ms: 140, scale: 0.97 },
+  float: { enter: 150, exit: 100, scale: 0.96 },
+  slide: 150,
+  finger: 44,
+} as const;
+
 export type Color = keyof typeof color;
 export type Ground = (typeof grounds)[number];
 export type Text = keyof typeof text;

@@ -1,5 +1,6 @@
 export * from "./button";
 export * from "./card";
+export * from "./choice";
 export * from "./css";
 export * from "./fader";
 export * from "./icon";
@@ -9,4 +10,5 @@ export * from "./meter";
 export * from "./popover";
 export * from "./segmented-control";
 export * from "./text-field";
+export * from "./toggle";
 export * from "./tooltip";

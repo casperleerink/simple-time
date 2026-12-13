@@ -1,7 +1,7 @@
 import { read } from "@system/core";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Button, Card, ContextMenu, Fader, IconButton, Knob, Menu, type MenuEntry, Meter, Popover } from "../src";
+import { Button, Card, Checkbox, ContextMenu, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Popover, RadioGroup, Switch, Toggle } from "../src";
 
 const FLOOR = -60;
 
@@ -37,9 +37,11 @@ const App = () => {
   const [gain, setGain] = useState(0);
   const [snap, setSnap] = useState(true);
   const [follow, setFollow] = useState(false);
+  const [mute, setMute] = useState(false);
+  const [grid, setGrid] = useState<"4" | "8" | "16">("8");
   const [last, setLast] = useState("Nothing done yet");
   const signal = useSignal();
-  const channel = signal.map((value) => value + level);
+  const channel = signal.map((value) => (mute ? FLOOR : value + level));
   const output = channel.map((value) => value + gain);
   const [channelPeaks, outputPeaks] = [usePeaks(channel), usePeaks(output)];
   const saved = (name: string, unit: Parameters<typeof read>[0]) => (value: number) => setLast(`Saved ${name}: ${read(unit, value)}`);
@@ -95,6 +97,34 @@ const App = () => {
           <Knob label="Voices" min={1} max={8} defaultValue={4} onValueCommit={saved("Voices", "plain")} />
           <Knob size="lg" label="Drive" unit="percent" min={0} max={100} defaultValue={35} onValueCommit={saved("Drive", "percent")} />
           <Knob label="Locked" unit="percent" min={0} max={100} defaultValue={60} disabled />
+        </div>
+      </Card>
+      <Card title="On and off">
+        <div className="row top wide">
+          <div className="row">
+            <Toggle pressed={mute} onPressedChange={setMute}>Mute</Toggle>
+            <Toggle variant="ghost" size="sm">Solo</Toggle>
+            <IconToggle icon="power" label="Bypass" shortcut="mod+b" />
+          </div>
+          <div className="stack">
+            <Switch label="Snap to grid" checked={snap} onCheckedChange={setSnap} />
+            <Switch label="Follow playhead" checked={follow} onCheckedChange={setFollow} />
+          </div>
+          <div className="stack">
+            <Checkbox label="Snap to grid" checked={snap} onCheckedChange={(checked) => setSnap(checked === true)} />
+            <Checkbox label="Count in" defaultChecked />
+            <Checkbox label="Locked" disabled />
+          </div>
+          <RadioGroup
+            label="Grid"
+            value={grid}
+            onValueChange={(value) => value && setGrid(value)}
+            options={[
+              { value: "4", label: "1/4" },
+              { value: "8", label: "1/8" },
+              { value: "16", label: "1/16" },
+            ]}
+          />
         </div>
       </Card>
       <Card title="Faders and meters" action={<IconButton size="sm" variant="ghost" icon="power" label="Bypass" shortcut="mod+b" />}>

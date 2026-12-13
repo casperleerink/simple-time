@@ -2,6 +2,7 @@ import {
   type Box,
   boxed,
   button,
+  choice,
   type Color,
   type ControlSize,
   color,
@@ -18,6 +19,7 @@ import {
   type Look,
   menu,
   meter,
+  motion,
   nested,
   type Orientation,
   panel,
@@ -28,6 +30,7 @@ import {
   state,
   type Text,
   text,
+  toggle,
   tooltip,
   type ValueSize,
   valueControl,
@@ -62,6 +65,10 @@ const sized = (at: string, s: Box, w: Weight) => [
 
 const written = ({ text: size, weight: w, color: tone }: Words) => `${type(size, w)};color:${ref("color", tone)}`;
 
+/** Only a pointer that can rest on a thing hovers. A finger would leave the hover behind after a tap. */
+const hovered = (rule: string) => `@media (hover:hover) and (pointer:fine){${rule}}`;
+const ease = `cubic-bezier(${motion.out.join(",")})`;
+
 const filled = (control: string, look: Look) =>
   `${control}{background-color:${look.fill ? ref("color", look.fill) : "transparent"};color:${ref("color", look.text)}}`;
 
@@ -77,7 +84,7 @@ const outlined = (control: string, look: Look, when: { hover?: string; focus?: s
   const edge = look.edge && { tone: look.edge, ...edgeOf(look.edge) };
   return [
     ...(edge ? [`${control}{box-shadow:${line(edge.tone, edge.rest)}}`] : []),
-    ...(edge && when.hover ? [`${control}:where(${when.hover}){box-shadow:${line(edge.tone, edge.hover)}}`] : []),
+    ...(edge && when.hover ? [hovered(`${control}:where(${when.hover}){box-shadow:${line(edge.tone, edge.hover)}}`)] : []),
     ...(when.focus
       ? [
           edge
@@ -89,19 +96,25 @@ const outlined = (control: string, look: Look, when: { hover?: string; focus?: s
 };
 
 /** A control lays some of its own text colour over its fill while the pointer is on it, and more while it is held. */
-const layered = (control: string, hover: string, pressed: string) => [
-  `${control}{background-image:linear-gradient(var(--state,transparent),var(--state,transparent))}`,
-  `${control}${hover}{--state:${at("currentColor", state.hover)}}`,
-  `${control}${pressed}{--state:${at("currentColor", state.pressed)}}`,
-];
+const layered = (control: string) => `${control}{background-image:linear-gradient(var(--state,transparent),var(--state,transparent))}`;
+const layer = (control: string, amount: number) => `${control}{--state:${at("currentColor", amount)}}`;
 
-/** A control that is pressed. While what it opened is open, it looks as it does under the pointer. */
+/**
+ * A control that is pressed: it gives way a little while held. While what it opened is open, it looks as it does under the pointer.
+ * To a finger it is never smaller than `motion.finger`.
+ */
 const pressable = (control: string, live: string, corner: string) => [
-  `${control}{box-sizing:border-box;display:inline-flex;flex:none;align-items:center;justify-content:center;margin:0;border:0;border-radius:${corner};white-space:nowrap;text-decoration:none;cursor:default;user-select:none}`,
-  ...layered(control, `:is(:hover,[data-open])${live}`, `:active${live}`),
+  `${control}{box-sizing:border-box;position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;margin:0;border:0;border-radius:${corner};white-space:nowrap;text-decoration:none;cursor:default;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale ${motion.press.ms}ms ${ease}}`,
+  layered(control),
+  hovered(layer(`${control}:hover${live}`, state.hover)),
+  layer(`${control}[data-open]${live}`, state.hover),
+  layer(`${control}:active${live}`, state.pressed),
+  `${control}:active${live}{scale:${motion.press.scale}}`,
+  `@media (pointer:coarse){${control}::before{content:"";position:absolute;inset:min(0px,(100% - ${motion.finger}px)/2)}}`,
 ];
 
-const B = `[data-slot="button"][data-variant]`;
+const B = `:is([data-slot="button"],[data-slot="toggle"])[data-variant]`;
+const pressedToggle = `[data-slot="toggle"][data-variant][data-pressed]`;
 
 const buttons = [
   ...pressable(B, `:not([data-disabled],[data-pending])`, ref("radius", button.radius)),
@@ -114,6 +127,8 @@ const buttons = [
     const variant = `${B}[data-variant="${name}"]`;
     return [filled(variant, look), ...outlined(variant, look, { focus: ":focus-visible" })];
   }),
+  filled(pressedToggle, toggle.pressed),
+  ...outlined(pressedToggle, toggle.pressed, { focus: ":focus-visible" }),
 ];
 
 const F = `[data-slot="field"]`;
@@ -179,12 +194,12 @@ const valueControls = [
   `${C}[data-disabled]{opacity:${state.disabled}}`,
   `${H}{position:relative;display:block;flex:none;outline:0;touch-action:none;user-select:none}`,
   filled(grip, look),
-  `${H}:hover:not([aria-disabled="true"]) [data-part="grip"]{background-color:${over(state.hover)}}`,
+  hovered(`${H}:hover:not([aria-disabled="true"]) [data-part="grip"]{background-color:${over(state.hover)}}`),
   `${H}[data-dragging] [data-part="grip"]{background-color:${over(state.pressed)}}`,
   ...outlined(grip, look, { focus: ":focus-visible *" }),
   `${C} [data-part="caption"]{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${written(valueControl.label)}}`,
   `${V}{position:relative;align-self:stretch;border-radius:${ref("radius", valueControl.value.radius)};text-align:center;white-space:nowrap;cursor:text;${written(valueControl.value)}}`,
-  `${V}:hover{background-color:${at("currentColor", state.hover)}}`,
+  hovered(`${V}:hover{background-color:${at("currentColor", state.hover)}}`),
   `${V} input{position:absolute;inset:0;box-sizing:border-box;width:100%;margin:0;padding:0;border:0;outline:0;background:none;color:inherit;font:inherit;text-align:inherit;opacity:0}`,
   `${V}:has(input:focus-visible) input{opacity:1}`,
   `${V}:has(input:focus-visible) [data-part="readout"]{visibility:hidden}`,
@@ -272,15 +287,19 @@ const cards = [
   `${card} [data-part="card-title"]{margin:0;${written(panel.card.title)}}`,
 ];
 
-/** A panel that hangs over the page. It fades and grows out of what opened it. */
+/** A panel that hangs over the page. It fades and grows out of what opened it, and goes faster than it came. */
 const floating = (float: string) => {
-  const { look, shadow, motion } = panel.float;
+  const { look, shadow } = panel.float;
+  const { enter, exit, scale } = motion.float;
   const shadows = shadow.layers.map((layer) => `0 ${px(layer.y)} ${px(layer.blur)} ${at(ref("color", shadow.color), layer.alpha)}`);
+  const hidden = `${float}:is([data-starting-style],[data-ending-style])`;
   return [
-    `${float}{box-sizing:border-box;border:0;outline:0;border-radius:${ref("radius", panel.radius)};box-shadow:${[line(look.edge, edgeOf(look.edge).rest), ...shadows].join(",")};transform-origin:var(--transform-origin);transition:opacity ${motion.ms}ms,scale ${motion.ms}ms}`,
+    `${float}{box-sizing:border-box;border:0;outline:0;border-radius:${ref("radius", panel.radius)};box-shadow:${[line(look.edge, edgeOf(look.edge).rest), ...shadows].join(",")};transform-origin:var(--transform-origin);transition:opacity ${enter}ms ${ease},scale ${enter}ms ${ease}}`,
     filled(float, look),
-    `${float}:is([data-starting-style],[data-ending-style]){opacity:0;scale:${motion.scale}}`,
-    `@media (prefers-reduced-motion:reduce){${float}{transition:none}}`,
+    `${hidden}{opacity:0;scale:${scale}}`,
+    `${float}[data-ending-style]{transition-duration:${exit}ms}`,
+    `${float}:is([data-instant],[data-modality="keyboard"]){transition:none}`,
+    `@media (prefers-reduced-motion:reduce){${hidden}{scale:none}}`,
   ];
 };
 
@@ -297,7 +316,9 @@ const menus = [
   filled(R, menu.item),
   filled(`${R}[data-destructive]`, menu.danger),
   `${R}[data-disabled]{opacity:${state.disabled}}`,
-  ...layered(R, lit, `${lit}:active`),
+  layered(R),
+  layer(`${R}${lit}`, state.hover),
+  layer(`${R}${lit}:active`, state.pressed),
   ...outlined(rowsOf(`${MC}[data-modality="keyboard"]`), menu.item, { focus: "[data-highlighted]" }),
   `${R} [data-part="label"]{flex:1}`,
   `${R} [data-slot="menu-item-indicator"]{display:flex}`,
@@ -325,7 +346,6 @@ const TT = `[data-slot="tooltip-content"]`;
 const tooltips = [
   ...floating(TT),
   `${TT}{display:flex;align-items:baseline;gap:${px(tooltip.gap)};max-width:${px(tooltip.maxWidth)};padding:${px(tooltip.padY)} ${px(tooltip.padX)};${written(tooltip.words)}}`,
-  `${TT}[data-instant]{transition:none}`,
   `${TT} [data-slot="tooltip-shortcut"]{color:${ref("color", tooltip.shortcut)}}`,
 ];
 
@@ -337,5 +357,34 @@ const popovers = [
   `${PC} [data-slot="popover-title"]{margin:0;${written(popover.title)}}`,
 ];
 
+const CH = `[data-part="choice"]`;
+const mark = `${CH} :is([data-slot="checkbox"],[data-slot="radio"],[data-slot="switch"])`;
+const on = `:is([data-checked],[data-indeterminate])`;
+const thumb = choice.mark - 2 * choice.switch.inset;
+
+const choices = [
+  `${CH}{position:relative;display:inline-flex;align-items:flex-start;gap:${px(choice.gap)};cursor:default;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;${written(choice.label)}}`,
+  `${CH}:has([data-disabled]){opacity:${state.disabled}}`,
+  `[data-part="choices"]{display:flex;flex-direction:column;gap:${px(choice.group.gap)}}`,
+  `[data-part="choices"] [data-part="caption"]{${written(valueControl.label)}}`,
+  `${mark}{box-sizing:border-box;position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;width:${px(choice.mark)};height:${px(choice.mark)};margin:${px((text[choice.label.text].line - choice.mark) / 2)} 0;padding:0;border:0;outline:0;font:inherit;cursor:inherit}`,
+  layered(mark),
+  hovered(layer(`${CH}:hover :is([data-slot="checkbox"],[data-slot="radio"],[data-slot="switch"]):not([data-disabled])`, state.hover)),
+  filled(mark, choice.off),
+  ...outlined(mark, choice.off, { hover: `${CH}:hover :not([data-disabled])`, focus: ":focus-visible" }),
+  filled(`${mark}${on}`, choice.on),
+  ...outlined(`${mark}${on}`, choice.on, { focus: ":focus-visible" }),
+  `${CH} [data-slot="checkbox"]{border-radius:${ref("radius", choice.checkbox.radius)}}`,
+  `${CH} [data-slot="checkbox-indicator"]{display:flex}`,
+  `${CH} [data-slot="checkbox-indicator"] [data-part="icon"]{width:${px(choice.checkbox.check)};height:${px(choice.checkbox.check)};stroke-width:${choice.checkbox.stroke}}`,
+  `${CH} :is([data-slot="radio"],[data-slot="switch"],[data-slot="radio-indicator"],[data-slot="switch-thumb"]){border-radius:${ref("radius", "full")}}`,
+  `${CH} [data-slot="radio-indicator"]{width:${px(choice.radio.dot)};height:${px(choice.radio.dot)};background-color:currentColor}`,
+  `${CH} [data-slot="switch"]{justify-content:flex-start;width:${px(choice.switch.width)};padding:0 ${px(choice.switch.inset)};transition:background-color ${motion.slide}ms ${ease}}`,
+  `${CH} [data-slot="switch-thumb"]{width:${px(thumb)};height:${px(thumb)};background-color:currentColor;transition:translate ${motion.slide}ms ${ease}}`,
+  `${CH} [data-slot="switch-thumb"][data-checked]{translate:${px(choice.switch.width - 2 * choice.switch.inset - thumb)} 0}`,
+  `${CH} [data-slot="switch"]:focus-visible,${CH} [data-slot="switch"]:focus-visible [data-slot="switch-thumb"]{transition:none}`,
+  `@media (prefers-reduced-motion:reduce){${CH} [data-slot="switch-thumb"]{transition:none}}`,
+];
+
 /** The whole system as one stylesheet: the tokens of the core, and each component drawn from its contract. */
-export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...menus, ...tooltips, ...popovers].join("\n");
+export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...menus, ...tooltips, ...popovers, ...choices].join("\n");

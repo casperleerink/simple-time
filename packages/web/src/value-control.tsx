@@ -62,7 +62,7 @@ export const ValueControl = ({
 }: ValueProps & Drawn) => {
   const [controller] = useState(createNumberInputController);
   const [dragging, setDragging] = useState(false);
-  const drag = useRef<{ position: number; at: number; travel: number; from: number; to: number } | null>(null);
+  const drag = useRef<{ pointer: number; position: number; at: number; travel: number; from: number; to: number } | null>(null);
   const last = useRef(rest.value ?? defaultValue);
   const input = useRef<HTMLInputElement>(null);
   const handle = useRef<HTMLSpanElement>(null);
@@ -75,7 +75,7 @@ export const ValueControl = ({
   };
 
   const stop = (event: { currentTarget: HTMLElement; pointerId?: number }, cancelled = false) => {
-    if (!drag.current) return;
+    if (!drag.current || (event.pointerId !== undefined && event.pointerId !== drag.current.pointer)) return;
     const { from, to } = drag.current;
     if (cancelled) set(from, false);
     else if (to !== from) onValueCommit?.(to);
@@ -85,14 +85,14 @@ export const ValueControl = ({
   };
 
   const press = (event: PointerEvent<HTMLElement>) => {
-    if (still || event.button !== 0) return;
+    if (still || drag.current || event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { position: positionOf(unit, last.current, range), at: along(event), travel: travel(event.currentTarget), from: last.current, to: last.current };
+    drag.current = { pointer: event.pointerId, position: positionOf(unit, last.current, range), at: along(event), travel: travel(event.currentTarget), from: last.current, to: last.current };
     setDragging(true);
   };
 
   const pull = (event: PointerEvent<HTMLElement>) => {
-    if (!drag.current) return;
+    if (drag.current?.pointer !== event.pointerId) return;
     const next = moved(drag.current.position, (along(event) - drag.current.at) / drag.current.travel, event);
     drag.current.position = pinned ? next : Math.min(Math.max(next, 0), 1);
     drag.current.at = along(event);
