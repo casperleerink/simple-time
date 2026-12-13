@@ -19,7 +19,6 @@ import {
   meter,
   nested,
   type Orientation,
-  positionOf,
   type Radius,
   radius,
   segmented,
@@ -226,27 +225,29 @@ const faders = [
 ];
 
 const M = `[data-slot="meter"][data-size]`;
-const share = (level: number) => `${(positionOf("decibel", level, meter.range) * 100).toFixed(2)}%`;
-const zones = meter.zones
-  .map((zone, index) => `${ref("color", zone.color)} ${share(zone.from)} ${share(meter.zones[index + 1]?.from ?? meter.range.max)}`)
-  .join(",");
+const bars = `[data-part="bars"]`;
+const zones = meter.zones.map((zone, index) => `${ref("color", zone.color)} var(--zone-${index}) ${index + 1 < meter.zones.length ? `var(--zone-${index + 1})` : "100%"}`).join(",");
 
 const meters = [
-  `${M}{display:inline-flex;flex:none;gap:${px(meter.gap)}}`,
-  `${M} [data-part="bar"]{position:relative;overflow:hidden;border-radius:${ref("radius", "full")};background-color:${ref("color", meter.track)}}`,
-  `${M} :is([data-part="level"],[data-part="peak"]){position:absolute}`,
-  `${M} [data-part="level"]{inset:0}`,
-  `${M} [data-part="peak"]{background-color:${ref("color", look.text)}}`,
+  `${bars}{display:flex;gap:${px(meter.gap)}}`,
+  `${bars} [data-part="bar"]{position:relative;flex:none;overflow:hidden;border-radius:${ref("radius", "full")};background-color:${ref("color", meter.track)}}`,
+  `${bars} :is([data-part="level"],[data-part="peak"]){position:absolute}`,
+  `${bars} [data-part="level"]{inset:0}`,
+  `${bars} [data-part="peak"]{background-color:${ref("color", look.text)}}`,
+  `${M}[data-orientation="vertical"]{display:inline-flex;flex:none}`,
+  ...valueSizes.map((size) => `${M}[data-orientation="vertical"][data-size="${size}"]{height:${px(lengths[size])}}`),
+  `${M}[data-orientation="horizontal"]{display:block}`,
+  `${FD} ${bars}{position:absolute}`,
   ...orientations.flatMap((orientation) => {
     const a = axes[orientation];
-    const here = `${M}[data-orientation="${orientation}"]`;
+    const here = `${bars}[data-orientation="${orientation}"]`;
     const clip = orientation === "vertical" ? "calc((1 - var(--level))*100%) 0 0 0" : "0 calc((1 - var(--level))*100%) 0 0";
     return [
-      `${here}{${orientation === "vertical" ? "flex-direction:row" : "display:flex;flex-direction:column"}}`,
-      `${here} [data-part="bar"]{${a.short}:${px(meter.bar)}}`,
-      ...(orientation === "vertical" ? valueSizes.map((size) => `${here}[data-size="${size}"] [data-part="bar"]{${a.long}:${px(lengths[size])}}`) : []),
+      `${here}{flex-direction:${orientation === "vertical" ? "row" : "column"}}`,
+      `${here} [data-part="bar"]{${a.short}:${px(meter.bar)};${a.long}:100%}`,
       `${here} [data-part="level"]{background-image:linear-gradient(to ${a.to},${zones});clip-path:inset(${clip})}`,
       `${here} [data-part="peak"]{${a.cross}:0;${a.short}:100%;${a.long}:${px(meter.peak)};${a.start}:calc(var(--peak)*(100% - ${px(meter.peak)}))}`,
+      `${FD} ${here}{${a.cross}:50%;translate:${a.shift};${a.start}:${px(fader.grip.length / 2)};${a.end}:${px(fader.grip.length / 2)}}`,
     ];
   }),
 ];
