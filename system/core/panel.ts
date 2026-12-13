@@ -13,6 +13,7 @@ export const actions = { gap: 8 } as const satisfies { gap: Space };
  * A panel is a surface with one corner. A card lies on the frame.
  * A card has a head, with its name and what acts on the whole card, then what it holds, then the buttons that answer it.
  * The head is `gap` above what the card holds. It is as high as a control of the size `head`, and what acts on the card has that size and the quiet look of a toolbar, so the names of cards side by side stand in line.
+ * What acts on the card ends where what the card holds ends: an icon that is the last of it has its own edge there, not the edge of its button.
  * The capitals of the name stand `pad` from the top of the card, as its first letter stands `pad` from the side: the room is measured to the letters, not to the line they are in.
  * What a card holds stands `body` apart.
  * A group is a part of what a card holds, with a name of its own `group.gap` above it. The name is quieter than the name of the card.

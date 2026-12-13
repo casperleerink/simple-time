@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { box, expect, focused, inkLeft, last, settled, test, typedLeft } from "./play";
+import { box, expect, focused, inkLeft, last, settled, stopClock, test, typedLeft } from "./play";
 
 const palette = (page: Page) => page.locator('[data-part="palette"][data-open]');
 const field = (page: Page) => page.locator('[data-slot="command-input"]');
@@ -94,9 +94,11 @@ test("a command that is off does not run", async ({ page }) => {
 test("a command that takes time holds the palette open until it is done", async ({ page }) => {
   await open(page);
   await page.keyboard.type("export");
+  await stopClock(page);
   await page.keyboard.press("Enter");
   await expect(page.locator('[data-slot="command-item"][data-pending]')).toHaveCount(1);
   await expect(palette(page)).toBeVisible();
+  await page.clock.resume();
   await expect(palette(page)).toHaveCount(0);
   await expect(last(page)).toHaveText("Chose Export audio");
 });

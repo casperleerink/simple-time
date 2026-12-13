@@ -318,6 +318,7 @@ const cards = [
   `${card} [data-part="card-title"]{margin:0;${written(panel.card.title)}}`,
   `${card} [data-part="card-description"]{margin:0;${written(panel.card.description)}}`,
   `${card} [data-part="card-action"]{display:flex;flex:none;align-items:center;gap:${px(toolbar.gap)};margin-right:${px(-control.sizes[panel.card.head].padX)}}`,
+  `${card} [data-part="card-action"]:has([data-icon-only]:nth-last-child(1 of :not([data-slot="tooltip-content"]))){margin-right:${px(-boxed(panel.card.head).padX)}}`,
   `${body}{display:flex;flex:1 1 auto;flex-direction:column;gap:${px(gaps[panel.card.body])};min-width:0}`,
   `${card} [data-part="card-actions"]{display:flex;justify-content:flex-end;gap:${px(actions.gap)};margin-top:auto}`,
   `[data-part="group"]{display:flex;flex-direction:column;gap:${px(panel.card.group.gap)};min-width:0}`,
@@ -520,7 +521,7 @@ const fading = `opacity ${motion.dialog.enter}ms ${ease}`;
 const dialogs = [
   ...floating(DC, motion.dialog),
   `${DC}{inset:0;margin:auto;height:fit-content;display:flex;flex-direction:column;gap:${px(dialog.gap)};width:min(${px(dialog.width)},100% - ${px(2 * dialog.margin)});max-height:calc(100% - ${px(2 * dialog.margin)});padding:${px(dialog.pad)};${type(writing.body.text, writing.body.weight)}}`,
-  `${DC} [data-part="dialog-close"]{position:absolute;top:${px(dialog.pad + (text[dialog.title.text].line - control.sizes.sm.height) / 2 + capped(dialog.title))};right:${px(dialog.pad - control.sizes.sm.padX)};display:flex}`,
+  `${DC} [data-part="dialog-close"]{position:absolute;top:${px(dialog.pad + (text[dialog.title.text].line - control.sizes.sm.height) / 2 + capped(dialog.title))};right:${px(dialog.pad - boxed("sm").padX)};display:flex}`,
   `${DC}:has([data-part="dialog-close"]) [data-part="dialog-words"]{padding-right:${px(control.sizes.sm.height + dialog.gap)}}`,
   `${DC} [data-part="dialog-words"]{display:flex;flex-direction:column;gap:${px(dialog.actions.gap / 2)}}`,
   `${DC} :is([data-slot="dialog-title"],[data-slot="alert-dialog-title"]){margin:${px(capped(dialog.title))} 0 0;${written(dialog.title)}}`,

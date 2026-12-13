@@ -49,3 +49,9 @@ export const focused = (page: Page) => page.evaluate(() => document.activeElemen
 
 /** What the playground says was done last. */
 export const last = (page: Page) => page.locator(".last");
+
+/** Stops the clock of the page: what takes time waits until the test lets time pass with `page.clock.runFor`. */
+export const stopClock = async (page: Page) => {
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 60_000);
+};
