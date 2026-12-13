@@ -19,13 +19,18 @@ const fixed = (value: number, digits: number) => {
   return Number(text) === 0 ? (0).toFixed(digits) : text.replace("-", "−");
 };
 
+const whole = (value: number, digits: number) => fixed(value, Number.isInteger(value) ? 0 : digits);
+
 /** What a value measures: how it reads, and how it is spread over a control. */
 export const units = {
-  plain: { scale: "linear", read: (value: number) => fixed(value, Number.isInteger(value) ? 0 : 2) },
+  plain: { scale: "linear", read: (value: number) => whole(value, 2) },
   percent: { scale: "linear", read: (value: number) => `${fixed(value, 0)}%` },
   decibel: { scale: "linear", read: (value: number) => `${value >= 0.05 ? "+" : ""}${fixed(value, 1)} dB` },
   hertz: { scale: "log", read: (value: number) => (Math.round(value) < 1000 ? `${fixed(value, 0)} Hz` : `${fixed(value / 1000, 1)} kHz`) },
-  time: { scale: "log", read: (value: number) => (Math.round(value) < 1000 ? `${fixed(value, 0)} ms` : `${fixed(value / 1000, 1)} s`) },
+  time: { scale: "log", read: (value: number) => (value < 9.95 ? `${fixed(value, 1)} ms` : Math.round(value) < 1000 ? `${fixed(value, 0)} ms` : `${fixed(value / 1000, 1)} s`) },
+  ratio: { scale: "log", read: (value: number) => `${whole(value, 1)}:1` },
+  tempo: { scale: "linear", read: (value: number) => `${whole(value, 1)} BPM` },
+  pan: { scale: "linear", read: (value: number) => (Math.round(value) === 0 ? "C" : `${value < 0 ? "L" : "R"} ${fixed(Math.abs(value), 0)}`) },
 } as const satisfies Record<string, { scale: keyof typeof scales; read: (value: number) => string }>;
 
 export type Unit = keyof typeof units;

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { button, color, contrast, field, grounds, type Look, meter, over, segmented, state } from "./index";
+import { button, type Color, color, contrast, field, grounds, type Look, meter, over, segmented, state } from "./index";
 
 const READABLE = 4.5;
 
@@ -30,7 +30,7 @@ test("every control is readable on every ground, at rest, hovered and pressed", 
 
 test("every level colour stands out from the bar it fills, on every ground", () => {
   for (const ground of grounds)
-    for (const zone of meter.zones) {
+    for (const zone of Object.values(meter.kinds).flatMap<{ color: Color }>((kind) => kind.zones)) {
       const track = over(color[meter.track], color[ground]);
       expect([zone.color, ground, contrast(color[zone.color], track) >= 3]).toEqual([zone.color, ground, true]);
     }

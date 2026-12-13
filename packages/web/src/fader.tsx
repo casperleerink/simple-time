@@ -11,7 +11,7 @@ export const Fader = ({ orientation = "vertical", levels, peaks, ...props }: Fad
   const draw = () => (
     <>
       {levels ? (
-        <Bars levels={levels} peaks={peaks} range={{ min: props.min, max: props.max, step: props.step ?? 1 }} orientation={orientation} />
+        <Bars levels={levels} peaks={peaks} kind="level" range={{ min: props.min, max: props.max, step: props.step ?? 1 }} orientation={orientation} />
       ) : (
         <>
           <span data-part="rail" />

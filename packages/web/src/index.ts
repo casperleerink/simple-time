@@ -1,3 +1,4 @@
+export { type IconName, read, type Unit } from "@system/core";
 export * from "./button";
 export * from "./card";
 export * from "./choice";
@@ -18,3 +19,4 @@ export * from "./toast";
 export * from "./toggle";
 export { Toolbar, type ToolbarProps, ToolbarSeparator } from "./toolbar";
 export * from "./tooltip";
+export type { ValueProps } from "./value-control";

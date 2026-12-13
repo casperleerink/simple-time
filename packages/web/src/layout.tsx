@@ -16,18 +16,21 @@ export type RowProps = Laid & {
   align?: "start" | "center" | "end" | "stretch";
   justify?: "start" | "center" | "end" | "between";
   /** Each thing in the row takes an equal share of its width, like columns. */
-  fill?: boolean;
+  equal?: boolean;
 };
 
 /**
  * Things side by side. They go on to a next line when the row is too narrow for them.
- * What has no width of its own takes the room that is left: a field, a fader or a meter that lies across.
+ * What has no width of its own takes the room that is left: a field, a fader or a meter that lies across, and what is put in a `Grow`.
  */
-export const Row = ({ gap = "md", align = "center", justify = "start", fill, children }: RowProps) => (
-  <div data-part="row" data-gap={gap} data-align={align} data-justify={justify} data-fill={fill ? "" : undefined}>
+export const Row = ({ gap = "md", align = "center", justify = "start", equal, children }: RowProps) => (
+  <div data-part="row" data-gap={gap} data-align={align} data-justify={justify} data-equal={equal ? "" : undefined}>
     {children}
   </div>
 );
+
+/** In a row, what is in it takes the room that the others leave, like a field does. */
+export const Grow = ({ children }: { children: ReactNode }) => <div data-part="grow">{children}</div>;
 
 /** A line between two parts: across a stack or a card, and upright in a row. */
 export const Divider = () => <hr data-part="divider" />;

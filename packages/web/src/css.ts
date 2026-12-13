@@ -23,6 +23,7 @@ import {
   lengths,
   type Look,
   menu,
+  type MeterKind,
   meter,
   motion,
   nested,
@@ -246,9 +247,8 @@ const faders = [
   `${FD} [data-part="grip"]::after{content:"";position:absolute;inset:0;margin:auto;border-radius:${px(fader.mark.stroke / 2)};background-color:currentColor}`,
   ...valueSizes.map((size) => `${FD}[data-orientation="vertical"][data-size="${size}"]{width:${valueControl.sizes[size].width}px}`),
   `${FD}[data-orientation="horizontal"]{display:grid;grid-template:"caption value" auto "handle handle" auto/1fr auto;align-items:center;justify-items:start;column-gap:${valueControl.gap * 2}px}`,
-  `${FD}[data-orientation="horizontal"] [data-part="handle"]{grid-area:handle;justify-self:stretch}`,
-  `${FD}[data-orientation="horizontal"] [data-part="caption"]{margin-left:${px(fader.grip.length / 2)}}`,
-  `${FD}[data-orientation="horizontal"] [data-part="value"]{min-width:${valueControl.sizes.md.width / 2}px;margin-right:${px(fader.grip.length / 2 - valueControl.gap)};padding:0 ${valueControl.gap}px;text-align:end}`,
+  `${FD}[data-orientation="horizontal"] [data-part="handle"]{grid-area:handle;justify-self:stretch;margin:0 ${px(-fader.grip.length / 2)}}`,
+  `${FD}[data-orientation="horizontal"] [data-part="value"]{min-width:${valueControl.sizes.md.width / 2}px;margin-right:${px(-valueControl.gap)};padding:0 ${valueControl.gap}px;text-align:end}`,
   ...orientations.flatMap((orientation) => {
     const a = axes[orientation];
     const here = `${FD}[data-orientation="${orientation}"]`;
@@ -266,7 +266,8 @@ const faders = [
 
 const M = `[data-slot="meter"][data-size]`;
 const bars = `[data-part="bars"]`;
-const zones = meter.zones.map((zone, index) => `${ref("color", zone.color)} var(--zone-${index}) ${index + 1 < meter.zones.length ? `var(--zone-${index + 1})` : "100%"}`).join(",");
+const kinds = Object.keys(meter.kinds) as MeterKind[];
+const zones = (kind: MeterKind) => meter.kinds[kind].zones.map((zone, index, all) => `${ref("color", zone.color)} var(--zone-${index}) ${index + 1 < all.length ? `var(--zone-${index + 1})` : "100%"}`).join(",");
 
 const meters = [
   `${bars}{display:flex;gap:${px(meter.gap)}}`,
@@ -281,11 +282,13 @@ const meters = [
   ...orientations.flatMap((orientation) => {
     const a = axes[orientation];
     const here = `${bars}[data-orientation="${orientation}"]`;
-    const clip = orientation === "vertical" ? "calc((1 - var(--level))*100%) 0 0 0" : "0 calc((1 - var(--level))*100%) 0 0";
+    const [low, high] = ["calc(var(--from)*100%)", "calc((1 - var(--to))*100%)"];
+    const clip = orientation === "vertical" ? `${high} 0 ${low} 0` : `0 ${high} 0 ${low}`;
     return [
       `${here}{flex-direction:${orientation === "vertical" ? "row" : "column"}}`,
       `${here} [data-part="bar"]{${a.short}:${px(meter.bar)};${a.long}:100%}`,
-      `${here} [data-part="level"]{background-image:linear-gradient(to ${a.to},${zones});clip-path:inset(${clip})}`,
+      `${here} [data-part="level"]{clip-path:inset(${clip})}`,
+      ...kinds.map((kind) => `${here}[data-kind="${kind}"] [data-part="level"]{background-image:linear-gradient(to ${a.to},${zones(kind)})}`),
       `${here} [data-part="peak"]{${a.cross}:0;${a.short}:100%;${a.long}:${px(meter.peak)};${a.start}:calc(var(--peak)*(100% - ${px(meter.peak)}))}`,
       `${FD} ${here}{${a.cross}:50%;translate:${a.shift};${a.start}:${px(fader.grip.length / 2)};${a.end}:${px(fader.grip.length / 2)}}`,
     ];
@@ -306,8 +309,8 @@ const cards = [
   `${card} [data-part="card-title"]{margin:0;${written(panel.card.title)}}`,
   `${card} [data-part="card-description"]{margin:0;${written(panel.card.description)}}`,
   `${card} [data-part="card-action"]{display:flex;flex:none;align-items:center;gap:${px(toolbar.gap)}}`,
-  `${body}{display:flex;flex-direction:column;gap:${px(gaps[panel.card.body])};min-width:0}`,
-  `${card} [data-part="card-actions"]{display:flex;justify-content:flex-end;gap:${px(actions.gap)}}`,
+  `${body}{display:flex;flex:1 1 auto;flex-direction:column;gap:${px(gaps[panel.card.body])};min-width:0}`,
+  `${card} [data-part="card-actions"]{display:flex;justify-content:flex-end;gap:${px(actions.gap)};margin-top:auto}`,
   `[data-part="group"]{display:flex;flex-direction:column;gap:${px(panel.card.group.gap)};min-width:0}`,
   `[data-part="group-title"]{margin:0;${written(panel.card.group.title)}}`,
   `[data-part="group-body"]{display:flex;flex-direction:column;gap:${px(gaps[panel.card.body])};min-width:0}`,
@@ -317,15 +320,16 @@ const set = `:is([data-part="stack"],[data-part="row"])`;
 const ends = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch", between: "space-between" };
 
 /** A divider lies across what holds it, so it stands upright in a row. */
-const wide = `:is([data-slot="field"],${FD}[data-orientation="horizontal"],${M}[data-orientation="horizontal"])`;
+const wide = `:is([data-slot="field"],[data-part="grow"],${FD}[data-orientation="horizontal"],${M}[data-orientation="horizontal"])`;
 
 /** A divider lies across what holds it, so it stands upright in a row. In a row, what has no width of its own takes the room that is left, down to `field.minWidth`. */
 const layouts = [
   `${set}{display:flex;min-width:0}`,
   `[data-part="stack"]{flex-direction:column}`,
   `[data-part="row"]{flex-wrap:wrap}`,
-  `[data-part="row"]>${wide}{flex:1 1 ${px(field.minWidth)}}`,
-  `[data-part="row"][data-fill]>:not([data-part="divider"]){flex:1 1 0;min-width:0}`,
+  `[data-part="row"]:not([data-equal])>${wide}{flex:1 1 ${px(field.minWidth)}}`,
+  `[data-part="row"][data-equal]>:not([data-part="divider"]){flex:1 1 0;min-width:0}`,
+  `[data-part="grow"]{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}`,
   ...(Object.keys(gaps) as Gap[]).map((gap) => `${set}[data-gap="${gap}"]{gap:${px(gaps[gap])}}`),
   ...(["start", "center", "end", "stretch"] as const).map((at) => `${set}[data-align="${at}"]{align-items:${ends[at]}}`),
   ...(["start", "center", "end", "between"] as const).map((at) => `[data-part="row"][data-justify="${at}"]{justify-content:${ends[at]}}`),

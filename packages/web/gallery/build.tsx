@@ -163,6 +163,7 @@ const strip = (size: ValueSize, disabled?: boolean) => [
   <Fader key="pan" size={size} label="Pan" min={-100} max={100} defaultValue={30} origin={0} disabled={disabled} />,
   <Fader key="behind" size={size} label="Level" unit="decibel" min={-60} max={6} step={0.1} defaultValue={-20} levels={[-9, -15]} peaks={[-3, -8]} disabled={disabled} />,
   <Meter key="loud" size={size} label="Input" levels={disabled ? [-60] : [2]} peaks={disabled ? undefined : [4]} />,
+  <Meter key="less" size={size} kind="reduction" label="Gain reduction" levels={disabled ? [0] : [-9]} peaks={disabled ? undefined : [-14]} />,
 ];
 
 const across = (size: ValueSize, disabled?: boolean) => (
@@ -171,6 +172,8 @@ const across = (size: ValueSize, disabled?: boolean) => (
     <Fader size={size} orientation="horizontal" label="Pan" min={-100} max={100} defaultValue={30} origin={0} disabled={disabled} />
     <Fader size={size} orientation="horizontal" label="Level" unit="decibel" min={-60} max={6} step={0.1} defaultValue={-20} levels={[-9, -15]} peaks={[-3, -8]} disabled={disabled} />
     <Meter size={size} orientation="horizontal" label="Output" levels={disabled ? [-60, -60] : [-9, -15]} peaks={disabled ? undefined : [-3, -8]} />
+    <Meter size={size} orientation="horizontal" kind="reduction" label="Gain reduction" levels={disabled ? [0] : [-9]} peaks={disabled ? undefined : [-14]} />
+    <Meter size={size} orientation="horizontal" kind="share" label="Load" levels={disabled ? [0] : [38]} />
   </div>
 );
 
@@ -282,6 +285,15 @@ const cards: Shown[] = [
     cells: [
       <Card key="figure">
         <Readout size="lg" label="Tempo" value={120} note="Beats a minute" />
+      </Card>,
+    ],
+  },
+  {
+    state: "Measured",
+    cells: [
+      <Card key="measured">
+        <Readout size="lg" label="Load" value={38} unit="percent" note="Peak 61%" />
+        <Meter orientation="horizontal" kind="share" label="Load" levels={[38]} peaks={[61]} />
       </Card>,
     ],
   },
