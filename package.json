@@ -1,0 +1,15 @@
+{
+  "name": "design-system",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "check": "tsc -p . && bun test",
+    "gallery": "bun packages/web/gallery/build.tsx"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  }
+}
