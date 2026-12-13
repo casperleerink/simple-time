@@ -1,6 +1,6 @@
-import type { ScrollSize } from "../core";
 import { ScrollArea as Behavior, ScrollAreaContent, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport } from "@ui-sdk/react/scroll-area";
 import type { ReactNode } from "react";
+import type { ScrollSize } from "../core";
 
 export type ScrollAreaProps = { label: string; size?: ScrollSize; children: ReactNode };
 

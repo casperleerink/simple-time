@@ -1,12 +1,19 @@
-import { type FieldSize, type IconName, menu, panel, select } from "../core";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/react/field";
-import { Select as Behavior, type SelectProps as BehaviorProps, SelectContent, SelectItem, SelectItemIcon, SelectItemIndicator, SelectTrigger, SelectValue, SelectValueIcon } from "@ui-sdk/react/select";
+import {
+  Select as Behavior,
+  type SelectProps as BehaviorProps,
+  SelectContent,
+  SelectItem,
+  SelectItemIcon,
+  SelectItemIndicator,
+  SelectTrigger,
+  SelectValue,
+  SelectValueIcon,
+} from "@ui-sdk/react/select";
+import { type FieldSize, type IconName, menu, panel, select } from "../core";
 import { Icon } from "./icon";
 
-export type SelectProps<Value extends string> = Pick<
-  BehaviorProps<Value>,
-  "open" | "defaultOpen" | "onOpenChange" | "placeholder" | "disabled" | "readOnly" | "required" | "name" | "form"
-> & {
+export type SelectProps<Value extends string> = Pick<BehaviorProps<Value>, "open" | "defaultOpen" | "onOpenChange" | "placeholder" | "disabled" | "readOnly" | "required" | "name" | "form"> & {
   label: string;
   description?: string;
   error?: string;

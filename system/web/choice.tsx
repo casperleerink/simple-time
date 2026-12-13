@@ -12,6 +12,7 @@ type Named = { "aria-labelledby": string; "aria-describedby": string | undefined
 const Choice = ({ label, description, mark }: Said & { mark: (named: Named) => ReactElement }) => {
   const [name, meaning] = [useId(), useId()];
   return (
+    // biome-ignore lint/a11y/noLabelWithoutControl: the mark is the control
     <label data-part="choice">
       {mark({ "aria-labelledby": name, "aria-describedby": description && meaning })}
       <span data-part="words">
@@ -72,6 +73,7 @@ export const RadioGroup = <Value extends string>({ label, options, onValueChange
         {label}
       </span>
       {options.map((option) => (
+        // biome-ignore lint/a11y/noLabelWithoutControl: the radio is the control
         <label key={option.value} data-part="choice">
           <Radio value={option.value} disabled={option.disabled}>
             <RadioIndicator />

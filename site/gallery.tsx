@@ -1,8 +1,41 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { type ButtonVariant, button, command, type ControlSize, control, dialog, field, tabs as tabRules, font, type ValueSize, valueControl } from "../system/core";
 import { Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button, Card, Checkbox, Combobox, CommandPalette, Dialog, Divider, Fader, Group, IconButton, IconToggle, Knob, List, Menu, type MenuEntry, Meter, Popover, RadioGroup, Readout, Row, ScrollArea, SegmentedControl, Select, Stack, Switch, systemCss, Tabs, Text, TextField, Toggle, Toolbar, ToolbarSeparator, Tooltip, Tree } from "../system/web";
+import { type ButtonVariant, button, type ControlSize, command, control, dialog, field, font, tabs as tabRules, type ValueSize, valueControl } from "../system/core";
+import {
+  Button,
+  Card,
+  Checkbox,
+  Combobox,
+  CommandPalette,
+  Dialog,
+  Divider,
+  Fader,
+  Group,
+  IconButton,
+  IconToggle,
+  Knob,
+  List,
+  Menu,
+  type MenuEntry,
+  Meter,
+  Popover,
+  RadioGroup,
+  Readout,
+  Row,
+  ScrollArea,
+  SegmentedControl,
+  Select,
+  Switch,
+  systemCss,
+  Tabs,
+  TextField,
+  Toggle,
+  Toolbar,
+  ToolbarSeparator,
+  Tooltip,
+  Tree,
+} from "../system/web";
 
 const sizes = Object.keys(control.sizes) as ControlSize[];
 const variants = Object.keys(button.variants) as ButtonVariant[];
@@ -15,7 +48,10 @@ const previewCss = systemCss
   .replaceAll(":active", `:is(:active,[data-preview~="pressed"] :not(${item}:not(:last-of-type)))`)
   .replaceAll("[data-highlighted]", `:is([data-highlighted],[data-preview] :nth-child(2 of [data-slot="menu-item"],[data-slot="select-item"],[data-slot="combobox-item"],[data-slot="command-item"]))`)
   .replaceAll(`[data-modality="keyboard"]`, `:is([data-modality="keyboard"],[data-preview~="focus"] *)`)
-  .replaceAll(":focus-visible", `:is(:focus-visible,[data-preview~="focus"] :not(${item}:is([data-unchecked],[role="tab"]:not([data-selected])),[data-slot="tabs-panel"],[data-control] input),[data-preview~="typing"] input)`);
+  .replaceAll(
+    ":focus-visible",
+    `:is(:focus-visible,[data-preview~="focus"] :not(${item}:is([data-unchecked],[role="tab"]:not([data-selected])),[data-slot="tabs-panel"],[data-control] input),[data-preview~="typing"] input)`,
+  );
 
 const galleryCss = `
 .gallery{display:grid;gap:var(--space-32);padding:var(--space-16);overflow-x:auto;border-radius:var(--radius-lg);background:var(--color-frame);color:var(--color-text);font:400 12px/16px var(--font);-webkit-font-smoothing:antialiased}
@@ -53,7 +89,17 @@ const galleryCss = `
 
 type Shown = { state: string; preview?: string; cells: ReactNode[] };
 
-const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields" | "knobs" | "faders" | "floats" | "cards" | "choices" | "dialogs" | "tabs" | "bars" | "lists"; heads: string[]; rows: Shown[] }) => (
+const Matrix = ({
+  title,
+  layout,
+  heads,
+  rows,
+}: {
+  title: string;
+  layout: "buttons" | "segments" | "fields" | "knobs" | "faders" | "floats" | "cards" | "choices" | "dialogs" | "tabs" | "bars" | "lists";
+  heads: string[];
+  rows: Shown[];
+}) => (
   <section className={layout}>
     <h2>{title}</h2>
     <span />
@@ -76,13 +122,7 @@ const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "button
   </section>
 );
 
-const pressed = [
-  { state: "Rest" },
-  { state: "Hover", preview: "hover" },
-  { state: "Pressed", preview: "pressed" },
-  { state: "Focus", preview: "focus" },
-  { state: "Disabled", disabled: true },
-];
+const pressed = [{ state: "Rest" }, { state: "Hover", preview: "hover" }, { state: "Pressed", preview: "pressed" }, { state: "Focus", preview: "focus" }, { state: "Disabled", disabled: true }];
 
 const buttons = (variant: ButtonVariant) =>
   pressed.map(({ state, preview, disabled }) => {
@@ -198,19 +238,43 @@ const track: readonly MenuEntry[] = [
   { label: "Delete", danger: true, shortcut: "backspace", onSelect: nothing },
 ];
 const view: readonly MenuEntry[] = [
-  { type: "group", label: "Insert", items: [
-    { label: "Filter", icon: "filter", onSelect: nothing },
-    { label: "Reverb", icon: "reverb", onSelect: nothing },
-    { label: "Empty slot", onSelect: nothing },
-  ] },
+  {
+    type: "group",
+    label: "Insert",
+    items: [
+      { label: "Filter", icon: "filter", onSelect: nothing },
+      { label: "Reverb", icon: "reverb", onSelect: nothing },
+      { label: "Empty slot", onSelect: nothing },
+    ],
+  },
   { type: "separator" },
   { type: "checkbox", label: "Snap to grid", checked: true, onCheckedChange: nothing },
   { type: "checkbox", label: "Follow playhead", checked: false, onCheckedChange: nothing },
 ];
 
 const opened = (size: "sm" | "md") => [
-  <Menu key="track" size={size} defaultOpen trigger={<Button size={size} trailing="down">Track</Button>} items={track} />,
-  <Menu key="view" size={size} defaultOpen trigger={<Button size={size} trailing="down">View</Button>} items={view} />,
+  <Menu
+    key="track"
+    size={size}
+    defaultOpen
+    trigger={
+      <Button size={size} trailing="down">
+        Track
+      </Button>
+    }
+    items={track}
+  />,
+  <Menu
+    key="view"
+    size={size}
+    defaultOpen
+    trigger={
+      <Button size={size} trailing="down">
+        View
+      </Button>
+    }
+    items={view}
+  />,
 ];
 
 const menus: Shown[] = [
@@ -223,7 +287,9 @@ const floats: Shown[] = [
   {
     state: "On the frame",
     cells: [
-      <Tooltip key="tip" defaultOpen label="Bypass" shortcut="mod+b"><Button variant="ghost">Tooltip</Button></Tooltip>,
+      <Tooltip key="tip" defaultOpen label="Bypass" shortcut="mod+b">
+        <Button variant="ghost">Tooltip</Button>
+      </Tooltip>,
       <Popover key="pop" defaultOpen title="Filter" trigger={<Button trailing="down">Popover</Button>}>
         <Row gap="sm">{dials("md").slice(0, 2)}</Row>
       </Popover>,
@@ -232,10 +298,16 @@ const floats: Shown[] = [
   {
     state: "On a card",
     cells: [
-      <div key="tip" className="ground set"><Tooltip defaultOpen label="Bypass" shortcut="mod+b"><Button variant="ghost">Tooltip</Button></Tooltip></div>,
-      <div key="pop" className="ground set"><Popover defaultOpen title="Filter" trigger={<Button trailing="down">Popover</Button>}>
-        <Row gap="sm">{dials("md").slice(0, 2)}</Row>
-      </Popover></div>,
+      <div key="tip" className="ground set">
+        <Tooltip defaultOpen label="Bypass" shortcut="mod+b">
+          <Button variant="ghost">Tooltip</Button>
+        </Tooltip>
+      </div>,
+      <div key="pop" className="ground set">
+        <Popover defaultOpen title="Filter" trigger={<Button trailing="down">Popover</Button>}>
+          <Row gap="sm">{dials("md").slice(0, 2)}</Row>
+        </Popover>
+      </div>,
     ],
   },
 ];
@@ -243,10 +315,38 @@ const floats: Shown[] = [
 const bypass = <IconButton size="sm" variant="ghost" icon="power" label="Bypass" />;
 
 const cards: Shown[] = [
-  { state: "Plain", cells: [<Card key="plain"><Row>{dials("md")}</Row></Card>] },
-  { state: "Title", cells: [<Card key="title" title="Filter"><Row>{dials("md")}</Row></Card>] },
-  { state: "Action", cells: [<Card key="action" title="Filter" action={bypass}><Row>{dials("md")}</Row></Card>] },
-  { state: "Described", cells: [<Card key="described" title="Filter" description="Cuts what is above the cutoff." action={bypass}><Row>{dials("md")}</Row></Card>] },
+  {
+    state: "Plain",
+    cells: [
+      <Card key="plain">
+        <Row>{dials("md")}</Row>
+      </Card>,
+    ],
+  },
+  {
+    state: "Title",
+    cells: [
+      <Card key="title" title="Filter">
+        <Row>{dials("md")}</Row>
+      </Card>,
+    ],
+  },
+  {
+    state: "Action",
+    cells: [
+      <Card key="action" title="Filter" action={bypass}>
+        <Row>{dials("md")}</Row>
+      </Card>,
+    ],
+  },
+  {
+    state: "Described",
+    cells: [
+      <Card key="described" title="Filter" description="Cuts what is above the cutoff." action={bypass}>
+        <Row>{dials("md")}</Row>
+      </Card>,
+    ],
+  },
   {
     state: "Divided",
     cells: [
@@ -260,7 +360,17 @@ const cards: Shown[] = [
   {
     state: "Answered",
     cells: [
-      <Card key="answered" title="Output" description="Where the sound goes." footer={[<Button key="revert">Revert</Button>, <Button key="apply" variant="primary">Apply</Button>]}>
+      <Card
+        key="answered"
+        title="Output"
+        description="Where the sound goes."
+        footer={[
+          <Button key="revert">Revert</Button>,
+          <Button key="apply" variant="primary">
+            Apply
+          </Button>,
+        ]}
+      >
         <Select label="Device" options={[{ value: "built-in", label: "Built-in output" }]} defaultValue="built-in" />
         <Switch label="Keep running in the background" description="Sound goes on while you are in another app." />
       </Card>,
@@ -306,8 +416,16 @@ const toggles: Shown[] = pressed.map(({ state, preview, disabled }) => ({
   state,
   preview,
   cells: [
-    sizes.map((size) => <Toggle key={size} size={size} disabled={disabled}>Mute</Toggle>),
-    sizes.map((size) => <Toggle key={size} size={size} disabled={disabled} defaultPressed>Mute</Toggle>),
+    sizes.map((size) => (
+      <Toggle key={size} size={size} disabled={disabled}>
+        Mute
+      </Toggle>
+    )),
+    sizes.map((size) => (
+      <Toggle key={size} size={size} disabled={disabled} defaultPressed>
+        Mute
+      </Toggle>
+    )),
     [<IconToggle key="off" icon="power" label="Bypass" disabled={disabled} />, <IconToggle key="on" icon="power" label="Bypass" disabled={disabled} defaultPressed />],
     [<IconToggle key="off" variant="ghost" icon="power" label="Bypass" disabled={disabled} />, <IconToggle key="on" variant="ghost" icon="power" label="Bypass" disabled={disabled} defaultPressed />],
   ],
@@ -324,7 +442,11 @@ const choices: Shown[] = pressed
     state,
     preview,
     cells: [
-      [<Checkbox key="off" label="Snap to grid" disabled={disabled} />, <Checkbox key="on" label="Snap to grid" disabled={disabled} defaultChecked />, <Checkbox key="mixed" label="All tracks" disabled={disabled} checked="indeterminate" />],
+      [
+        <Checkbox key="off" label="Snap to grid" disabled={disabled} />,
+        <Checkbox key="on" label="Snap to grid" disabled={disabled} defaultChecked />,
+        <Checkbox key="mixed" label="All tracks" disabled={disabled} checked="indeterminate" />,
+      ],
       [<Switch key="off" label="Loop" disabled={disabled} />, <Switch key="on" label="Loop" disabled={disabled} defaultChecked />],
       <RadioGroup key="radio" label="Grid" options={grid} defaultValue="4" disabled={disabled} />,
     ],
@@ -391,7 +513,15 @@ const palettes: Shown[] = [
           { label: "Save project", icon: "save", shortcut: "mod+s", onSelect: nothing },
           { label: "Export audio", onSelect: nothing },
           { label: "Freeze track", disabled: true, onSelect: nothing },
-          { type: "group", label: "Insert", items: [{ label: "Filter", icon: "filter", onSelect: nothing }, { label: "Reverb", icon: "reverb", onSelect: nothing }, { label: "Noise gate", onSelect: nothing }] },
+          {
+            type: "group",
+            label: "Insert",
+            items: [
+              { label: "Filter", icon: "filter", onSelect: nothing },
+              { label: "Reverb", icon: "reverb", onSelect: nothing },
+              { label: "Noise gate", onSelect: nothing },
+            ],
+          },
         ]}
       />,
     ],
@@ -435,7 +565,14 @@ const bar = (size: ControlSize, disabled?: boolean) => (
     <IconToggle icon="loop" label="Loop" defaultPressed disabled={disabled} />
     <Toggle disabled={disabled}>Snap</Toggle>
     <ToolbarSeparator />
-    <Menu trigger={<Button trailing="down" disabled={disabled}>Track</Button>} items={[{ label: "Rename", onSelect: () => {} }]} />
+    <Menu
+      trigger={
+        <Button trailing="down" disabled={disabled}>
+          Track
+        </Button>
+      }
+      items={[{ label: "Rename", onSelect: () => {} }]}
+    />
   </Toolbar>
 );
 
@@ -486,7 +623,10 @@ const dialogs: Shown[] = [
       </Dialog>,
     ],
   },
-  { state: "Short", cells: [<Dialog key="ask" defaultOpen title="Delete this track?" description="Its clips and its sends go with it." actions={[{ label: "Cancel" }, { label: "Delete", variant: "danger" }]} />] },
+  {
+    state: "Short",
+    cells: [<Dialog key="ask" defaultOpen title="Delete this track?" description="Its clips and its sends go with it." actions={[{ label: "Cancel" }, { label: "Delete", variant: "danger" }]} />],
+  },
 ];
 
 const layerCss = await Bun.file(new URL(import.meta.resolve("@ui-sdk/core/layer.css"))).text();
@@ -559,9 +699,7 @@ const branched = (state: string, preview?: string): Shown => ({
 const trees: Shown[] = [branched("Rest"), branched("Hover", "hover"), branched("Focus", "focus")];
 
 const sections = {
-  button: variants.map((variant) => (
-    <Matrix key={variant} title={`Button, ${variant}`} layout="buttons" heads={["Label", "Icon only", "Leading icon", "Trailing icon"]} rows={buttons(variant)} />
-  )),
+  button: variants.map((variant) => <Matrix key={variant} title={`Button, ${variant}`} layout="buttons" heads={["Label", "Icon only", "Leading icon", "Trailing icon"]} rows={buttons(variant)} />),
   segmented: <Matrix title="Segmented control" layout="segments" heads={sizes} rows={segments} />,
   knob: <Matrix title="Knob" layout="knobs" heads={knobSizes} rows={knobs} />,
   fader: <Matrix title="Fader and meter" layout="faders" heads={knobSizes} rows={faders} />,
@@ -596,11 +734,7 @@ const html = `<!doctype html>
 <style>${layerCss}${previewCss}${galleryCss}</style>
 </head>
 <body>
-${renderToStaticMarkup(
-  <main className="gallery">
-    {Object.entries(sections).map(([name, section]) => (only === undefined || only === name) && <Fragment key={name}>{section}</Fragment>)}
-  </main>,
-)}
+${renderToStaticMarkup(<main className="gallery">{Object.entries(sections).map(([name, section]) => (only === undefined || only === name) && <Fragment key={name}>{section}</Fragment>)}</main>)}
 </body>
 </html>
 `;

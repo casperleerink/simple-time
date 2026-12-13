@@ -1,6 +1,6 @@
-import type { Alike, TabsSize } from "../core";
 import { Tabs as Behavior, TabsIndicator, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import type { ComponentProps, ReactNode } from "react";
+import type { Alike, TabsSize } from "../core";
 import { Icon } from "./icon";
 
 export type TabsProps<Value extends string> = Pick<ComponentProps<typeof Behavior>, "orientation"> & {

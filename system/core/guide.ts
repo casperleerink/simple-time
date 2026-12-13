@@ -78,7 +78,7 @@ export const components = {
   combobox: "One of a long list of options, found by typing.",
   checkbox: "A setting that is on or off, among others that can be on together.",
   switch: "A setting that is on or off and takes effect at once.",
-  radioGroup: "One of a few options that each need a line of words.",
+  radioGroup: "One of a few options that are written out, one under the other.",
   tabs: "Views of the same place, one in view at a time.",
   toolbar: "Controls that act on the same thing, in one row.",
   card: "A part of the page with a name of its own: one device, or one group of settings.",

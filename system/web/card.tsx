@@ -1,5 +1,5 @@
-import { panel } from "../core";
 import type { ReactNode } from "react";
+import { panel } from "../core";
 import { Bar } from "./bar";
 
 export type CardProps = {

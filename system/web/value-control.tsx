@@ -1,6 +1,6 @@
-import { move, moved, nudged, type Orientation, positionOf, read, type Unit, type ValueSize, valueAt } from "../core";
 import { createNumberInputController, NumberInput, NumberInputControl } from "@ui-sdk/react/number-input";
 import { type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, useRef, useState } from "react";
+import { move, moved, nudged, type Orientation, positionOf, read, type Unit, type ValueSize, valueAt } from "../core";
 
 export type ValueProps = Pick<ComponentProps<typeof NumberInput>, "disabled" | "readOnly" | "name" | "form"> & {
   label: string;
@@ -160,12 +160,7 @@ export const ValueControl = ({
               <span data-part="readout" aria-hidden="true">
                 {read(unit, last.current)}
               </span>
-              <NumberInputControl
-                ref={input}
-                tabIndex={-1}
-                aria-label={label}
-                onKeyDown={(event) => (event.key === "Enter" || event.key === "Escape") && handle.current?.focus()}
-              />
+              <NumberInputControl ref={input} tabIndex={-1} aria-label={label} onKeyDown={(event) => (event.key === "Enter" || event.key === "Escape") && handle.current?.focus()} />
             </span>
           </>
         );

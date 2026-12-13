@@ -1,6 +1,6 @@
-import { panel } from "../core";
 import { Popover as Behavior, PopoverContent, PopoverTitle, PopoverTrigger } from "@ui-sdk/react/popover";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
+import { panel } from "../core";
 
 export type PopoverProps = Pick<ComponentProps<typeof Behavior>, "open" | "defaultOpen" | "onOpenChange"> &
   Pick<ComponentProps<typeof PopoverContent>, "side" | "align"> & { trigger: ReactElement; title: string; children: ReactNode };

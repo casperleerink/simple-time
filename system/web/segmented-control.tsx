@@ -1,6 +1,6 @@
-import type { Alike, ControlSize } from "../core";
 import { SegmentedControl as Behavior, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 import { type ComponentProps, useId } from "react";
+import type { Alike, ControlSize } from "../core";
 import { useBar } from "./bar";
 import { Icon } from "./icon";
 

@@ -1,9 +1,9 @@
-import type { ButtonVariant, ControlSize, IconName } from "../core";
 import { Button as Behavior } from "@ui-sdk/react/button";
 import { ToolbarButton } from "@ui-sdk/react/toolbar";
 import type { ComponentProps, ReactNode } from "react";
-import { Icon } from "./icon";
+import type { ButtonVariant, ControlSize, IconName } from "../core";
 import { useBar } from "./bar";
+import { Icon } from "./icon";
 import { Tooltip } from "./tooltip";
 
 type Shared = Omit<ComponentProps<typeof Behavior>, "className" | "style" | "children" | "render"> & {

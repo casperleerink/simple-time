@@ -76,14 +76,15 @@ const stem = (path: string) => path.replace(/^.*\/|\.tsx?$/g, "");
 /** The core files whose rules a web file is built on: the one it is named after, and those it takes something from. */
 const rulesOf = (file: { path: string; text: string }) => {
   const used = taken(file.text, "../core");
-  return core
-    .filter((rules) => stem(rules.path) !== "index" && (stem(file.path).startsWith(stem(rules.path)) || used.some((name) => exportedBy(rules.text, name))))
-    .map((rules) => rules.path);
+  return core.filter((rules) => stem(rules.path) !== "index" && (stem(file.path).startsWith(stem(rules.path)) || used.some((name) => exportedBy(rules.text, name)))).map((rules) => rules.path);
 };
 
 export const examplesOf = (component: Component) => examples.filter((example) => made[component].some((name) => taken(example.text, "system/web").includes(name))).map((example) => example.path);
 
-const properties = (group: string) => [...(web.systemCss.match(/:root\{([^}]*)\}/)?.[1] ?? "").matchAll(/(--[a-z0-9-]+):([^;]+)/g)].filter((match) => match[1]?.startsWith(`--${group}`)).map((match) => [`\`${match[1]}\``, match[2] ?? ""]);
+const properties = (group: string) =>
+  [...(web.systemCss.match(/:root\{([^}]*)\}/)?.[1] ?? "").matchAll(/(--[a-z0-9-]+):([^;]+)/g)]
+    .filter((match) => match[1]?.startsWith(`--${group}`))
+    .map((match) => [`\`${match[1]}\``, match[2] ?? ""]);
 
 const drawn = "Drawn from the source by `bun run skills`. Change the source, not this file.";
 /** The head of a skill. The description is quoted, so that a colon in it is not read as YAML. */
@@ -153,7 +154,7 @@ The components are React 19 components on [UI SDK](https://github.com/vercel-lab
 
 1. Copy the \`system\` folder of this skill into the source of the project. It is the project's own code from then on.
 2. Add what it is built on: \`bun add ${version("@ui-sdk/core")} ${version("@ui-sdk/react")} react react-dom\`.
-3. Load \`@ui-sdk/core/layer.css\` and the font ${"`Instrument Sans`"} in the weights 400, 500 and 600.
+3. Import \`@ui-sdk/core/layer.css\` before any other style, and load the font ${"`Instrument Sans`"} in the weights 400, 500 and 600.
 4. Put the app in one \`<System>\`, from \`system/web\`. It brings the styles and shows toasts and questions.
 
 ## Using a component

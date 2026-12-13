@@ -1,6 +1,6 @@
-import type { ControlSize } from "../core";
 import { Toolbar as Behavior, ToolbarSeparator as Line } from "@ui-sdk/react/toolbar";
 import type { ComponentProps, ReactNode } from "react";
+import type { ControlSize } from "../core";
 import { Bar, useBar } from "./bar";
 
 export type ToolbarProps = Pick<ComponentProps<typeof Behavior>, "orientation"> & { label: string; size?: ControlSize; children: ReactNode };

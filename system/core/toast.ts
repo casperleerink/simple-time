@@ -1,5 +1,5 @@
-import { type Words, writing } from "./writing";
 import type { Color, Space } from "./tokens";
+import { type Words, writing } from "./writing";
 
 /**
  * A float in the corner of the window that says what just happened, and goes by itself after `duration` milliseconds.

@@ -1,4 +1,3 @@
-import { type FieldSize, menu, panel, select } from "../core";
 import {
   Combobox as Behavior,
   type ComboboxProps as BehaviorProps,
@@ -13,6 +12,7 @@ import {
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/react/field";
 import { InputGroup } from "@ui-sdk/react/input";
 import { useState } from "react";
+import { type FieldSize, menu, panel, select } from "../core";
 import { Icon } from "./icon";
 
 export type ComboboxProps<Value extends string> = Pick<BehaviorProps<Value>, "open" | "defaultOpen" | "onOpenChange" | "disabled" | "readOnly" | "required" | "name" | "form"> & {
@@ -30,7 +30,19 @@ export type ComboboxProps<Value extends string> = Pick<BehaviorProps<Value>, "op
 };
 
 /** A select for a long list: typing in its box leaves the options that match. */
-export const Combobox = <Value extends string>({ label, description, error, size = "md", placeholder, empty = "No results", options, onValueChange, name, disabled, ...rest }: ComboboxProps<Value>) => {
+export const Combobox = <Value extends string>({
+  label,
+  description,
+  error,
+  size = "md",
+  placeholder,
+  empty = "No results",
+  options,
+  onValueChange,
+  name,
+  disabled,
+  ...rest
+}: ComboboxProps<Value>) => {
   const [box, setBox] = useState<HTMLElement | null>(null);
   return (
     <Field name={name} disabled={disabled} invalid={error ? true : undefined}>

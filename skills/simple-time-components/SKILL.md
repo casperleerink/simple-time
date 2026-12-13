@@ -28,7 +28,7 @@ A screen is built from these components and from nothing else.
 | Combobox | One of a long list of options, found by typing. |
 | Checkbox | A setting that is on or off, among others that can be on together. |
 | Switch | A setting that is on or off and takes effect at once. |
-| Radio group | One of a few options that each need a line of words. |
+| Radio group | One of a few options that are written out, one under the other. |
 | Tabs | Views of the same place, one in view at a time. |
 | Toolbar | Controls that act on the same thing, in one row. |
 | Card | A part of the page with a name of its own: one device, or one group of settings. |

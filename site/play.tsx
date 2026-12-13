@@ -1,9 +1,45 @@
-import { read } from "../system/core";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Button, Card, Checkbox, Combobox, CommandPalette, ContextMenu, confirm, Dialog, Fader, IconButton, IconToggle, Knob, List, Menu, type MenuEntry, Meter,  Popover, RadioGroup, Row, ScrollArea, Select, SegmentedControl, Switch, System, Tabs, TextField, Toggle, Toolbar, ToolbarSeparator, Tree, toast } from "../system/web";
+import { read } from "../system/core";
+import {
+  Button,
+  Card,
+  Checkbox,
+  Combobox,
+  CommandPalette,
+  ContextMenu,
+  confirm,
+  Dialog,
+  Fader,
+  IconButton,
+  IconToggle,
+  Knob,
+  List,
+  Menu,
+  type MenuEntry,
+  Meter,
+  Popover,
+  RadioGroup,
+  Row,
+  ScrollArea,
+  SegmentedControl,
+  Select,
+  Switch,
+  System,
+  Tabs,
+  TextField,
+  Toggle,
+  Toolbar,
+  ToolbarSeparator,
+  Tree,
+  toast,
+} from "../system/web";
 
-const presets = ["Felt", "Hall", "Tape", "Plate", "Spring", "Room", "Chamber", "Cathedral", "Tunnel", "Studio"].map((name) => ({ value: name.toLowerCase(), label: name, meta: name.length > 5 ? "Space" : "Tone" }));
+const presets = ["Felt", "Hall", "Tape", "Plate", "Spring", "Room", "Chamber", "Cathedral", "Tunnel", "Studio"].map((name) => ({
+  value: name.toLowerCase(),
+  label: name,
+  meta: name.length > 5 ? "Space" : "Tone",
+}));
 
 const projects = [
   { value: "night", label: "Night Drive", description: "124 BPM, 4/4", meta: "Today" },
@@ -12,7 +48,15 @@ const projects = [
 ];
 
 const library = [
-  { value: "pianos", label: "Pianos", children: [{ value: "upright", label: "Upright" }, { value: "grand", label: "Grand" }, { value: "prepared", label: "Prepared", children: [{ value: "bolts", label: "Bolts" }] }] },
+  {
+    value: "pianos",
+    label: "Pianos",
+    children: [
+      { value: "upright", label: "Upright" },
+      { value: "grand", label: "Grand" },
+      { value: "prepared", label: "Prepared", children: [{ value: "bolts", label: "Bolts" }] },
+    ],
+  },
   { value: "effects", label: "Effects", children: [{ value: "wow", label: "Wow" }] },
 ] as const;
 
@@ -104,13 +148,30 @@ const App = () => {
         title="Knobs"
         action={
           <div className="row">
-            <Popover title="Filter" align="end" trigger={<Button size="sm" variant="ghost" trailing="down">Filter</Button>}>
+            <Popover
+              title="Filter"
+              align="end"
+              trigger={
+                <Button size="sm" variant="ghost" trailing="down">
+                  Filter
+                </Button>
+              }
+            >
               <div className="row">
                 <Knob label="Cutoff" unit="hertz" min={20} max={20000} defaultValue={1200} onValueCommit={saved("Cutoff", "hertz")} />
                 <Knob label="Mix" unit="percent" min={0} max={100} defaultValue={100} onValueCommit={saved("Mix", "percent")} />
               </div>
             </Popover>
-            <Menu size="sm" align="end" trigger={<Button size="sm" variant="ghost" trailing="down">Track</Button>} items={track} />
+            <Menu
+              size="sm"
+              align="end"
+              trigger={
+                <Button size="sm" variant="ghost" trailing="down">
+                  Track
+                </Button>
+              }
+              items={track}
+            />
             <Menu align="end" trigger={<IconButton size="sm" variant="ghost" icon="more" label="More" />} items={track} />
           </div>
         }
@@ -170,18 +231,29 @@ const App = () => {
         }
       >
         <Row>
-        <CommandPalette
-          label="Search commands"
-          trigger={<Button leading="search">Commands</Button>}
-          commands={[
-            { label: "New track", icon: "plus", shortcut: "mod+shift+t", onSelect: did("New track") },
-            { label: "Save project", icon: "save", shortcut: "mod+s", keywords: ["write"], onSelect: did("Save project") },
-            { label: "Export audio", onSelect: () => new Promise((done) => setTimeout(done, 600)).then(did("Export audio")) },
-            { label: "Freeze track", disabled: true, onSelect: did("Freeze track") },
-            { type: "group", label: "Insert", items: plugins.map((plugin) => ({ label: plugin.label, keywords: "keywords" in plugin ? plugin.keywords : undefined, onSelect: did(`Insert ${plugin.value}`) })) },
-            { type: "group", label: "View", items: [{ label: "Show mixer", icon: "sliders", onSelect: () => setView("mixer") }, { label: "Show editor", icon: "pencil", onSelect: () => setView("editor") }] },
-          ]}
-        />
+          <CommandPalette
+            label="Search commands"
+            trigger={<Button leading="search">Commands</Button>}
+            commands={[
+              { label: "New track", icon: "plus", shortcut: "mod+shift+t", onSelect: did("New track") },
+              { label: "Save project", icon: "save", shortcut: "mod+s", keywords: ["write"], onSelect: did("Save project") },
+              { label: "Export audio", onSelect: () => new Promise((done) => setTimeout(done, 600)).then(did("Export audio")) },
+              { label: "Freeze track", disabled: true, onSelect: did("Freeze track") },
+              {
+                type: "group",
+                label: "Insert",
+                items: plugins.map((plugin) => ({ label: plugin.label, keywords: "keywords" in plugin ? plugin.keywords : undefined, onSelect: did(`Insert ${plugin.value}`) })),
+              },
+              {
+                type: "group",
+                label: "View",
+                items: [
+                  { label: "Show mixer", icon: "sliders", onSelect: () => setView("mixer") },
+                  { label: "Show editor", icon: "pencil", onSelect: () => setView("editor") },
+                ],
+              },
+            ]}
+          />
         </Row>
         <Toolbar label="Edit">
           <IconButton icon="undo" label="Undo" shortcut="mod+z" onClick={did("Undo")} />
@@ -198,7 +270,9 @@ const App = () => {
             ]}
           />
           <ToolbarSeparator />
-          <Toggle pressed={snap} onPressedChange={setSnap}>Snap</Toggle>
+          <Toggle pressed={snap} onPressedChange={setSnap}>
+            Snap
+          </Toggle>
           <Menu trigger={<Button trailing="down">Clip</Button>} items={track} />
           <Popover title="Swing" trigger={<Button trailing="down">Swing</Button>}>
             <Knob label="Amount" unit="percent" min={0} max={100} defaultValue={50} />
@@ -223,7 +297,17 @@ const App = () => {
                 </div>
               ),
             },
-            { value: "editor", label: "Editor", icon: "pencil", content: <div className="form"><TextField label="Clip name" defaultValue="Verse" /><Switch label="Quantise" defaultChecked /></div> },
+            {
+              value: "editor",
+              label: "Editor",
+              icon: "pencil",
+              content: (
+                <div className="form">
+                  <TextField label="Clip name" defaultValue="Verse" />
+                  <Switch label="Quantise" defaultChecked />
+                </div>
+              ),
+            },
             { value: "browser", label: "Browser", icon: "folder", content: "Sounds and presets show here. This panel holds nothing to focus, so the keyboard stops on the panel itself." },
             { value: "score", label: "Score", icon: "note", disabled: true, content: "Not there yet." },
           ]}
@@ -233,7 +317,20 @@ const App = () => {
           size="sm"
           orientation="vertical"
           tabs={[
-            { value: "audio", label: "Audio", content: <Select label="Output" defaultValue="built-in" options={[{ value: "built-in", label: "Built-in output" }, { value: "interface", label: "Audio interface" }]} /> },
+            {
+              value: "audio",
+              label: "Audio",
+              content: (
+                <Select
+                  label="Output"
+                  defaultValue="built-in"
+                  options={[
+                    { value: "built-in", label: "Built-in output" },
+                    { value: "interface", label: "Audio interface" },
+                  ]}
+                />
+              ),
+            },
             { value: "midi", label: "MIDI", content: <Checkbox label="Send clock" defaultChecked /> },
             { value: "keys", label: "Shortcuts", content: "Shortcuts are listed here." },
           ]}
@@ -288,8 +385,12 @@ const App = () => {
       <Card title="On and off">
         <div className="row top wide">
           <div className="row">
-            <Toggle pressed={mute} onPressedChange={setMute}>Mute</Toggle>
-            <Toggle variant="ghost" size="sm">Solo</Toggle>
+            <Toggle pressed={mute} onPressedChange={setMute}>
+              Mute
+            </Toggle>
+            <Toggle variant="ghost" size="sm">
+              Solo
+            </Toggle>
             <IconToggle icon="power" label="Bypass" shortcut="mod+b" />
           </div>
           <div className="stack">
@@ -324,7 +425,20 @@ const App = () => {
       </Card>
       <Card title="Faders and meters" action={<IconButton size="sm" variant="ghost" icon="power" label="Bypass" shortcut="mod+b" />}>
         <div className="row top">
-          <Fader size="lg" label="Level" unit="decibel" min={-60} max={6} step={0.1} defaultValue={-6} value={level} onValueChange={setLevel} onValueCommit={saved("Level", "decibel")} levels={channel} peaks={channelPeaks} />
+          <Fader
+            size="lg"
+            label="Level"
+            unit="decibel"
+            min={-60}
+            max={6}
+            step={0.1}
+            defaultValue={-6}
+            value={level}
+            onValueChange={setLevel}
+            onValueCommit={saved("Level", "decibel")}
+            levels={channel}
+            peaks={channelPeaks}
+          />
           <Fader size="lg" label="Send" unit="decibel" min={-60} max={6} step={0.1} defaultValue={-18} onValueCommit={saved("Send", "decibel")} />
           <Fader label="Pan" min={-100} max={100} origin={0} defaultValue={0} onValueCommit={saved("Pan", "plain")} />
           <div className="out">

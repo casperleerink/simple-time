@@ -6,8 +6,7 @@ const hundredths = (value: number) => Math.round(value * 100) / 100;
 
 /** The faintest a line in `tone` can be and still reach `focus.contrast` on every ground. */
 const visible = (tone: Color) => {
-  for (let alpha = 0.05; alpha < 1; alpha += 0.05)
-    if (grounds.every((ground) => contrast(over(color[tone], color[ground], alpha), color[ground]) >= focus.contrast)) return hundredths(alpha);
+  for (let alpha = 0.05; alpha < 1; alpha += 0.05) if (grounds.every((ground) => contrast(over(color[tone], color[ground], alpha), color[ground]) >= focus.contrast)) return hundredths(alpha);
   return 1;
 };
 

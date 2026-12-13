@@ -1,5 +1,5 @@
-import { type Words, writing } from "./writing";
 import type { Color, Space } from "./tokens";
+import { type Words, writing } from "./writing";
 
 /** A float that names what the pointer rests on, after `delay` milliseconds. */
 export const tooltip = {

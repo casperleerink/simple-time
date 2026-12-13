@@ -1,5 +1,5 @@
-import { type ControlSize, toolbar } from "../core";
 import { createContext, type ReactNode, useContext } from "react";
+import { type ControlSize, toolbar } from "../core";
 
 type Bar = { size: ControlSize; variant: typeof toolbar.variant; toolbar: boolean };
 

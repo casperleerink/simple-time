@@ -1,7 +1,7 @@
-import type { ButtonVariant } from "../core";
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, createConfirm } from "@ui-sdk/react/alert-dialog";
 import { Dialog as Behavior, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@ui-sdk/react/dialog";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
+import type { ButtonVariant } from "../core";
 import { Button, IconButton } from "./button";
 
 /** A button at the foot of a dialog. It closes the dialog once `onSelect` is done; while a promise from it runs the dialog waits, and it stays open if that fails. */

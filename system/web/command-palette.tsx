@@ -1,4 +1,3 @@
-import { command, type IconName } from "../core";
 import {
   Command as Behavior,
   type CommandData,
@@ -15,6 +14,7 @@ import {
 import { Dialog, DialogBackdrop, DialogContent, DialogTitle, DialogTrigger } from "@ui-sdk/react/dialog";
 import { useShortcut } from "@ui-sdk/react/shortcuts";
 import { type ReactElement, type ReactNode, useState } from "react";
+import { command, type IconName } from "../core";
 import { Icon } from "./icon";
 
 /** One thing the app can do. The palette closes once `onSelect` is done; while a promise from it runs the palette waits, and it stays open if that fails. */

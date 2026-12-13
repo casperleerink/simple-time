@@ -1,6 +1,6 @@
-import { type MeterKind, meter, type Orientation, positionOf, type Range, read, type ValueSize } from "../core";
 import { Meter as Behavior } from "@ui-sdk/react/meter";
 import type { CSSProperties } from "react";
+import { type MeterKind, meter, type Orientation, positionOf, type Range, read, type ValueSize } from "../core";
 
 export type Sized = { orientation?: "vertical"; size?: ValueSize } | { orientation: "horizontal"; size?: undefined };
 

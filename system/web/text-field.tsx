@@ -1,7 +1,7 @@
-import type { FieldSize, IconName } from "../core";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/react/field";
 import { Input, InputGroup } from "@ui-sdk/react/input";
 import type { ComponentProps } from "react";
+import type { FieldSize, IconName } from "../core";
 import { Icon } from "./icon";
 
 export type TextFieldProps = Omit<ComponentProps<typeof Input>, "className" | "style" | "children" | "render" | "size"> & {

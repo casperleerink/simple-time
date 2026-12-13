@@ -1,5 +1,5 @@
-import type { Alike } from "../core";
 import { Listbox, ListboxItem, ListboxItemIcon } from "@ui-sdk/react/listbox";
+import type { Alike } from "../core";
 import { Icon } from "./icon";
 
 export type ListRow<Value extends string> = { value: Value; label: string; description?: string; meta?: string; disabled?: boolean };

@@ -1,8 +1,8 @@
-import type { ControlSize, IconName, ToggleVariant } from "../core";
 import { Toggle as Behavior } from "@ui-sdk/react/toggle";
 import type { ComponentProps, ReactNode } from "react";
-import { Icon } from "./icon";
+import type { ControlSize, IconName, ToggleVariant } from "../core";
 import { useBar } from "./bar";
+import { Icon } from "./icon";
 import { Tooltip } from "./tooltip";
 
 type Shared = Pick<ComponentProps<typeof Behavior>, "defaultPressed" | "onPressedChange" | "disabled"> & {

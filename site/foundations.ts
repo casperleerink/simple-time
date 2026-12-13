@@ -1,4 +1,28 @@
-import { type Color, type ControlSize, color, contrast, control, dialog, font, type Gap, gaps, grounds, meaning, over, panel, popover, type Radius, radius, space, type Text as Size, text, type Weight, type Writing, weight, writing } from "../system/core";
+import {
+  type Color,
+  type ControlSize,
+  color,
+  contrast,
+  control,
+  dialog,
+  font,
+  type Gap,
+  gaps,
+  grounds,
+  meaning,
+  over,
+  panel,
+  popover,
+  type Radius,
+  radius,
+  type Text as Size,
+  space,
+  text,
+  type Weight,
+  type Writing,
+  weight,
+  writing,
+} from "../system/core";
 
 export const keys = <Key extends string>(of: Record<Key, unknown>) => Object.keys(of) as Key[];
 

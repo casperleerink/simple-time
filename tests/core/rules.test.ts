@@ -13,8 +13,7 @@ const looks: Record<string, Look> = {
 
 test("every text colour is readable on every ground", () => {
   for (const ground of grounds)
-    for (const role of ["text", "textSecondary", "textMuted", field.error.color] as const)
-      expect([role, ground, contrast(color[role], color[ground]) >= READABLE]).toEqual([role, ground, true]);
+    for (const role of ["text", "textSecondary", "textMuted", field.error.color] as const) expect([role, ground, contrast(color[role], color[ground]) >= READABLE]).toEqual([role, ground, true]);
 });
 
 test("every control is readable on every ground, at rest, hovered and pressed", () => {

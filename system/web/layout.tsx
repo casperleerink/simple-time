@@ -1,5 +1,5 @@
-import { type Gap, type ReadoutSize, read, type Unit, type Writing } from "../core";
 import type { ReactNode } from "react";
+import { type Gap, type ReadoutSize, read, type Unit, type Writing } from "../core";
 
 type Laid = { gap?: Gap; children: ReactNode };
 

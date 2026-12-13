@@ -23,8 +23,7 @@ const initial: Settings = { device: "speakers", rate: "48000", buffer: "256", ba
 
 const kilohertz = (rate: Settings["rate"]) => `${Number(rate) / 1000} kHz`;
 
-const same = (a: Settings, b: Settings) =>
-  a.device === b.device && a.rate === b.rate && a.buffer === b.buffer && a.background === b.background && a.exclusive === b.exclusive;
+const same = (a: Settings, b: Settings) => a.device === b.device && a.rate === b.rate && a.buffer === b.buffer && a.background === b.background && a.exclusive === b.exclusive;
 
 export default function AudioSettings() {
   const [applied, setApplied] = useState(initial);
@@ -53,20 +52,10 @@ export default function AudioSettings() {
     >
       <Row equal align="start">
         <Select label="Output device" options={devices} value={draft.device} onValueChange={set("device")} />
-        <SegmentedControl
-          label="Sample rate"
-          options={rates.map((value) => ({ value, label: kilohertz(value) }))}
-          value={draft.rate}
-          onValueChange={set("rate")}
-        />
+        <SegmentedControl label="Sample rate" options={rates.map((value) => ({ value, label: kilohertz(value) }))} value={draft.rate} onValueChange={set("rate")} />
       </Row>
       <Row equal align="start">
-        <Select
-          label="Buffer size"
-          options={buffers.map((value) => ({ value, label: `${value} samples` }))}
-          value={draft.buffer}
-          onValueChange={set("buffer")}
-        />
+        <Select label="Buffer size" options={buffers.map((value) => ({ value, label: `${value} samples` }))} value={draft.buffer} onValueChange={set("buffer")} />
         <Readout label="Latency" value={`${latency.toFixed(1)} ms`} note={`One buffer at ${kilohertz(draft.rate)}`} />
       </Row>
       <Divider />

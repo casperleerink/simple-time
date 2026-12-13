@@ -8,7 +8,7 @@ The components are React 19 components on [UI SDK](https://github.com/vercel-lab
 
 1. Copy the `system` folder of this skill into the source of the project. It is the project's own code from then on.
 2. Add what it is built on: `bun add @ui-sdk/core@0.1.0-beta.25 @ui-sdk/react@0.1.0-beta.25 react react-dom`.
-3. Load `@ui-sdk/core/layer.css` and the font `Instrument Sans` in the weights 400, 500 and 600.
+3. Import `@ui-sdk/core/layer.css` before any other style, and load the font `Instrument Sans` in the weights 400, 500 and 600.
 4. Put the app in one `<System>`, from `system/web`. It brings the styles and shows toasts and questions.
 
 ## Using a component

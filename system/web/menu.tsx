@@ -1,4 +1,3 @@
-import { type IconName, type MenuSize, menu, panel } from "../core";
 import {
   Menu as Behavior,
   MenuCheckboxItem,
@@ -15,6 +14,7 @@ import {
   MenuTrigger,
 } from "@ui-sdk/react/menu";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
+import { type IconName, type MenuSize, menu, panel } from "../core";
 import { Icon } from "./icon";
 
 type Row = { label: string; disabled?: boolean };
@@ -34,7 +34,6 @@ const led = (items: readonly MenuEntry[]): boolean =>
 
 const rows = ({ items, size }: Shown, inset: boolean): ReactNode =>
   items.map((entry, index) => {
-    // biome-ignore lint/suspicious/noArrayIndexKey: the rows of a menu are told apart by where they are
     const key = index;
     const room = inset ? "" : undefined;
     const name = "label" in entry && <span data-part="label">{entry.label}</span>;

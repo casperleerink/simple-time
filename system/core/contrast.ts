@@ -9,7 +9,10 @@ const parse = (hex: string): Rgba => {
 export const over = (top: string, bottom: string, alpha = 1): string => {
   const [t, b] = [parse(top), parse(bottom)];
   const a = t[3] * alpha;
-  const mix = (i: 0 | 1 | 2) => Math.round(t[i] * a + b[i] * (1 - a)).toString(16).padStart(2, "0");
+  const mix = (i: 0 | 1 | 2) =>
+    Math.round(t[i] * a + b[i] * (1 - a))
+      .toString(16)
+      .padStart(2, "0");
   return `#${mix(0)}${mix(1)}${mix(2)}`;
 };
 

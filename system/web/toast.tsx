@@ -1,5 +1,5 @@
+import { createToaster, Toast, ToastAction, ToastDescription, ToastRegion, ToastTitle } from "@ui-sdk/react/toast";
 import { toast as rules, type ToastTone } from "../core";
-import { Toast, ToastAction, ToastDescription, ToastRegion, ToastTitle, createToaster } from "@ui-sdk/react/toast";
 import { Button } from "./button";
 import { Confirm } from "./dialog";
 

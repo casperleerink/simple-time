@@ -8,8 +8,8 @@ const formats = [
 ] as const;
 
 const depths = [
-  { value: "16", label: "16 bit", description: "For a CD or a stream." },
-  { value: "24", label: "24 bit", description: "For more work on the file." },
+  { value: "16", label: "16 bit" },
+  { value: "24", label: "24 bit" },
 ] as const;
 
 const taken = ["Night Drive"];

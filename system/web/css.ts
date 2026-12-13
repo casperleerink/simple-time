@@ -3,11 +3,10 @@ import {
   type Box,
   boxed,
   button,
-  choice,
-  clearance,
   type Color,
   type ControlSize,
-  type Gap,
+  choice,
+  clearance,
   color,
   command,
   control,
@@ -18,23 +17,24 @@ import {
   focus,
   focusOf,
   font,
+  type Gap,
   gaps,
   icons,
   knob,
+  type Look,
   lengths,
   list,
-  type Look,
   type MenuSize,
-  menu,
   type MeterKind,
+  menu,
   meter,
   motion,
   nested,
   type Orientation,
   panel,
   popover,
-  radius,
   type ReadoutSize,
+  radius,
   readout,
   type ScrollSize,
   scroll,
@@ -93,8 +93,7 @@ const capped = (words: Words, height: number = text[words.text].line) => (font.c
 const hovered = (rule: string) => `@media (hover:hover) and (pointer:fine){${rule}}`;
 const ease = `cubic-bezier(${motion.out.join(",")})`;
 
-const filled = (control: string, look: Look) =>
-  `${control}{background-color:${look.fill ? ref("color", look.fill) : "transparent"};color:${ref("color", look.text)}}`;
+const filled = (control: string, look: Look) => `${control}{background-color:${look.fill ? ref("color", look.fill) : "transparent"};color:${ref("color", look.text)}}`;
 
 const line = (tone: Color, alpha: number) => `inset 0 0 0 ${focus.line}px ${at(ref("color", tone), alpha)}`;
 
@@ -143,10 +142,7 @@ const pressedToggle = `[data-slot="toggle"][data-variant][data-pressed]`;
 const buttons = [
   ...pressable(B, `:not([data-disabled],[data-pending])`, ref("radius", button.radius)),
   `${B}:is([data-disabled],[data-pending]){opacity:${state.disabled}}`,
-  ...sizes.flatMap((size) => [
-    ...sized(`${B}[data-size="${size}"]`, nested(size, 0), button.weight),
-    `${B}[data-size="${size}"][data-icon-only]{width:${control.sizes[size].height}px;padding:0}`,
-  ]),
+  ...sizes.flatMap((size) => [...sized(`${B}[data-size="${size}"]`, nested(size, 0), button.weight), `${B}[data-size="${size}"][data-icon-only]{width:${control.sizes[size].height}px;padding:0}`]),
   ...Object.entries(button.variants).flatMap(([name, look]) => {
     const variant = `${B}[data-variant="${name}"]`;
     return [filled(variant, look), ...outlined(variant, look, { focus: ":focus-visible" })];
@@ -162,10 +158,7 @@ const PF = `[data-part="palette-field"]`;
 const typed = `:is(${G},${PF})`;
 const words = (part: string, line: Words) => `${F} [data-slot="field-${part}"]{margin:0;${written(line)}}`;
 const invalid = `${F}[data-invalid] ${G}`;
-const typedIn = (group: string, look: Look) => [
-  filled(group, look),
-  ...outlined(group, look, { hover: ":hover:not([data-disabled])", focus: ":has(input:focus-visible)" }),
-];
+const typedIn = (group: string, look: Look) => [filled(group, look), ...outlined(group, look, { hover: ":hover:not([data-disabled])", focus: ":has(input:focus-visible)" })];
 
 const fields = [
   `${F}{position:relative;display:flex;flex-direction:column;gap:${field.gap}px}`,
@@ -279,7 +272,8 @@ const faders = [
 const M = `[data-slot="meter"][data-size]`;
 const bars = `[data-part="bars"]`;
 const kinds = Object.keys(meter.kinds) as MeterKind[];
-const zones = (kind: MeterKind) => meter.kinds[kind].zones.map((zone, index, all) => `${ref("color", zone.color)} var(--zone-${index}) ${index + 1 < all.length ? `var(--zone-${index + 1})` : "100%"}`).join(",");
+const zones = (kind: MeterKind) =>
+  meter.kinds[kind].zones.map((zone, index, all) => `${ref("color", zone.color)} var(--zone-${index}) ${index + 1 < all.length ? `var(--zone-${index + 1})` : "100%"}`).join(",");
 
 const meters = [
   `${bars}{display:flex;gap:${px(meter.gap)}}`,
@@ -487,10 +481,7 @@ const menus = [
 ];
 
 const ST = `[data-slot="select-trigger"]`;
-const picked = (trigger: string, look: Look) => [
-  filled(trigger, look),
-  ...outlined(trigger, look, { hover: ":hover:not([data-disabled])", focus: ":is(:focus-visible,[data-open])" }),
-];
+const picked = (trigger: string, look: Look) => [filled(trigger, look), ...outlined(trigger, look, { hover: ":hover:not([data-disabled])", focus: ":is(:focus-visible,[data-open])" })];
 
 const selects = [
   `${ST}{box-sizing:border-box;display:flex;align-items:center;width:100%;margin:0;border:0;outline:0;border-radius:${ref("radius", field.input.radius)};text-align:start;cursor:default;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}`,
@@ -668,4 +659,30 @@ const toolbars = [
   ...sizes.map((size) => `${TB}[data-size="${size}"] ${rod}{margin:${px(clearance(size))}}`),
 ];
 
-export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...layouts, ...lists, ...trees, ...scrolls, ...reached, ...menus, ...selects, ...tooltips, ...popovers, ...choices, ...dialogs, ...palettes, ...toasts, ...tabbed, ...toolbars].join("\n");
+export const systemCss = [
+  tokens,
+  icon,
+  ...buttons,
+  ...fields,
+  ...segments,
+  ...valueControls,
+  ...knobs,
+  ...faders,
+  ...meters,
+  ...cards,
+  ...layouts,
+  ...lists,
+  ...trees,
+  ...scrolls,
+  ...reached,
+  ...menus,
+  ...selects,
+  ...tooltips,
+  ...popovers,
+  ...choices,
+  ...dialogs,
+  ...palettes,
+  ...toasts,
+  ...tabbed,
+  ...toolbars,
+].join("\n");
