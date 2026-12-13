@@ -12,6 +12,7 @@ export * from "./meter";
 export * from "./panel";
 export * from "./popover";
 export * from "./segmented";
+export * from "./select";
 export * from "./tokens";
 export * from "./tooltip";
 export * from "./value";

@@ -9,6 +9,7 @@ export * from "./menu";
 export * from "./meter";
 export * from "./popover";
 export * from "./segmented-control";
+export * from "./select";
 export * from "./text-field";
 export * from "./toggle";
 export * from "./tooltip";

@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { type ButtonVariant, button, type ControlSize, control, field, font, type ValueSize, valueControl } from "@system/core";
 import { Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button, Card, Checkbox, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Popover, RadioGroup, SegmentedControl, Switch, systemCss, TextField, Toggle, Tooltip } from "../src";
+import { Button, Card, Checkbox, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Popover, RadioGroup, SegmentedControl, Select, Switch, systemCss, TextField, Toggle, Tooltip } from "../src";
 
 const sizes = Object.keys(control.sizes) as ControlSize[];
 const variants = Object.keys(button.variants) as ButtonVariant[];
@@ -13,7 +13,7 @@ const previewCss = systemCss
   .replaceAll("@media (hover:hover) and (pointer:fine)", "@media all")
   .replaceAll(":hover", `:is(:hover,[data-preview~="hover"] :not(${item}:not(:last-of-type)))`)
   .replaceAll(":active", `:is(:active,[data-preview~="pressed"] :not(${item}:not(:last-of-type)))`)
-  .replaceAll("[data-highlighted]", `:is([data-highlighted],[data-preview] :nth-child(2 of [data-slot="menu-item"]))`)
+  .replaceAll("[data-highlighted]", `:is([data-highlighted],[data-preview] :nth-child(2 of [data-slot="menu-item"],[data-slot="select-item"]))`)
   .replaceAll(`[data-modality="keyboard"]`, `:is([data-modality="keyboard"],[data-preview~="focus"] *)`)
   .replaceAll(":focus-visible", `:is(:focus-visible,[data-preview~="focus"] :not(${item}[data-unchecked],[data-control] input),[data-preview~="typing"] input)`);
 
@@ -262,6 +262,38 @@ const choices: Row[] = pressed
     ],
   }));
 
+const waves = [
+  { value: "sine", label: "Sine" },
+  { value: "saw", label: "Saw" },
+  { value: "square", label: "Square", disabled: true },
+  { value: "noise", label: "Noise" },
+] as const;
+
+const inserts = [
+  { value: "filter", label: "Filter", icon: "filter" },
+  { value: "reverb", label: "Reverb", icon: "reverb" },
+  { value: "none", label: "Nothing" },
+] as const;
+
+const picker = (shown: { preview?: string; disabled?: boolean; error?: string; empty?: boolean }) =>
+  field.input.sizes.map((size) => (
+    <Select key={size} size={size} label="Wave" placeholder="Choose a wave" options={waves} defaultValue={shown.empty ? undefined : "saw"} disabled={shown.disabled} error={shown.error} />
+  ));
+
+const selects: Row[] = [
+  { state: "Empty", cells: picker({ empty: true }) },
+  { state: "Rest", cells: picker({}) },
+  { state: "Hover", preview: "hover", cells: picker({}) },
+  { state: "Focus", preview: "focus", cells: picker({}) },
+  { state: "Invalid", cells: picker({ error: "This wave needs a newer version." }) },
+  { state: "Disabled", cells: picker({ disabled: true }) },
+  {
+    state: "Open",
+    preview: "",
+    cells: [<Select key="open" label="Wave" options={waves} defaultValue="saw" defaultOpen />, <Select key="icons" label="Insert" options={inserts} defaultValue="filter" defaultOpen />],
+  },
+];
+
 const layerCss = await Bun.file(new URL(import.meta.resolve("@ui-sdk/core/layer.css"))).text();
 
 const sections = {
@@ -276,6 +308,7 @@ const sections = {
   card: <Matrix title="Card" layout="cards" heads={[""]} rows={cards} />,
   menu: <Matrix title="Menu" layout="floats" heads={["Actions", "Icons, groups and checks"]} rows={menus} />,
   float: <Matrix title="Tooltip and popover" layout="floats" heads={["Tooltip", "Popover"]} rows={floats} />,
+  select: <Matrix title="Select" layout="fields" heads={[...field.input.sizes]} rows={selects} />,
   field: <Matrix title="Text field" layout="fields" heads={[...field.input.sizes]} rows={fields} />,
 };
 

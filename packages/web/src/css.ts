@@ -26,6 +26,7 @@ import {
   popover,
   radius,
   segmented,
+  select,
   space,
   state,
   type Text,
@@ -141,7 +142,7 @@ const typedIn = (group: string, look: Look) => [
 ];
 
 const fields = [
-  `${F}{display:flex;flex-direction:column;gap:${field.gap}px}`,
+  `${F}{position:relative;display:flex;flex-direction:column;gap:${field.gap}px}`,
   `${F}[data-disabled]{opacity:${state.disabled}}`,
   words("label", field.label),
   words("description", field.description),
@@ -303,8 +304,9 @@ const floating = (float: string) => {
   ];
 };
 
-const MC = `[data-slot="menu-content"]`;
-const rowsOf = (content: string) => `${content} :is([data-slot="menu-item"],[data-slot="menu-checkbox-item"],[data-slot="menu-trigger"])`;
+const MC = `:is([data-slot="menu-content"],[data-slot="select-content"])`;
+const rowsOf = (content: string) => `${content} :is([data-slot="menu-item"],[data-slot="menu-checkbox-item"],[data-slot="menu-trigger"],[data-slot="select-item"])`;
+const trailing = `:is([data-slot="menu-shortcut"],[data-slot="select-item-indicator"],[data-part="label"]~[data-part="icon"])`;
 const R = rowsOf(MC);
 const lit = `:is([data-highlighted],[data-open]):not([data-disabled])`;
 
@@ -321,7 +323,7 @@ const menus = [
   layer(`${R}${lit}:active`, state.pressed),
   ...outlined(rowsOf(`${MC}[data-modality="keyboard"]`), menu.item, { focus: "[data-highlighted]" }),
   `${R} [data-part="label"]{flex:1}`,
-  `${R} [data-slot="menu-item-indicator"]{display:flex}`,
+  `${R} :is([data-slot="menu-item-indicator"],[data-slot="select-item-indicator"],[data-slot="select-item-icon"]){display:flex}`,
   `${R} [data-slot="menu-item-indicator"][data-unchecked]{visibility:hidden}`,
   `${R} [data-slot="menu-shortcut"]{${type(menu.shortcut.text, menu.shortcut.weight)}}`,
   `${R}:not(${lit}) :is([data-slot="menu-shortcut"],[data-part="label"]~[data-part="icon"]){color:${ref("color", menu.shortcut.color)}}`,
@@ -333,12 +335,31 @@ const menus = [
     const start = box.padX + box.labelPad;
     return [
       ...sized(rowsOf(here), box, menu.weight),
-      `${rowsOf(here)} :is([data-slot="menu-shortcut"],[data-part="label"]~[data-part="icon"]){margin-left:${px(menu.trail - box.gap)}}`,
+      `${rowsOf(here)} ${trailing}{margin-left:${px(menu.trail - box.gap)}}`,
       `${rowsOf(here)}[data-inset] [data-part="label"]{margin-left:${px(box.icon + box.gap)}}`,
       `${here} [data-slot="menu-group-label"]{padding:${px(box.gap + 2)} ${px(start)} ${px(box.gap)}}`,
       `${here} [data-slot="menu-group-label"][data-inset]{padding-left:${px(start + box.icon + box.gap)}}`,
     ];
   }),
+];
+
+const ST = `[data-slot="select-trigger"]`;
+const picked = (trigger: string, look: Look) => [
+  filled(trigger, look),
+  ...outlined(trigger, look, { hover: ":hover:not([data-disabled])", focus: ":is(:focus-visible,[data-open])" }),
+];
+
+const selects = [
+  `${ST}{box-sizing:border-box;display:flex;align-items:center;width:100%;margin:0;border:0;outline:0;border-radius:${ref("radius", field.input.radius)};text-align:start;cursor:default;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}`,
+  `${ST} [data-slot="select-value-icon"]{display:flex}`,
+  `${ST} [data-slot="select-value-icon"]:empty{display:none}`,
+  `${ST} [data-part="icon"]{color:${ref("color", field.input.icon)}}`,
+  `${ST} [data-slot="select-value"]{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`,
+  `${ST} [data-slot="select-value"][data-placeholder]{color:${ref("color", field.input.placeholder)}}`,
+  ...field.input.sizes.flatMap((size) => sized(`${ST}[data-size="${size}"]`, boxed(size), field.input.weight)),
+  ...picked(ST, field.input.looks.valid),
+  ...picked(`${F}[data-invalid] ${ST}`, field.input.looks.invalid),
+  `[data-slot="select-content"]{min-width:calc(var(--anchor-width,0px) + ${px(2 * menu.pad)})}`,
 ];
 
 const TT = `[data-slot="tooltip-content"]`;
@@ -387,4 +408,4 @@ const choices = [
 ];
 
 /** The whole system as one stylesheet: the tokens of the core, and each component drawn from its contract. */
-export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...menus, ...tooltips, ...popovers, ...choices].join("\n");
+export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...menus, ...selects, ...tooltips, ...popovers, ...choices].join("\n");

@@ -1,7 +1,7 @@
 import { read } from "@system/core";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Button, Card, Checkbox, ContextMenu, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Popover, RadioGroup, Switch, Toggle } from "../src";
+import { Button, Card, Checkbox, ContextMenu, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Popover, RadioGroup, Select, Switch, TextField, Toggle } from "../src";
 
 const FLOOR = -60;
 
@@ -39,6 +39,7 @@ const App = () => {
   const [follow, setFollow] = useState(false);
   const [mute, setMute] = useState(false);
   const [grid, setGrid] = useState<"4" | "8" | "16">("8");
+  const [wave, setWave] = useState<"sine" | "saw" | "square" | "noise">("saw");
   const [last, setLast] = useState("Nothing done yet");
   const signal = useSignal();
   const channel = signal.map((value) => (mute ? FLOOR : value + level));
@@ -97,6 +98,35 @@ const App = () => {
           <Knob label="Voices" min={1} max={8} defaultValue={4} onValueCommit={saved("Voices", "plain")} />
           <Knob size="lg" label="Drive" unit="percent" min={0} max={100} defaultValue={35} onValueCommit={saved("Drive", "percent")} />
           <Knob label="Locked" unit="percent" min={0} max={100} defaultValue={60} disabled />
+        </div>
+      </Card>
+      <Card title="Fields">
+        <div className="fields">
+          <TextField label="Name" defaultValue="Piano" />
+          <Select
+            label="Wave"
+            value={wave}
+            onValueChange={(value) => {
+              setWave(value);
+              setLast(`Chose ${value}`);
+            }}
+            options={[
+              { value: "sine", label: "Sine" },
+              { value: "saw", label: "Saw" },
+              { value: "square", label: "Square", disabled: true },
+              { value: "noise", label: "Noise" },
+            ]}
+          />
+          <Select
+            label="Insert"
+            placeholder="Nothing"
+            description="Runs before the fader."
+            options={[
+              { value: "filter", label: "Filter", icon: "filter" },
+              { value: "reverb", label: "Reverb", icon: "reverb" },
+              { value: "gate", label: "Noise gate with a long name" },
+            ]}
+          />
         </div>
       </Card>
       <Card title="On and off">
