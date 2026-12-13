@@ -3,7 +3,8 @@ import type { Color, ControlSize, IconSize, Radius, Space, Text, Weight } from "
 type ButtonSpec = {
   radius: Radius;
   weight: Weight;
-  sizes: Record<string, { height: ControlSize; padX: Space; gap: Space; text: Text; icon: IconSize }>;
+  /** `padX` is from the edge to an icon or to the label's own padding, `labelPad`. So an icon sits closer to the edge than text does. */
+  sizes: Record<string, { height: ControlSize; padX: Space; gap: Space; labelPad: Space; text: Text; icon: IconSize }>;
   variants: Record<string, { fill?: Color; text: Color }>;
 };
 
@@ -11,9 +12,9 @@ export const button = {
   radius: "full",
   weight: "medium",
   sizes: {
-    sm: { height: "sm", padX: 2, gap: 1, text: "label", icon: "sm" },
-    md: { height: "md", padX: 3, gap: 2, text: "body", icon: "md" },
-    lg: { height: "lg", padX: 4, gap: 2, text: "body", icon: "md" },
+    sm: { height: "sm", padX: 6, gap: 2, labelPad: 2, text: "label", icon: "sm" },
+    md: { height: "md", padX: 10, gap: 4, labelPad: 2, text: "body", icon: "md" },
+    lg: { height: "lg", padX: 14, gap: 6, labelPad: 2, text: "body", icon: "md" },
   },
   variants: {
     primary: { fill: "ink", text: "onInk" },

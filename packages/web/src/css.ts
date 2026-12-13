@@ -7,9 +7,9 @@ const declare = (group: string, values: Record<string, string | number>, unit = 
     .map(([name, value]) => `--${group}-${kebab(name)}:${value}${unit};`)
     .join("");
 
-const tokens = `:root{${declare("color", color)}${declare("space", space, "px")}${declare("radius", radius, "px")}--font:"${font.family}",${font.fallback}}`;
+const tokens = `:root{${declare("color", color)}${space.map((points) => `--space-${points}:${points}px;`).join("")}${declare("radius", radius, "px")}--font:"${font.family}",${font.fallback}}`;
 
-const icon = `[data-slot="icon"]{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:${icons.stroke};stroke-linecap:round;stroke-linejoin:round}`;
+const icon = `[data-part="icon"]{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:${icons.stroke};stroke-linecap:round;stroke-linejoin:round}`;
 
 /** Keyboard focus, the same on every control. */
 const focused = (control: string, look: { fill?: Color; text: Color }) => {
@@ -30,9 +30,10 @@ const buttons = [
   ...Object.entries(button.sizes).flatMap(([name, s]) => {
     const [at, height, glyph] = [`${B}[data-size="${name}"]`, size.control[s.height], size.icon[s.icon]];
     return [
-      `${at}{height:${height}px;padding:0 ${ref("space", s.padX)};gap:${ref("space", s.gap)};font-size:${text[s.text].size}px;line-height:${text[s.text].line}px}`,
+      `${at}{height:${height}px;padding:0 ${s.padX}px;gap:${s.gap}px;font-size:${text[s.text].size}px;line-height:${text[s.text].line}px}`,
       `${at}[data-icon-only]{width:${height}px;padding:0}`,
-      `${at} [data-slot="icon"]{width:${glyph}px;height:${glyph}px}`,
+      `${at} [data-part="label"]{padding:0 ${s.labelPad}px}`,
+      `${at} [data-part="icon"]{width:${glyph}px;height:${glyph}px}`,
     ];
   }),
   ...Object.entries(button.variants).flatMap(([name, look]) => {

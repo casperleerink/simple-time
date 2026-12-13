@@ -13,7 +13,7 @@ export type ButtonProps = Shared & { leading?: IconName; trailing?: IconName; ch
 export const Button = ({ variant = "secondary", size = "md", leading, trailing, children, ...rest }: ButtonProps) => (
   <Behavior data-variant={variant} data-size={size} {...rest}>
     {leading && <Icon name={leading} />}
-    {children}
+    <span data-part="label">{children}</span>
     {trailing && <Icon name={trailing} />}
   </Behavior>
 );

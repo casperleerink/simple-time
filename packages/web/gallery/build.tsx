@@ -14,12 +14,12 @@ const previewCss = systemCss
   .replaceAll(":focus-visible", ':is(:focus-visible,[data-preview="focus"])');
 
 const galleryCss = `
-.gallery{display:grid;gap:var(--space-8);padding:var(--space-4);overflow-x:auto;border-radius:var(--radius-lg);background:var(--color-frame);color:var(--color-text);font:400 12px/16px var(--font);-webkit-font-smoothing:antialiased}
-.gallery section{display:grid;grid-template-columns:64px repeat(4,max-content);align-items:center;gap:var(--space-2) var(--space-6)}
+.gallery{display:grid;gap:var(--space-32);padding:var(--space-16);overflow-x:auto;border-radius:var(--radius-lg);background:var(--color-frame);color:var(--color-text);font:400 12px/16px var(--font);-webkit-font-smoothing:antialiased}
+.gallery section{display:grid;grid-template-columns:64px repeat(4,max-content);align-items:center;gap:var(--space-8) var(--space-24)}
 .gallery h2{margin:0;font-size:14px;line-height:20px;font-weight:600;text-transform:capitalize}
 .gallery .head,.gallery .state{color:var(--color-text-muted)}
 .gallery .state{text-transform:capitalize}
-.gallery .set{display:flex;align-items:center;gap:var(--space-2)}`;
+.gallery .set{display:flex;align-items:center;gap:var(--space-8)}`;
 
 const Matrix = ({ variant }: { variant: ButtonVariant }) => (
   <section>
