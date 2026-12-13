@@ -6,10 +6,12 @@ import {
   Button,
   Card,
   Checkbox,
+  Collapsible,
   Combobox,
   CommandPalette,
   Dialog,
   Divider,
+  EmptyState,
   Fader,
   Group,
   IconButton,
@@ -19,13 +21,17 @@ import {
   Menu,
   type MenuEntry,
   Meter,
+  NumberField,
   Popover,
+  Progress,
   RadioGroup,
   Readout,
   Row,
   ScrollArea,
   SegmentedControl,
   Select,
+  Spinner,
+  Split,
   Switch,
   systemCss,
   Tabs,
@@ -85,7 +91,8 @@ const galleryCss = `
 .gallery .cards{grid-template-columns:64px 320px;align-items:start;justify-items:stretch}
 .gallery .cards .set{display:block}
 .gallery .lists{grid-template-columns:64px repeat(2,280px);align-items:start;justify-items:stretch}
-.gallery .lists .set{display:block}`;
+.gallery .lists .set{display:block}
+.gallery .split{height:160px}`;
 
 type Shown = { state: string; preview?: string; cells: ReactNode[] };
 
@@ -184,6 +191,35 @@ const fields: Shown[] = [
   },
   { state: "Disabled", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" disabled />) },
   { state: "Icon", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Tracks" leading="filter" placeholder="Filter tracks" />) },
+];
+
+const counted = (state: string, shown: { preview?: string; disabled?: boolean; error?: string; value?: number | null; description?: string }): Shown => ({
+  state,
+  preview: shown.preview,
+  cells: field.input.sizes.map((size) => (
+    <NumberField
+      key={size}
+      size={size}
+      label="Tempo"
+      suffix="BPM"
+      min={20}
+      max={300}
+      defaultValue={shown.value === undefined ? 120 : shown.value}
+      disabled={shown.disabled}
+      error={shown.error}
+      description={shown.description}
+    />
+  )),
+});
+
+const numbers: Shown[] = [
+  counted("Rest", { description: "Beats a minute." }),
+  counted("Hover", { preview: "hover" }),
+  counted("Focus", { preview: "focus" }),
+  counted("Empty", { value: null }),
+  counted("At its least", { value: 20 }),
+  counted("Invalid", { value: null, error: "Give a tempo." }),
+  counted("Disabled", { disabled: true }),
 ];
 
 const dials = (size: ValueSize, disabled?: boolean) => [
@@ -411,6 +447,80 @@ const cards: Shown[] = [
     ],
   },
 ];
+
+const folded = (state: string, shown: { preview?: string; open?: boolean; disabled?: boolean }): Shown => ({
+  state,
+  preview: shown.preview,
+  cells: [
+    <Card key="folded" title="Export">
+      <Collapsible title="Advanced" defaultOpen={shown.open} disabled={shown.disabled}>
+        <TextField label="File name" defaultValue="Night Drive" />
+      </Collapsible>
+    </Card>,
+  ],
+});
+
+const collapsibles: Shown[] = [
+  folded("Closed", {}),
+  folded("Open", { open: true }),
+  folded("Hover", { preview: "hover" }),
+  folded("Focus", { preview: "focus" }),
+  folded("Disabled", { disabled: true }),
+];
+
+const busy: Shown[] = [
+  { state: "Begun", cells: [<Progress key="begun" label="Export" value={0} />] },
+  { state: "Under way", cells: [<Progress key="half" label="Export" value={40} />] },
+  { state: "Done", cells: [<Progress key="done" label="Export" value={100} />] },
+  { state: "Unknown", cells: [<Progress key="unknown" label="Loading samples" />] },
+  {
+    state: "Spinner",
+    cells: [
+      <Row key="spinners">
+        {(["sm", "md", "lg"] as const).map((size) => (
+          <Spinner key={size} size={size} label="Loading" />
+        ))}
+      </Row>,
+    ],
+  },
+];
+
+const empties: Shown[] = [
+  {
+    state: "Words",
+    cells: [
+      <Card key="words" title="Takes">
+        <EmptyState title="No takes yet" description="Record a take and it shows up here." />
+      </Card>,
+    ],
+  },
+  {
+    state: "Icon and action",
+    cells: [
+      <Card key="action" title="Takes">
+        <EmptyState icon="note" title="No takes yet" description="Record a take and it shows up here." action={<Button>Record a take</Button>} />
+      </Card>,
+    ],
+  },
+];
+
+const parted = (state: string, shown: { preview?: string; orientation?: "vertical" }): Shown => ({
+  state,
+  preview: shown.preview,
+  cells: [
+    <div key="split" className="split">
+      <Split
+        orientation={shown.orientation}
+        panes={[
+          { label: "browser", size: 40, content: <Card title="Browser">Sounds</Card> },
+          { label: "editor", content: <Card title="Editor">Clips</Card> },
+        ]}
+      />
+    </div>,
+  ],
+});
+
+const splits: Shown[] = [parted("Rest", {}), parted("Focus", { preview: "focus" }), parted("Upright", { orientation: "vertical" })];
 
 const toggles: Shown[] = pressed.map(({ state, preview, disabled }) => ({
   state,
@@ -717,6 +827,11 @@ const sections = {
   combobox: <Matrix title="Combobox" layout="fields" heads={[...field.input.sizes]} rows={comboboxes} />,
   command: <Matrix title="Command palette" layout="dialogs" heads={[""]} rows={palettes} />,
   field: <Matrix title="Text field" layout="fields" heads={[...field.input.sizes]} rows={fields} />,
+  number: <Matrix title="Number field" layout="fields" heads={[...field.input.sizes]} rows={numbers} />,
+  collapsible: <Matrix title="Collapsible" layout="cards" heads={[""]} rows={collapsibles} />,
+  split: <Matrix title="Split" layout="cards" heads={[""]} rows={splits} />,
+  progress: <Matrix title="Progress and spinner" layout="cards" heads={[""]} rows={busy} />,
+  empty: <Matrix title="Empty state" layout="cards" heads={[""]} rows={empties} />,
 };
 
 /** `bun run gallery knob` builds the page of one component. */

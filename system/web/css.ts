@@ -7,11 +7,13 @@ import {
   type ControlSize,
   choice,
   clearance,
+  collapsible,
   color,
   command,
   control,
   dialog,
   edgeOf,
+  empty,
   fader,
   field,
   focus,
@@ -33,14 +35,17 @@ import {
   type Orientation,
   panel,
   popover,
+  progress,
   type ReadoutSize,
   radius,
   readout,
   type ScrollSize,
+  type SpinnerSize,
   scroll,
   segmented,
   select,
   space,
+  split,
   state,
   type Text,
   tabBox,
@@ -69,6 +74,7 @@ const declare = (group: string, values: Record<string, string | number>, unit = 
     .join("");
 const at = (tone: string, alpha: number) => `color-mix(in srgb,${tone} ${Math.round(alpha * 1000) / 10}%,transparent)`;
 const sizes = Object.keys(control.sizes) as ControlSize[];
+const px = (points: number) => `${points}px`;
 
 const tokens = `:root{${declare("color", color)}${space.map((points) => `--space-${points}:${points}px;`).join("")}${declare("radius", radius, "px")}--font:"${font.family}",${font.fallback}}`;
 
@@ -152,8 +158,9 @@ const buttons = [
 ];
 
 const F = `[data-slot="field"]`;
-/** The box text is typed in: that of a text field, and that of a combobox. */
-const G = `:is([data-slot="input-group"],[data-part="combobox-box"])`;
+/** The box text is typed in: that of a text field, of a combobox and of a number field. */
+const NG = `[data-slot="number-input-group"]`;
+const G = `:is([data-slot="input-group"],[data-part="combobox-box"],${NG})`;
 const PF = `[data-part="palette-field"]`;
 /** Where text is typed: the box of a field, and the field of a command palette. */
 const typed = `:is(${G},${PF})`;
@@ -174,6 +181,31 @@ const fields = [
   ...field.input.sizes.flatMap((size) => sized(`${G}[data-size="${size}"]`, boxed(size), field.input.weight)),
   ...typedIn(G, field.input.looks.valid),
   ...typedIn(invalid, field.input.looks.invalid),
+];
+
+const steppers = (group: string) => `${group} :is([data-slot="number-input-decrement"],[data-slot="number-input-increment"])`;
+const stepper = steppers(NG);
+const scrub = `[data-slot="number-input-scrub-area"]`;
+
+/** The buttons of a number field are boxes `inset` inside its box, so the room around their icons is the room an icon has in the box. */
+const numbers = [
+  `${F} [data-slot="number-input"]{display:flex;flex-direction:column}`,
+  `${scrub}{display:flex;align-self:flex-start;cursor:ew-resize;touch-action:none;user-select:none}`,
+  `${scrub}:is([data-disabled],[data-readonly]){cursor:default}`,
+  `${NG} [data-part="suffix"]{flex:none;color:${ref("color", field.number.suffix)}}`,
+  ...pressable(stepper, `:not([data-disabled])`, px(radius[field.input.radius] - field.number.inset)),
+  `${stepper}{padding:0;outline:0;font:inherit}`,
+  filled(stepper, field.number.step),
+  `${stepper}[data-disabled]{opacity:${state.disabled}}`,
+  ...field.input.sizes.flatMap((size) => {
+    const box = boxed(size);
+    const side = box.height - 2 * field.number.inset;
+    return [
+      `${NG}[data-size="${size}"]{padding-right:${px(field.number.inset)}}`,
+      `${NG}[data-size="${size}"] [data-part="suffix"]{padding:0 ${px(box.labelPad)}}`,
+      `${steppers(`${NG}[data-size="${size}"]`)}{width:${px(side)};height:${px(side)}}`,
+    ];
+  }),
 ];
 
 const S = `[data-slot="segmented-control"]`;
@@ -200,7 +232,6 @@ const grip = `${H} [data-part="grip"]`;
 const V = `${C} [data-part="value"]`;
 const { look, track } = valueControl;
 const over = (alpha: number) => `color-mix(in srgb,${ref("color", look.text)} ${alpha * 100}%,${ref("color", look.fill)})`;
-const px = (points: number) => `${points}px`;
 
 /** The sides of a control that runs up, or to the right. */
 const axes = {
@@ -331,7 +362,7 @@ const set = `:is([data-part="stack"],[data-part="row"])`;
 const ends = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch", between: "space-between" };
 
 /** A divider lies across what holds it, so it stands upright in a row. */
-const wide = `:is([data-slot="field"],[data-part="grow"],${FD}[data-orientation="horizontal"],${M}[data-orientation="horizontal"])`;
+const wide = `:is([data-slot="field"],[data-part="grow"],[data-slot="progress"],${FD}[data-orientation="horizontal"],${M}[data-orientation="horizontal"])`;
 
 /** A divider lies across what holds it, so it stands upright in a row. In a row, what has no width of its own takes the room that is left, down to `field.minWidth`. */
 const layouts = [
@@ -605,7 +636,6 @@ const choices = [
   `@media (prefers-reduced-motion:reduce){${CH} [data-slot="switch-thumb"]{transition:none}}`,
 ];
 
-/** The whole system as one stylesheet: the tokens of the core, and each component drawn from its contract. */
 const TL = `[data-slot="tabs-list"]`;
 const TAB = `[data-slot="tabs-tab"]`;
 const TI = `[data-slot="tabs-indicator"]`;
@@ -664,11 +694,87 @@ const toolbars = [
   ...sizes.map((size) => `${TB}[data-size="${size}"] ${rod}{margin:${px(clearance(size))}}`),
 ];
 
+const CO = `[data-slot="collapsible"]`;
+const CT = `[data-slot="collapsible-trigger"]`;
+const CP = `[data-slot="collapsible-panel"]`;
+/** How far the line and the ring of keyboard focus reach out of a control. What is cut off at its edge keeps this much room, so they are never cut. */
+const reach = focus.gap + focus.line + focus.ring;
+
+const collapsibles = [
+  `${CO}{display:flex;flex-direction:column;min-width:0}`,
+  `${CO}[data-disabled]{opacity:${state.disabled}}`,
+  `${CO} [data-part="collapsible-head"]{display:flex;margin:0}`,
+  `${CT}{box-sizing:border-box;display:flex;flex:1;align-items:center;justify-content:space-between;gap:${px(collapsible.gap)};min-width:0;min-height:${px(control.sizes[collapsible.head].height)};margin:0;padding:0;border:0;border-radius:${ref("radius", "sm")};background:none;text-align:start;cursor:default;user-select:none;-webkit-tap-highlight-color:transparent;${written(collapsible.title)}}`,
+  `${CT} [data-part="label"]{${cut}}`,
+  hovered(`${CT}:hover:not([data-disabled]){color:${ref("color", collapsible.lit)}}`),
+  ...outlined(CT, { text: collapsible.lit }, { focus: ":focus-visible" }),
+  `${CT}:focus-visible{outline-offset:${px(focus.gap)}}`,
+  `${CT} [data-part="icon"]{width:${px(control.sizes[collapsible.head].icon)};height:${px(control.sizes[collapsible.head].icon)};color:${ref("color", collapsible.arrow)};transition:rotate ${motion.slide}ms ${ease}}`,
+  `${CT}[data-open] [data-part="icon"]{rotate:180deg}`,
+  `${CP}{height:var(--collapsible-panel-height);margin:0 ${px(-reach)} ${px(-reach)};overflow:hidden;transition:height ${motion.slide}ms ${ease}}`,
+  `${CP}:is([data-starting-style],[data-ending-style]){height:0}`,
+  `${CO}:has(${CT}:focus-visible) :is(${CP},${CT} [data-part="icon"]){transition:none}`,
+  `@media (prefers-reduced-motion:reduce){${CO} :is(${CP},${CT} [data-part="icon"]){transition:none}}`,
+  `${CO} [data-part="collapsible-body"]{display:flex;flex-direction:column;gap:${px(gaps[panel.card.body])};min-width:0;padding:${px(collapsible.gap)} ${px(reach)} ${px(reach)}}`,
+];
+
+const RZ = `[data-slot="resizable"]`;
+const RH = `[data-slot="resizable-handle"]`;
+const marked = edgeOf(split.mark);
+
+/** A part of a split is filled by what it holds. The line on a handle stops short of the corners of the panels beside it. */
+const splits = [
+  `${RZ}{width:100%;height:100%;min-width:0;min-height:0}`,
+  `[data-slot="resizable-panel"]{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);min-width:0;min-height:0;overflow:hidden}`,
+  `${RH}{position:relative;outline:0}`,
+  `${RH}::after{content:"";position:absolute;inset:0;margin:auto;border-radius:${ref("radius", "full")};background-color:${at(ref("color", split.mark), marked.focus)};opacity:0;transition:opacity ${motion.slide}ms ${ease}}`,
+  `${RH}:is([data-hovering],[data-dragging],:focus-visible):not([data-disabled])::after{opacity:1}`,
+  `${RH}:is([data-dragging],:focus-visible)::after{background-color:${ref("color", split.mark)}}`,
+  `${RH}:focus-visible::after{transition:none}`,
+  `${RH}[data-orientation="horizontal"]{width:${px(gaps[split.gap])}}`,
+  `${RH}[data-orientation="horizontal"]::after{width:${px(split.line)};height:calc(100% - ${px(2 * radius[panel.radius])})}`,
+  `${RH}[data-orientation="vertical"]{height:${px(gaps[split.gap])}}`,
+  `${RH}[data-orientation="vertical"]::after{height:${px(split.line)};width:calc(100% - ${px(2 * radius[panel.radius])})}`,
+];
+
+const PR = `[data-slot="progress"]`;
+const PI = `${PR} [data-slot="progress-indicator"]`;
+const SP = `[data-part="spinner"]`;
+const { spinner } = progress;
+
+/** The part that runs along a bar of which nobody knows how far it is starts before the bar and ends past it. */
+const progresses = [
+  `${PR}{display:grid;grid-template:"caption value" auto "track track" auto/1fr auto;align-items:center;gap:${px(progress.gap)} ${px(progress.gap * 2)};min-width:0}`,
+  `${PR} [data-part="caption"]{${cut};${written(progress.label)}}`,
+  `${PR} [data-part="value"]{${written(progress.value)}}`,
+  `${PR} [data-slot="progress-track"]{grid-area:track;height:${px(progress.bar)};overflow:hidden;border-radius:${ref("radius", "full")};background-color:${ref("color", progress.track)}}`,
+  `${PI}{height:100%;border-radius:${ref("radius", "full")};background-color:${ref("color", progress.fill)};transition:width ${motion.slide}ms ${ease}}`,
+  `${PI}[data-indeterminate]{width:${progress.sweep * 100}%;animation:progress-sweep ${progress.turn}ms ease-in-out infinite}`,
+  `@keyframes progress-sweep{from{translate:-100% 0}to{translate:${100 / progress.sweep}% 0}}`,
+  `${SP}{box-sizing:border-box;display:block;flex:none;border:${px(spinner.stroke)} solid ${ref("color", progress.track)};border-top-color:currentColor;border-radius:50%;animation:spinner-turn ${spinner.turn}ms linear infinite}`,
+  ...(Object.keys(spinner.sizes) as SpinnerSize[]).map((size) => `${SP}[data-size="${size}"]{width:${px(spinner.sizes[size])};height:${px(spinner.sizes[size])}}`),
+  `@keyframes spinner-turn{to{rotate:360deg}}`,
+  `@keyframes busy-fade{50%{opacity:${progress.faint}}}`,
+  `@media (prefers-reduced-motion:reduce){${PI}{transition:none}${PI}[data-indeterminate]{width:100%;animation:busy-fade ${progress.turn}ms ease-in-out infinite}${SP}{border-color:currentColor;animation:busy-fade ${progress.turn}ms ease-in-out infinite}}`,
+];
+
+const EM = `[data-part="empty"]`;
+
+const empties = [
+  `${EM}{box-sizing:border-box;display:flex;flex:1 1 auto;flex-direction:column;align-items:center;justify-content:center;gap:${px(empty.gap)};min-width:0;padding:${px(empty.pad)};text-align:center}`,
+  `${EM}>[data-part="icon"]{width:${px(empty.icon)};height:${px(empty.icon)};color:${ref("color", empty.tone)}}`,
+  `${EM} [data-part="empty-words"]{display:flex;flex-direction:column;max-width:${px(empty.maxWidth)}}`,
+  `${EM} [data-part="empty-title"]{margin:0;${written(empty.title)}}`,
+  `${EM} [data-part="empty-description"]{margin:0;${written(empty.description)}}`,
+];
+
+/** The whole system as one stylesheet: the tokens of the core, and each component drawn from its contract. */
 export const systemCss = [
   tokens,
   icon,
   ...buttons,
   ...fields,
+  ...numbers,
   ...segments,
   ...valueControls,
   ...knobs,
@@ -690,4 +796,8 @@ export const systemCss = [
   ...toasts,
   ...tabbed,
   ...toolbars,
+  ...collapsibles,
+  ...splits,
+  ...progresses,
+  ...empties,
 ].join("\n");

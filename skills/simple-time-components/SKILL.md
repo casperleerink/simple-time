@@ -23,7 +23,10 @@ A screen is built from these components and from nothing else.
 | Fader | A value that is slid: a level, or a parameter that needs a long and exact travel. It can show the level behind it. |
 | Meter | A level that is only shown: how loud, how much is taken away, how much of something is used. |
 | Readout | A value that is only read, under its name. |
+| Progress | That a task is under way: a bar when it is known how far it is or the task has a name, a spinner when there is only room to say it is busy. |
+| Empty state | What a place says when it holds nothing, and the one thing to do about it. |
 | Text field | One line of typed text. |
+| Number field | A number that has to be exact: typed, stepped, or changed by dragging its name. |
 | Select | One of a short list of options that need not all be in view. |
 | Combobox | One of a long list of options, found by typing. |
 | Checkbox | A setting that is on or off, among others that can be on together. |
@@ -32,6 +35,8 @@ A screen is built from these components and from nothing else.
 | Tabs | Views of the same place, one in view at a time. |
 | Toolbar | Controls that act on the same thing, in one row. |
 | Card | A part of the page with a name of its own: one device, or one group of settings. |
+| Collapsible | A part of a card or a page that folds away under its name, for what is not needed all the time. |
+| Split | Parts of a window side by side, with the gap between them dragged to give one of them more room. |
 | Layout | Rows and stacks that keep what they hold the right distance apart, and the line between two parts. |
 | Text | Words on their own, in one of the named text styles. |
 | List | Rows of things. Either one of them is chosen, or each one is pressed. |

@@ -5,11 +5,13 @@ import {
   Button,
   Card,
   Checkbox,
+  Collapsible,
   Combobox,
   CommandPalette,
   ContextMenu,
   confirm,
   Dialog,
+  EmptyState,
   Fader,
   IconButton,
   IconToggle,
@@ -18,15 +20,20 @@ import {
   Menu,
   type MenuEntry,
   Meter,
+  NumberField,
   Popover,
+  Progress,
   RadioGroup,
   Row,
   ScrollArea,
   SegmentedControl,
   Select,
+  Spinner,
+  Split,
   Switch,
   System,
   Tabs,
+  Text,
   TextField,
   Toggle,
   Toolbar,
@@ -112,12 +119,21 @@ const App = () => {
   const [tool, setTool] = useState<"pointer" | "pencil" | "scissors">("pointer");
   const [view, setView] = useState<"mixer" | "editor" | "browser" | "score">("mixer");
   const [last, setLast] = useState("Nothing done yet");
+  const [exported, setExported] = useState<number>();
+  const [takes, setTakes] = useState<readonly { value: string; label: string }[]>([]);
   const signal = useSignal();
   const channel = signal.map((value) => (mute ? FLOOR : value + level));
   const output = channel.map((value) => value + gain);
   const [channelPeaks, outputPeaks] = [usePeaks(channel), usePeaks(output)];
   const saved = (name: string, unit: Parameters<typeof read>[0]) => (value: number) => setLast(`Saved ${name}: ${read(unit, value)}`);
   const did = (what: string) => () => setLast(`Chose ${what}`);
+  const set = (name: string) => (value: number | null) => setLast(`Saved ${name}: ${value ?? "nothing"}`);
+
+  useEffect(() => {
+    if (exported === undefined || exported >= 100) return;
+    const next = setTimeout(() => setExported(exported + 20), 400);
+    return () => clearTimeout(next);
+  }, [exported]);
 
   const track: readonly MenuEntry[] = [
     { label: "Rename", shortcut: "mod+r", onSelect: did("Rename") },
@@ -452,6 +468,78 @@ const App = () => {
           </div>
         </div>
       </Card>
+      <Card title="Numbers">
+        <div className="fields">
+          <NumberField label="Tempo" suffix="BPM" min={20} max={300} defaultValue={120} onValueCommit={set("Tempo")} />
+          <NumberField label="Attack" suffix="ms" min={0} max={500} step={0.5} defaultValue={12.5} description="Steps by half a millisecond." onValueCommit={set("Attack")} />
+          <NumberField size="lg" label="Bars" min={1} max={64} defaultValue={8} onValueCommit={set("Bars")} />
+          <NumberField label="Offset" suffix="samples" defaultValue={null} error="Give an offset." onValueCommit={set("Offset")} />
+          <NumberField label="Voices" min={1} max={8} defaultValue={4} disabled />
+        </div>
+      </Card>
+      <Card title="Busy and empty">
+        <Row align="start">
+          <Progress label="Export" value={exported ?? 0} />
+          <Progress label="Loading samples" />
+          <Button onClick={() => setExported(0)}>Export</Button>
+        </Row>
+        {exported !== undefined && exported < 100 && (
+          <Row gap="sm">
+            <Spinner size="sm" label="Exporting" />
+            <Text kind="note">Writing the file</Text>
+          </Row>
+        )}
+        <Collapsible title="Advanced" onOpenChange={(open) => setLast(open ? "Opened Advanced" : "Closed Advanced")}>
+          <Row equal align="start">
+            <NumberField label="Tail" suffix="s" min={0} max={30} defaultValue={2} />
+            <TextField label="File name" defaultValue="Night Drive" />
+          </Row>
+        </Collapsible>
+        <Collapsible title="Takes" defaultOpen>
+          {takes.length > 0 ? (
+            <List label="Takes" rows={takes} onPress={(value) => setLast(`Opened ${value}`)} />
+          ) : (
+            <EmptyState
+              icon="note"
+              title="No takes yet"
+              description="Record a take and it shows up here."
+              action={<Button onClick={() => setTakes([{ value: "take-1", label: "Take 1" }])}>Record a take</Button>}
+            />
+          )}
+        </Collapsible>
+      </Card>
+      <div className="window">
+        <Split
+          onLayoutCommit={(layout) => setLast(`Sizes ${layout.map((size) => Math.round(size)).join(", ")}`)}
+          panes={[
+            {
+              label: "browser",
+              size: 25,
+              min: 15,
+              collapsible: true,
+              content: (
+                <Card title="Browser">
+                  <List label="Sounds" rows={presets.slice(0, 4)} defaultValue="felt" />
+                </Card>
+              ),
+            },
+            {
+              label: "editor",
+              min: 30,
+              content: (
+                <Split
+                  orientation="vertical"
+                  panes={[
+                    { label: "arrangement", min: 20, content: <Card title="Arrangement">Clips</Card> },
+                    { label: "mixer", size: 40, min: 20, content: <Card title="Mixer">Channels</Card> },
+                  ]}
+                />
+              ),
+            },
+            { label: "inspector", size: "200px", min: "160px", max: "320px", content: <Card title="Inspector">Settings</Card> },
+          ]}
+        />
+      </div>
       <p className="last">{last}</p>
     </main>
   );

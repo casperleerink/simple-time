@@ -4,7 +4,7 @@ import type { Range, Unit } from "./value";
 /**
  * One bar for each channel of what is measured. A bar grows from `origin`, and takes the colour of the highest zone it reaches into.
  * `level` is how loud a sound is: the one place the system uses colour for anything but danger.
- * `reduction` is how much a compressor takes away, so it grows down from 0. `share` is a part of a whole, like load or progress.
+ * `reduction` is how much a compressor takes away, so it grows down from 0. `share` is a part of a whole, like load.
  * `peak` is the line that holds the farthest moment.
  */
 export const meter = {
