@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { type ButtonVariant, button, type ControlSize, control, dialog, field, tabs as tabRules, font, type ValueSize, valueControl } from "@system/core";
 import { Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button, Card, Checkbox, Dialog, Divider, Fader, Group, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Popover, RadioGroup, Readout, Row, SegmentedControl, Select, Stack, Switch, systemCss, Tabs, Text, TextField, Toggle, Toolbar, ToolbarSeparator, Tooltip } from "../src";
+import { Button, Card, Checkbox, Dialog, Divider, Fader, Group, IconButton, IconToggle, Knob, List, Menu, type MenuEntry, Meter, Popover, RadioGroup, Readout, Row, ScrollArea, SegmentedControl, Select, Stack, Switch, systemCss, Tabs, Text, TextField, Toggle, Toolbar, ToolbarSeparator, Tooltip } from "../src";
 
 const sizes = Object.keys(control.sizes) as ControlSize[];
 const variants = Object.keys(button.variants) as ButtonVariant[];
@@ -46,11 +46,13 @@ const galleryCss = `
 .gallery [data-slot="dialog-backdrop"]{display:none}
 .gallery [data-slot="dialog-content"]{position:relative;margin:0;width:${dialog.width}px}
 .gallery .cards{grid-template-columns:64px 320px;align-items:start;justify-items:stretch}
-.gallery .cards .set{display:block}`;
+.gallery .cards .set{display:block}
+.gallery .lists{grid-template-columns:64px repeat(2,280px);align-items:start;justify-items:stretch}
+.gallery .lists .set{display:block}`;
 
 type Shown = { state: string; preview?: string; cells: ReactNode[] };
 
-const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields" | "knobs" | "faders" | "floats" | "cards" | "choices" | "dialogs" | "tabs" | "bars"; heads: string[]; rows: Shown[] }) => (
+const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields" | "knobs" | "faders" | "floats" | "cards" | "choices" | "dialogs" | "tabs" | "bars" | "lists"; heads: string[]; rows: Shown[] }) => (
   <section className={layout}>
     <h2>{title}</h2>
     <span />
@@ -452,6 +454,46 @@ const dialogs: Shown[] = [
 
 const layerCss = await Bun.file(new URL(import.meta.resolve("@ui-sdk/core/layer.css"))).text();
 
+const presets = [
+  { value: "felt", label: "Felt upright", description: "Soft and close", meta: "Piano", icon: "note" },
+  { value: "hall", label: "Concert grand in a large hall", description: "Wide, with a long tail", meta: "Piano", icon: "note" },
+  { value: "tape", label: "Worn tape", description: "Wow, flutter and hiss", meta: "Effect", icon: "sliders" },
+  { value: "plate", label: "Bright plate", meta: "Effect", icon: "reverb", disabled: true },
+] as const;
+
+const projects = [
+  { value: "night", label: "Night Drive", meta: "Today" },
+  { value: "glass", label: "Glass Harbour", meta: "Yesterday" },
+  { value: "paper", label: "Paper Moons", meta: "Thursday" },
+] as const;
+
+const tracks = Array.from({ length: 12 }, (_, index) => ({ value: `track-${index + 1}`, label: `Track ${index + 1}` }));
+
+const listed = (state: string, preview?: string): Shown => ({
+  state,
+  preview,
+  cells: [<List key="choose" label="Presets" rows={presets} defaultValue="hall" />, <List key="press" label="Recent projects" rows={projects} onPress={nothing} />],
+});
+
+const lists: Shown[] = [
+  listed("Rest"),
+  listed("Hover", "hover"),
+  listed("Focus", "focus"),
+  {
+    state: "In a card",
+    cells: [
+      <Card key="card" title="Presets" description="Double press to load one.">
+        <List label="Presets" rows={presets} defaultValue="felt" />
+      </Card>,
+      <Card key="scroll" title="Tracks">
+        <ScrollArea label="Tracks" size="sm">
+          <List label="Tracks" rows={tracks} defaultValue="track-2" />
+        </ScrollArea>
+      </Card>,
+    ],
+  },
+];
+
 const sections = {
   button: variants.map((variant) => (
     <Matrix key={variant} title={`Button, ${variant}`} layout="buttons" heads={["Label", "Icon only", "Leading icon", "Trailing icon"]} rows={buttons(variant)} />
@@ -465,6 +507,7 @@ const sections = {
   toolbar: <Matrix title="Toolbar" layout="bars" heads={sizes} rows={bars} />,
   dialog: <Matrix title="Dialog" layout="dialogs" heads={[""]} rows={dialogs} />,
   card: <Matrix title="Card" layout="cards" heads={[""]} rows={cards} />,
+  list: <Matrix title="List and scroll area" layout="lists" heads={["One is chosen", "Each is pressed"]} rows={lists} />,
   menu: <Matrix title="Menu" layout="floats" heads={["Actions", "Icons, groups and checks"]} rows={menus} />,
   float: <Matrix title="Tooltip and popover" layout="floats" heads={["Tooltip", "Popover"]} rows={floats} />,
   select: <Matrix title="Select" layout="fields" heads={[...field.input.sizes]} rows={selects} />,

@@ -21,6 +21,7 @@ import {
   icons,
   knob,
   lengths,
+  list,
   type Look,
   menu,
   type MeterKind,
@@ -33,6 +34,8 @@ import {
   radius,
   type ReadoutSize,
   readout,
+  type ScrollSize,
+  scroll,
   segmented,
   select,
   space,
@@ -352,6 +355,50 @@ const layouts = [
   `[data-part="named"] [data-part="caption"]{${written(field.label)}}`,
 ];
 
+const L = `:is([data-slot="listbox"],[data-part="list"])`;
+const LR = `:is([data-slot="listbox-item"],[data-part="list-row"])`;
+const still = `:not([data-disabled],:disabled)`;
+const cut = `min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap`;
+
+const lists = [
+  `${L}{display:flex;flex-direction:column;gap:${px(list.gap)};min-width:0;margin:0;padding:0;outline:0;list-style:none}`,
+  `[data-part="list"]>li{display:flex;min-width:0}`,
+  `${LR}{box-sizing:border-box;display:flex;align-items:center;gap:${px(list.inner)};width:100%;min-width:0;margin:0;padding:${px(list.padY)} ${px(list.padX)};border:0;outline:0;border-radius:${ref("radius", list.radius)};text-align:start;cursor:default;user-select:none;-webkit-tap-highlight-color:transparent}`,
+  filled(LR, list.row),
+  filled(`${LR}[data-selected]`, list.chosen),
+  `${LR}:is([data-disabled],:disabled){opacity:${state.disabled}}`,
+  layered(LR),
+  hovered(layer(`${LR}:hover${still}`, state.hover)),
+  layer(`${LR}:active${still}`, state.pressed),
+  ...outlined(LR, list.row, { focus: ":focus-visible" }),
+  `${LR} [data-slot="listbox-item-icon"]{display:flex}`,
+  `${LR} [data-part="icon"]{color:${ref("color", list.icon)}}`,
+  `${LR} [data-part="row-words"]{display:flex;flex:1;flex-direction:column;min-width:0}`,
+  `${LR} [data-part="row-label"]{${cut};${written(list.label)}}`,
+  `${LR} [data-part="row-description"]{${cut};${written(list.description)}}`,
+  `${LR} [data-part="row-meta"]{flex:none;margin-left:${px(list.trail - list.inner)};${written(list.meta)}}`,
+];
+
+const SA = `[data-slot="scroll-area"]`;
+const SB = `[data-slot="scroll-area-scrollbar"]`;
+const more = (edge: "start" | "end") => `min(${px(scroll.fade)},var(--scroll-area-overflow-y-${edge}))`;
+
+const scrolls = [
+  `${SA}{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0}`,
+  ...(Object.keys(scroll.sizes) as ScrollSize[]).map((size) => `${SA}[data-size="${size}"]{max-height:${px(scroll.sizes[size])}}`),
+  `${SA} [data-slot="scroll-area-viewport"]{flex:1 1 auto;width:100%;min-height:0;outline:0;--scroll-area-overflow-y-start:inherit;--scroll-area-overflow-y-end:inherit;mask-image:linear-gradient(to bottom,transparent,#000 ${more("start")},#000 calc(100% - ${more("end")}),transparent)}`,
+  `${SA}[data-overflow-y] [data-slot="scroll-area-content"]{padding-right:${px(scroll.thumb + 2 * scroll.inset)}}`,
+  `${SB}{box-sizing:border-box;width:${px(scroll.thumb + 2 * scroll.inset)};padding:${px(scroll.inset)};opacity:0;transition:opacity ${motion.slide}ms ${ease}}`,
+  `${SB}[data-visible]{opacity:1}`,
+  `${SB} [data-slot="scroll-area-thumb"]{width:100%;border-radius:${ref("radius", "full")};background-color:${ref("color", scroll.rest)}}`,
+  `${SB} [data-slot="scroll-area-thumb"]:is(:hover,[data-dragging]){background-color:${ref("color", scroll.held)}}`,
+  ...outlined(`${SA} [data-slot="scroll-area-viewport"]`, { text: "text" }, { focus: ":focus-visible" }),
+];
+
+/** In a card a list reaches into the padding by the padding of its rows, so that their words stand in line with the name of the card. */
+const reaching = `:is([data-part="card-body"],[data-part="group-body"])>:is(${L},${SA}:has(${L}))`;
+const reached = [`${reaching}{margin-left:${px(-list.padX)};margin-right:${px(-list.padX)}}`];
+
 /** A panel that hangs over the page. It fades and grows out of what opened it, and goes faster than it came. */
 const floating = (float: string, { enter, exit, scale }: { enter: number; exit: number; scale: number } = motion.float) => {
   const { look, shadow } = panel.float;
@@ -573,4 +620,4 @@ const toolbars = [
   ...sizes.map((size) => `${TB}[data-size="${size}"] ${rod}{margin:${px(clearance(size))}}`),
 ];
 
-export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...layouts, ...menus, ...selects, ...tooltips, ...popovers, ...choices, ...dialogs, ...toasts, ...tabbed, ...toolbars].join("\n");
+export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...layouts, ...lists, ...scrolls, ...reached, ...menus, ...selects, ...tooltips, ...popovers, ...choices, ...dialogs, ...toasts, ...tabbed, ...toolbars].join("\n");

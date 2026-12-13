@@ -1,7 +1,15 @@
 import { read } from "@system/core";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Button, Card, Checkbox, ContextMenu, confirm, Dialog, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Overlays, Popover, RadioGroup, Select, SegmentedControl, Switch, Tabs, TextField, Toggle, Toolbar, ToolbarSeparator, toast } from "../src";
+import { Button, Card, Checkbox, ContextMenu, confirm, Dialog, Fader, IconButton, IconToggle, Knob, List, Menu, type MenuEntry, Meter, Overlays, Popover, RadioGroup, Row, ScrollArea, Select, SegmentedControl, Switch, Tabs, TextField, Toggle, Toolbar, ToolbarSeparator, toast } from "../src";
+
+const presets = ["Felt", "Hall", "Tape", "Plate", "Spring", "Room", "Chamber", "Cathedral", "Tunnel", "Studio"].map((name) => ({ value: name.toLowerCase(), label: name, meta: name.length > 5 ? "Space" : "Tone" }));
+
+const projects = [
+  { value: "night", label: "Night Drive", description: "124 BPM, 4/4", meta: "Today" },
+  { value: "glass", label: "Glass Harbour", description: "92 BPM, 6/8", meta: "Yesterday" },
+  { value: "paper", label: "Paper Moons", description: "140 BPM, 4/4", meta: "Thursday", disabled: true },
+];
 
 const FLOOR = -60;
 
@@ -272,6 +280,14 @@ const App = () => {
             ]}
           />
         </div>
+      </Card>
+      <Card title="Lists" description="Choose a preset, and press Enter or press twice to load it.">
+        <Row equal align="start">
+          <ScrollArea label="Presets" size="sm">
+            <List label="Presets" rows={presets} defaultValue="felt" onValueChange={(value) => setLast(`Chose ${value}`)} onOpen={(value) => toast(`Loaded ${value}`)} />
+          </ScrollArea>
+          <List label="Recent projects" rows={projects} onPress={(value) => setLast(`Opened ${value}`)} />
+        </Row>
       </Card>
       <Card title="Faders and meters" action={<IconButton size="sm" variant="ghost" icon="power" label="Bypass" shortcut="mod+b" />}>
         <div className="row top">
