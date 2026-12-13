@@ -1,4 +1,4 @@
-import { button, type Color, color, focus, focusGap, font, icons, radius, size, space, state, text, weight } from "@system/core";
+import { button, type Color, color, focus, focusOf, font, icons, radius, size, space, state, text, weight } from "@system/core";
 
 const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 const ref = (group: string, name: string | number) => `var(--${group}-${kebab(String(name))})`;
@@ -12,9 +12,10 @@ const tokens = `:root{${declare("color", color)}${declare("space", space, "px")}
 const icon = `[data-slot="icon"]{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:${icons.stroke};stroke-linecap:round;stroke-linejoin:round}`;
 
 /** Keyboard focus, the same on every control. */
-const focused = (control: string, fill?: Color) => {
-  const gap = focusGap(fill);
-  return `${control}:focus-visible{outline:${focus.line}px solid ${ref("color", "focusLine")};outline-offset:${gap}px;box-shadow:0 0 0 ${gap + focus.line + focus.ring}px ${ref("color", "focusRing")}}`;
+const focused = (control: string, look: { fill?: Color; text: Color }) => {
+  const { color: tone, lineAlpha, ringAlpha, gap } = focusOf(look);
+  const at = (alpha: number) => `color-mix(in srgb,${ref("color", tone)} ${alpha * 100}%,transparent)`;
+  return `${control}:focus-visible{outline:${focus.line}px solid ${at(lineAlpha)};outline-offset:${gap}px;box-shadow:0 0 0 ${gap + focus.line + focus.ring}px ${at(ringAlpha)}}`;
 };
 
 const B = `[data-slot="button"][data-variant]`;
@@ -35,8 +36,8 @@ const buttons = [
     ];
   }),
   ...Object.entries(button.variants).flatMap(([name, look]) => {
-    const [at, fill] = [`${B}[data-variant="${name}"]`, "fill" in look ? look.fill : undefined];
-    return [`${at}{background-color:${fill ? ref("color", fill) : "transparent"};color:${ref("color", look.text)}}`, focused(at, fill)];
+    const at = `${B}[data-variant="${name}"]`;
+    return [`${at}{background-color:${"fill" in look ? ref("color", look.fill) : "transparent"};color:${ref("color", look.text)}}`, focused(at, look)];
   }),
 ];
 
