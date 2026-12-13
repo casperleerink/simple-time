@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { type ButtonVariant, button, type ControlSize, control, field, font, type KnobSize, knob } from "@system/core";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Button, IconButton, Knob, SegmentedControl, systemCss, TextField } from "../src";
 
@@ -139,6 +139,18 @@ const knobs: Row[] = [
 
 const layerCss = await Bun.file(new URL(import.meta.resolve("@ui-sdk/core/layer.css"))).text();
 
+const sections = {
+  button: variants.map((variant) => (
+    <Matrix key={variant} title={`Button, ${variant}`} layout="buttons" heads={["Label", "Icon only", "Leading icon", "Trailing icon"]} rows={buttons(variant)} />
+  )),
+  segmented: <Matrix title="Segmented control" layout="segments" heads={sizes} rows={segments} />,
+  knob: <Matrix title="Knob" layout="knobs" heads={knobSizes} rows={knobs} />,
+  field: <Matrix title="Text field" layout="fields" heads={[...field.input.sizes]} rows={fields} />,
+};
+
+/** `bun run gallery knob` builds the page of one component. */
+const only = process.argv[2] as keyof typeof sections | undefined;
+
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -153,18 +165,7 @@ const html = `<!doctype html>
 <body>
 ${renderToStaticMarkup(
   <main className="gallery">
-    {variants.map((variant) => (
-      <Matrix
-        key={variant}
-        title={`Button, ${variant}`}
-        layout="buttons"
-        heads={["Label", "Icon only", "Leading icon", "Trailing icon"]}
-        rows={buttons(variant)}
-      />
-    ))}
-    <Matrix title="Segmented control" layout="segments" heads={sizes} rows={segments} />
-    <Matrix title="Knob" layout="knobs" heads={knobSizes} rows={knobs} />
-    <Matrix title="Text field" layout="fields" heads={[...field.input.sizes]} rows={fields} />
+    {Object.entries(sections).map(([name, section]) => (only === undefined || only === name) && <Fragment key={name}>{section}</Fragment>)}
   </main>,
 )}
 </body>
@@ -173,4 +174,4 @@ ${renderToStaticMarkup(
 
 const out = new URL("../dist/", import.meta.url);
 await mkdir(out, { recursive: true });
-await writeFile(new URL("gallery.html", out), html);
+await writeFile(new URL(only ? `gallery-${only}.html` : "gallery.html", out), html);
