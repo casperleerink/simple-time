@@ -1,7 +1,7 @@
 import { read } from "@system/core";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Button, Card, Checkbox, ContextMenu, confirm, Dialog, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Overlays, Popover, RadioGroup, Select, Switch, TextField, Toggle, toast } from "../src";
+import { Button, Card, Checkbox, ContextMenu, confirm, Dialog, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Overlays, Popover, RadioGroup, Select, SegmentedControl, Switch, Tabs, TextField, Toggle, Toolbar, ToolbarSeparator, toast } from "../src";
 
 const FLOOR = -60;
 
@@ -40,6 +40,8 @@ const App = () => {
   const [mute, setMute] = useState(false);
   const [grid, setGrid] = useState<"4" | "8" | "16">("8");
   const [wave, setWave] = useState<"sine" | "saw" | "square" | "noise">("saw");
+  const [tool, setTool] = useState<"pointer" | "pencil" | "scissors">("pointer");
+  const [view, setView] = useState<"mixer" | "editor" | "browser" | "score">("mixer");
   const [last, setLast] = useState("Nothing done yet");
   const signal = useSignal();
   const channel = signal.map((value) => (mute ? FLOOR : value + level));
@@ -128,6 +130,73 @@ const App = () => {
             ]}
           />
         </div>
+      </Card>
+      <Card
+        title="Toolbar and tabs"
+        action={
+          <Toolbar label="Transport" size="sm">
+            <IconButton icon="play" label="Play" shortcut="space" onClick={did("Play")} />
+            <IconButton icon="stop" label="Stop" onClick={did("Stop")} />
+            <IconButton icon="record" label="Record" shortcut="r" onClick={did("Record")} />
+            <ToolbarSeparator />
+            <IconToggle icon="loop" label="Loop" shortcut="l" />
+          </Toolbar>
+        }
+      >
+        <Toolbar label="Edit">
+          <IconButton icon="undo" label="Undo" shortcut="mod+z" onClick={did("Undo")} />
+          <IconButton icon="redo" label="Redo" shortcut="mod+shift+z" disabled onClick={did("Redo")} />
+          <ToolbarSeparator />
+          <SegmentedControl
+            label="Tool"
+            value={tool}
+            onValueChange={(value) => value && setTool(value)}
+            options={[
+              { value: "pointer", label: "Select", icon: "pointer" },
+              { value: "pencil", label: "Draw", icon: "pencil" },
+              { value: "scissors", label: "Split", icon: "scissors" },
+            ]}
+          />
+          <ToolbarSeparator />
+          <Toggle pressed={snap} onPressedChange={setSnap}>Snap</Toggle>
+          <Menu trigger={<Button trailing="down">Clip</Button>} items={track} />
+          <Popover title="Swing" trigger={<Button trailing="down">Swing</Button>}>
+            <Knob label="Amount" unit="percent" min={0} max={100} defaultValue={50} />
+          </Popover>
+        </Toolbar>
+        <Tabs
+          label="Views"
+          value={view}
+          onValueChange={(value) => {
+            setView(value);
+            setLast(`Opened ${value}`);
+          }}
+          tabs={[
+            {
+              value: "mixer",
+              label: "Mixer",
+              content: (
+                <div className="row">
+                  <Knob label="Send" unit="percent" min={0} max={100} defaultValue={20} />
+                  <Knob label="Pan" min={-100} max={100} origin={0} defaultValue={0} />
+                </div>
+              ),
+            },
+            { value: "editor", label: "Editor", icon: "pencil", content: <div className="form"><TextField label="Clip name" defaultValue="Verse" /><Switch label="Quantise" defaultChecked /></div> },
+            { value: "browser", label: "Browser", content: "Sounds and presets show here. This panel holds nothing to focus, so the keyboard stops on the panel itself." },
+            { value: "score", label: "Score", disabled: true, content: "Not there yet." },
+          ]}
+        />
+        <Tabs
+          label="Settings"
+          size="sm"
+          orientation="vertical"
+          tabs={[
+            { value: "audio", label: "Audio", content: <Select label="Output" defaultValue="built-in" options={[{ value: "built-in", label: "Built-in output" }, { value: "interface", label: "Audio interface" }]} /> },
+            { value: "midi", label: "MIDI", content: <Checkbox label="Send clock" defaultChecked /> },
+            { value: "keys", label: "Shortcuts", content: "Shortcuts are listed here." },
+          ]}
+        />
       </Card>
       <Card title="Dialogs and toasts">
         <div className="row">

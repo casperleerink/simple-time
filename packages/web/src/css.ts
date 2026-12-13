@@ -31,9 +31,11 @@ import {
   space,
   state,
   type Text,
+  tabs,
   text,
   toast,
   toggle,
+  toolbar,
   tooltip,
   type ValueSize,
   valueControl,
@@ -116,7 +118,7 @@ const pressable = (control: string, live: string, corner: string) => [
   `@media (pointer:coarse){${control}::before{content:"";position:absolute;inset:min(0px,(100% - ${motion.finger}px)/2)}}`,
 ];
 
-const B = `:is([data-slot="button"],[data-slot="toggle"])[data-variant]`;
+const B = `:is([data-slot="button"],[data-slot="toggle"],[data-slot="toolbar-button"])[data-variant]`;
 const pressedToggle = `[data-slot="toggle"][data-variant][data-pressed]`;
 
 const buttons = [
@@ -451,4 +453,61 @@ const choices = [
 ];
 
 /** The whole system as one stylesheet: the tokens of the core, and each component drawn from its contract. */
-export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...menus, ...selects, ...tooltips, ...popovers, ...choices, ...dialogs, ...toasts].join("\n");
+const TL = `[data-slot="tabs-list"]`;
+const TAB = `[data-slot="tabs-tab"]`;
+const TI = `[data-slot="tabs-indicator"]`;
+const TP = `[data-slot="tabs-panel"]`;
+const shut = `:not([data-disabled],[data-selected])`;
+const drawn = `border-radius:${ref("radius", "full")};background-color:${ref("color", tabs.mark)}`;
+
+/** Where the rule and the line on it lie: under a row of tabs, and beside a column of them. `long` runs along the tabs. */
+const laid = {
+  horizontal: { flow: "row", stand: `0 0 ${px(tabs.stand)}`, rule: "0 -1px", from: "left", long: "width", side: "bottom", short: "height" },
+  vertical: { flow: "column", stand: `0 ${px(tabs.stand)} 0 0`, rule: "-1px 0", from: "top", long: "height", side: "right", short: "width" },
+} as const satisfies Record<Orientation, Record<string, string>>;
+
+/** The line is drawn by the open tab until the indicator knows where that tab is. From then on the indicator draws it, and slides to the tab that opens. */
+const tabbed = [
+  `[data-slot="tabs"]{display:flex;flex-direction:column;gap:${px(tabs.panelGap)}}`,
+  `[data-slot="tabs"][data-orientation="vertical"]{flex-direction:row}`,
+  `${TL}{position:relative;display:flex;flex:none;gap:${px(tabs.gap)}}`,
+  ...pressable(TAB, shut, ref("radius", tabs.radius)),
+  `${TAB}[data-orientation="vertical"]{justify-content:flex-start}`,
+  filled(TAB, tabs.rest),
+  `${TAB}:is(:hover,:active)${shut}{color:${ref("color", tabs.open.text)}}`,
+  filled(`${TAB}[data-selected]`, tabs.open),
+  `${TAB}[data-disabled]{opacity:${state.disabled}}`,
+  ...outlined(TAB, tabs.open, { focus: ":focus-visible" }),
+  ...tabs.sizes.flatMap((size) => sized(`${TL}[data-size="${size}"] ${TAB}`, boxed(size), tabs.weight)),
+  `${TI}{position:absolute;pointer-events:none;${drawn};transition-duration:${motion.slide}ms;transition-timing-function:${ease}}`,
+  `${TI}:not([data-visible]){display:none}`,
+  `${TL}:not(:has(${TI}[data-visible])) ${TAB}[data-selected]::after{content:"";position:absolute;${drawn}}`,
+  ...orientations.flatMap((orientation) => {
+    const { flow, stand, rule, from, long, side, short } = laid[orientation];
+    const here = `[data-orientation="${orientation}"]`;
+    return [
+      `${TL}${here}{flex-direction:${flow};padding:${stand};box-shadow:inset ${rule} ${ref("color", tabs.rule)}}`,
+      `${TI}${here}{${from}:var(--active-tab-${from});${long}:var(--active-tab-${long});${side}:0;${short}:${px(tabs.line)};transition-property:${from},${long}}`,
+      `${TAB}${here}::after{${from}:0;${long}:100%;${side}:${px(-tabs.stand)};${short}:${px(tabs.line)}}`,
+    ];
+  }),
+  `${TI}[data-activation-direction="none"],${TL}:has(:focus-visible) ${TI}{transition:none}`,
+  `@media (prefers-reduced-motion:reduce){${TI}{transition:none}}`,
+  `${TP}{flex:1;min-width:0;border-radius:${ref("radius", tabs.radius)}}`,
+  ...outlined(TP, tabs.open, { focus: ":focus-visible" }),
+  `${TP}:focus-visible{outline-offset:${px(tabs.stand)}}`,
+];
+
+const TB = `[data-slot="toolbar"]`;
+const rod = `${TB} [data-slot="toolbar-separator"]`;
+
+/** A separator runs across its toolbar: it stands up in a row and lies down in a column. */
+const toolbars = [
+  `${TB}{display:inline-flex;flex:none;align-items:center;gap:${px(toolbar.gap)}}`,
+  `${TB}[data-orientation="vertical"]{flex-direction:column}`,
+  `${rod}{flex:none;align-self:stretch;background-color:${ref("color", toolbar.separator.color)}}`,
+  `${rod}[data-orientation="vertical"]{width:1px;margin:${px(toolbar.separator.inset)} ${px(toolbar.separator.gap)}}`,
+  `${rod}[data-orientation="horizontal"]{height:1px;margin:${px(toolbar.separator.gap)} ${px(toolbar.separator.inset)}}`,
+];
+
+export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...menus, ...selects, ...tooltips, ...popovers, ...choices, ...dialogs, ...toasts, ...tabbed, ...toolbars].join("\n");

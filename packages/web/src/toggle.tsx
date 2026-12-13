@@ -1,7 +1,8 @@
 import type { ControlSize, IconName, ToggleVariant } from "@system/core";
 import { Toggle as Behavior } from "@ui-sdk/react/toggle";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Icon } from "./icon";
+import { useToolbar } from "./toolbar";
 import { Tooltip } from "./tooltip";
 
 type Shared = Pick<ComponentProps<typeof Behavior>, "defaultPressed" | "onPressedChange" | "disabled"> & {
@@ -10,21 +11,27 @@ type Shared = Pick<ComponentProps<typeof Behavior>, "defaultPressed" | "onPresse
   size?: ControlSize;
 };
 
+/** In a toolbar a toggle takes its size and its quiet look. */
+const Drawn = ({ variant, size, ...rest }: Shared & { children: ReactNode; "data-icon-only"?: ""; "aria-label"?: string }) => {
+  const bar = useToolbar();
+  return <Behavior data-variant={variant ?? bar?.variant ?? "secondary"} data-size={size ?? bar?.size ?? "md"} {...rest} />;
+};
+
 export type ToggleProps = Shared & { leading?: IconName; children: string };
 
-export const Toggle = ({ variant = "secondary", size = "md", leading, children, ...rest }: ToggleProps) => (
-  <Behavior data-variant={variant} data-size={size} {...rest}>
+export const Toggle = ({ leading, children, ...rest }: ToggleProps) => (
+  <Drawn {...rest}>
     {leading && <Icon name={leading} />}
     <span data-part="label">{children}</span>
-  </Behavior>
+  </Drawn>
 );
 
 export type IconToggleProps = Shared & { icon: IconName; label: string; shortcut?: string };
 
-export const IconToggle = ({ variant = "secondary", size = "md", icon, label, shortcut, ...rest }: IconToggleProps) => (
+export const IconToggle = ({ icon, label, shortcut, ...rest }: IconToggleProps) => (
   <Tooltip label={label} shortcut={shortcut}>
-    <Behavior data-variant={variant} data-size={size} data-icon-only="" aria-label={label} {...rest}>
+    <Drawn data-icon-only="" aria-label={label} {...rest}>
       <Icon name={icon} />
-    </Behavior>
+    </Drawn>
   </Tooltip>
 );

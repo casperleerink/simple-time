@@ -2,6 +2,7 @@ import type { ControlSize, IconName } from "@system/core";
 import { SegmentedControl as Behavior, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 import type { ComponentProps } from "react";
 import { Icon } from "./icon";
+import { useToolbar } from "./toolbar";
 
 export type SegmentedControlProps<Value extends string> = Omit<
   ComponentProps<typeof Behavior<Value>>,
@@ -14,8 +15,9 @@ export type SegmentedControlProps<Value extends string> = Omit<
   size?: ControlSize;
 };
 
-export const SegmentedControl = <Value extends string>({ label, options, size = "md", ...rest }: SegmentedControlProps<Value>) => (
-  <Behavior aria-label={label} data-size={size} {...rest}>
+/** In a toolbar it takes the size of the toolbar. */
+export const SegmentedControl = <Value extends string>({ label, options, size, ...rest }: SegmentedControlProps<Value>) => (
+  <Behavior aria-label={label} data-size={size ?? useToolbar()?.size ?? "md"} {...rest}>
     {options.map((option) => (
       <SegmentedControlItem key={option.value} value={option.value} disabled={option.disabled}>
         {option.icon && <Icon name={option.icon} />}

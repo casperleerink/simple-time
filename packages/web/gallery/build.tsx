@@ -1,21 +1,21 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { type ButtonVariant, button, type ControlSize, control, dialog, field, font, type ValueSize, valueControl } from "@system/core";
+import { type ButtonVariant, button, type ControlSize, control, dialog, field, tabs as tabRules, font, type ValueSize, valueControl } from "@system/core";
 import { Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button, Card, Checkbox, Dialog, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Popover, RadioGroup, SegmentedControl, Select, Switch, systemCss, TextField, Toggle, Tooltip } from "../src";
+import { Button, Card, Checkbox, Dialog, Fader, IconButton, IconToggle, Knob, Menu, type MenuEntry, Meter, Popover, RadioGroup, SegmentedControl, Select, Switch, systemCss, Tabs, TextField, Toggle, Toolbar, ToolbarSeparator, Tooltip } from "../src";
 
 const sizes = Object.keys(control.sizes) as ControlSize[];
 const variants = Object.keys(button.variants) as ButtonVariant[];
 
 /** The stylesheet with each pointer and focus state also shown inside `data-preview`, so every state is on the page at once. Of a segmented control it shows one item in that state. */
-const item = `[data-slot="segmented-control-item"]`;
+const item = `:is([data-slot="segmented-control-item"],[data-slot="tabs-tab"])`;
 const previewCss = systemCss
   .replaceAll("@media (hover:hover) and (pointer:fine)", "@media all")
   .replaceAll(":hover", `:is(:hover,[data-preview~="hover"] :not(${item}:not(:last-of-type)))`)
   .replaceAll(":active", `:is(:active,[data-preview~="pressed"] :not(${item}:not(:last-of-type)))`)
   .replaceAll("[data-highlighted]", `:is([data-highlighted],[data-preview] :nth-child(2 of [data-slot="menu-item"],[data-slot="select-item"]))`)
   .replaceAll(`[data-modality="keyboard"]`, `:is([data-modality="keyboard"],[data-preview~="focus"] *)`)
-  .replaceAll(":focus-visible", `:is(:focus-visible,[data-preview~="focus"] :not(${item}[data-unchecked],[data-control] input),[data-preview~="typing"] input)`);
+  .replaceAll(":focus-visible", `:is(:focus-visible,[data-preview~="focus"] :not(${item}:is([data-unchecked],[role="tab"]:not([data-selected])),[data-slot="tabs-panel"],[data-control] input),[data-preview~="typing"] input)`);
 
 const galleryCss = `
 .gallery{display:grid;gap:var(--space-32);padding:var(--space-16);overflow-x:auto;border-radius:var(--radius-lg);background:var(--color-frame);color:var(--color-text);font:400 12px/16px var(--font);-webkit-font-smoothing:antialiased}
@@ -38,6 +38,9 @@ const galleryCss = `
 .gallery .floats .ground{padding:var(--space-16);border-radius:var(--radius-lg);background:var(--color-surface)}
 .gallery .choices{grid-template-columns:64px repeat(3,max-content);align-items:start;gap:var(--space-16) var(--space-32)}
 .gallery .choices .set{flex-direction:column;align-items:flex-start;gap:var(--space-6)}
+.gallery .tabs{grid-template-columns:64px repeat(2,max-content);align-items:start;gap:var(--space-24) var(--space-32)}
+.gallery .tabs .set{display:block;min-width:220px}
+.gallery .bars{grid-template-columns:64px repeat(3,max-content);gap:var(--space-16) var(--space-32)}
 .gallery .dialogs{grid-template-columns:64px max-content}
 .gallery .dialogs .set{flex-direction:column;align-items:flex-start;gap:var(--space-8)}
 .gallery [data-slot="dialog-backdrop"]{display:none}
@@ -48,7 +51,7 @@ const galleryCss = `
 
 type Row = { state: string; preview?: string; cells: ReactNode[] };
 
-const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields" | "knobs" | "faders" | "floats" | "cards" | "choices" | "dialogs"; heads: string[]; rows: Row[] }) => (
+const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields" | "knobs" | "faders" | "floats" | "cards" | "choices" | "dialogs" | "tabs" | "bars"; heads: string[]; rows: Row[] }) => (
   <section className={layout}>
     <h2>{title}</h2>
     <span />
@@ -298,6 +301,69 @@ const selects: Row[] = [
   },
 ];
 
+const views = (shown: { icons?: boolean; disabled?: boolean }) =>
+  [
+    { value: "mixer", label: "Mixer", icon: shown.icons ? "filter" : undefined, content: "Faders and meters" },
+    { value: "editor", label: "Editor", icon: shown.icons ? "pencil" : undefined, content: "Notes and clips" },
+    { value: "browser", label: "Browser", icon: shown.icons ? "reverb" : undefined, disabled: shown.disabled, content: "Sounds and presets" },
+  ] as const;
+
+const tabbed: Row[] = [
+  ...pressed.map(({ state, preview, disabled }) => ({
+    state,
+    preview,
+    cells: tabRules.sizes.map((size) => <Tabs key={size} label="Views" size={size} tabs={views({ disabled })} defaultValue="mixer" />),
+  })),
+  { state: "Icons", cells: tabRules.sizes.map((size) => <Tabs key={size} label="Views" size={size} tabs={views({ icons: true })} defaultValue="editor" />) },
+  { state: "Vertical", cells: tabRules.sizes.map((size) => <Tabs key={size} label="Views" size={size} orientation="vertical" tabs={views({})} defaultValue="editor" />) },
+];
+
+const tools = [
+  { value: "pointer", label: "Select", icon: "pointer" },
+  { value: "pencil", label: "Draw", icon: "pencil" },
+  { value: "scissors", label: "Split", icon: "scissors" },
+] as const;
+
+const bar = (size: ControlSize, disabled?: boolean) => (
+  <Toolbar key={size} label="Edit" size={size}>
+    <IconButton icon="undo" label="Undo" disabled={disabled} />
+    <IconButton icon="redo" label="Redo" disabled />
+    <ToolbarSeparator />
+    <IconToggle icon="loop" label="Loop" defaultPressed disabled={disabled} />
+    <Toggle disabled={disabled}>Snap</Toggle>
+    <ToolbarSeparator />
+    <Menu trigger={<Button trailing="down" disabled={disabled}>Track</Button>} items={[{ label: "Rename", onSelect: () => {} }]} />
+  </Toolbar>
+);
+
+const bars: Row[] = [
+  ...pressed.map(({ state, preview, disabled }) => ({ state, preview, cells: sizes.map((size) => bar(size, disabled)) })),
+  {
+    state: "Segments",
+    cells: sizes.map((size) => (
+      <Toolbar key={size} label="Tools" size={size}>
+        <SegmentedControl label="Tool" options={tools} defaultValue="pointer" />
+        <ToolbarSeparator />
+        <IconButton icon="play" label="Play" />
+        <IconButton icon="stop" label="Stop" />
+        <IconButton icon="record" label="Record" />
+      </Toolbar>
+    )),
+  },
+  {
+    state: "Vertical",
+    cells: sizes.map((size) => (
+      <Toolbar key={size} label="Tools" size={size} orientation="vertical">
+        <IconToggle icon="pointer" label="Select" defaultPressed />
+        <IconToggle icon="pencil" label="Draw" />
+        <IconToggle icon="scissors" label="Split" />
+        <ToolbarSeparator />
+        <IconButton icon="undo" label="Undo" />
+      </Toolbar>
+    )),
+  },
+];
+
 const dialogs: Row[] = [
   {
     state: "Open",
@@ -331,6 +397,8 @@ const sections = {
   fader: <Matrix title="Fader and meter" layout="faders" heads={knobSizes} rows={faders} />,
   toggle: <Matrix title="Toggle" layout="buttons" heads={["Off", "On", "Icon only", "Ghost"]} rows={toggles} />,
   choice: <Matrix title="Checkbox, switch and radio" layout="choices" heads={["Checkbox", "Switch", "Radio group"]} rows={choices} />,
+  tabs: <Matrix title="Tabs" layout="tabs" heads={[...tabRules.sizes]} rows={tabbed} />,
+  toolbar: <Matrix title="Toolbar" layout="bars" heads={sizes} rows={bars} />,
   dialog: <Matrix title="Dialog" layout="dialogs" heads={[""]} rows={dialogs} />,
   card: <Matrix title="Card" layout="cards" heads={[""]} rows={cards} />,
   menu: <Matrix title="Menu" layout="floats" heads={["Actions", "Icons, groups and checks"]} rows={menus} />,
