@@ -5,6 +5,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "bun site/serve.ts",
+    "build": "bun site/build.ts",
     "gallery": "bun site/gallery.tsx",
     "play": "bun site/play.build.ts",
     "guide": "bun site/guide.tsx",
