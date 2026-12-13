@@ -1,21 +1,26 @@
 import { test as base, expect, type Locator, type Page } from "@playwright/test";
 
-const playground = new URL("../../dist/play.html", import.meta.url).href;
+/** A test that starts on a page of the site, and fails if the page reported an error while it ran. */
+const on = (file: string) =>
+  base.extend({
+    page: async ({ page }, use) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+      });
+      await page.goto(new URL(`../../dist/${file}`, import.meta.url).href);
+      await page.evaluate(() => document.fonts.ready);
+      await use(page);
+      expect(errors).toEqual([]);
+    },
+  });
 
-/** A test that starts on the playground, and fails if the page reported an error while it ran. */
-export const test = base.extend({
-  page: async ({ page }, use) => {
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    page.on("console", (message) => {
-      if (message.type() === "error") errors.push(message.text());
-    });
-    await page.goto(playground);
-    await page.evaluate(() => document.fonts.ready);
-    await use(page);
-    expect(errors).toEqual([]);
-  },
-});
+/** A test on the playground, where every component can be used. */
+export const test = on("play.html");
+
+/** A test on the page that shows every example. */
+export const exampleTest = on("examples.html");
 
 export { expect };
 
