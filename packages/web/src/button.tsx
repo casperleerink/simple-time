@@ -2,6 +2,7 @@ import type { ButtonVariant, ControlSize, IconName } from "@system/core";
 import { Button as Behavior } from "@ui-sdk/react/button";
 import type { ComponentProps } from "react";
 import { Icon } from "./icon";
+import { Tooltip } from "./tooltip";
 
 type Shared = Omit<ComponentProps<typeof Behavior>, "className" | "style" | "children"> & {
   variant?: ButtonVariant;
@@ -18,10 +19,13 @@ export const Button = ({ variant = "secondary", size = "md", leading, trailing, 
   </Behavior>
 );
 
-export type IconButtonProps = Shared & { icon: IconName; label: string };
+export type IconButtonProps = Shared & { icon: IconName; label: string; shortcut?: string };
 
-export const IconButton = ({ variant = "secondary", size = "md", icon, label, ...rest }: IconButtonProps) => (
-  <Behavior data-variant={variant} data-size={size} data-icon-only="" aria-label={label} {...rest}>
-    <Icon name={icon} />
-  </Behavior>
+/** A button with only an icon shows its name while the pointer rests on it. */
+export const IconButton = ({ variant = "secondary", size = "md", icon, label, shortcut, ...rest }: IconButtonProps) => (
+  <Tooltip label={label} shortcut={shortcut}>
+    <Behavior data-variant={variant} data-size={size} data-icon-only="" aria-label={label} {...rest}>
+      <Icon name={icon} />
+    </Behavior>
+  </Tooltip>
 );

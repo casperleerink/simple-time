@@ -7,12 +7,11 @@ const script = (await built.outputs[0]?.text())?.replaceAll("</script", "<\\/scr
 if (!built.success || !script) throw new AggregateError(built.logs, "The playground did not build");
 
 const css = `
-.play{display:grid;gap:var(--space-24);padding:var(--space-16);border-radius:var(--radius-lg);background:var(--color-frame);color:var(--color-text);font:400 12px/16px var(--font);-webkit-font-smoothing:antialiased}
-.play section{display:grid;gap:var(--space-16);padding:var(--space-16);border-radius:var(--radius-md);background:var(--color-surface)}
-.play h2{margin:0;font-size:12px;line-height:16px;font-weight:500;color:var(--color-text-muted)}
+.play{display:grid;gap:var(--space-16);padding:var(--space-16);border-radius:var(--radius-lg);background:var(--color-frame);color:var(--color-text);font:400 12px/16px var(--font);-webkit-font-smoothing:antialiased}
 .play .row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-16)}
+.play header .row{gap:var(--space-4)}
 .play .top{align-items:flex-start}
-.play .out{display:grid;justify-items:center;gap:var(--space-4);padding-top:6px;color:var(--color-text-secondary);font-weight:500}
+.play .out{display:grid;justify-items:center;gap:var(--space-4);padding-top:6px;color:var(--color-text-secondary);font:500 12px/16px var(--font)}
 .play .across{display:grid;gap:var(--space-16);flex:1;min-width:200px;align-self:center}
 .play .last{margin:0;color:var(--color-text-secondary)}`;
 

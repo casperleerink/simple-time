@@ -1,7 +1,7 @@
 import { read } from "@system/core";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Fader, Knob, Meter } from "../src";
+import { Button, Card, ContextMenu, Fader, IconButton, Knob, Menu, type MenuEntry, Meter, Popover } from "../src";
 
 const FLOOR = -60;
 
@@ -35,29 +35,69 @@ const usePeaks = (levels: readonly number[]) => {
 const App = () => {
   const [level, setLevel] = useState(-6);
   const [gain, setGain] = useState(0);
-  const [last, setLast] = useState("Nothing saved yet");
+  const [snap, setSnap] = useState(true);
+  const [follow, setFollow] = useState(false);
+  const [last, setLast] = useState("Nothing done yet");
   const signal = useSignal();
   const channel = signal.map((value) => value + level);
   const output = channel.map((value) => value + gain);
   const [channelPeaks, outputPeaks] = [usePeaks(channel), usePeaks(output)];
   const saved = (name: string, unit: Parameters<typeof read>[0]) => (value: number) => setLast(`Saved ${name}: ${read(unit, value)}`);
+  const did = (what: string) => () => setLast(`Chose ${what}`);
+
+  const track: readonly MenuEntry[] = [
+    { label: "Rename", shortcut: "mod+r", onSelect: did("Rename") },
+    { label: "Duplicate", shortcut: "mod+d", onSelect: did("Duplicate") },
+    { label: "Freeze", disabled: true, onSelect: did("Freeze") },
+    {
+      type: "submenu",
+      label: "Insert",
+      items: [
+        { label: "Filter", icon: "filter", onSelect: did("Insert filter") },
+        { label: "Reverb", icon: "reverb", onSelect: did("Insert reverb") },
+      ],
+    },
+    { type: "separator" },
+    { type: "checkbox", label: "Snap to grid", checked: snap, onCheckedChange: setSnap },
+    { type: "checkbox", label: "Follow playhead", checked: follow, onCheckedChange: setFollow },
+    { type: "separator" },
+    { label: "Delete", danger: true, shortcut: "backspace", onSelect: did("Delete") },
+  ];
+  const learn: readonly MenuEntry[] = [
+    { label: "Reset", onSelect: () => setGain(0) },
+    { label: "Learn MIDI", onSelect: did("Learn MIDI") },
+  ];
 
   return (
     <main className="play">
-      <section>
-        <h2>Knobs</h2>
+      <Card
+        title="Knobs"
+        action={
+          <div className="row">
+            <Popover title="Filter" align="end" trigger={<Button size="sm" variant="ghost" trailing="down">Filter</Button>}>
+              <div className="row">
+                <Knob label="Cutoff" unit="hertz" min={20} max={20000} defaultValue={1200} onValueCommit={saved("Cutoff", "hertz")} />
+                <Knob label="Mix" unit="percent" min={0} max={100} defaultValue={100} onValueCommit={saved("Mix", "percent")} />
+              </div>
+            </Popover>
+            <Menu size="sm" align="end" trigger={<Button size="sm" variant="ghost" trailing="down">Track</Button>} items={track} />
+            <Menu align="end" trigger={<IconButton size="sm" variant="ghost" icon="more" label="More" />} items={track} />
+          </div>
+        }
+      >
         <div className="row">
           <Knob label="Cutoff" unit="hertz" min={20} max={20000} defaultValue={1200} onValueCommit={saved("Cutoff", "hertz")} />
-          <Knob label="Gain" unit="decibel" min={-24} max={24} step={0.5} origin={0} defaultValue={0} value={gain} onValueChange={setGain} onValueCommit={saved("Gain", "decibel")} />
+          <ContextMenu items={learn}>
+            <Knob label="Gain" unit="decibel" min={-24} max={24} step={0.5} origin={0} defaultValue={0} value={gain} onValueChange={setGain} onValueCommit={saved("Gain", "decibel")} />
+          </ContextMenu>
           <Knob label="Attack" unit="time" min={1} max={5000} defaultValue={40} onValueCommit={saved("Attack", "time")} />
           <Knob label="Mix" unit="percent" min={0} max={100} defaultValue={100} onValueCommit={saved("Mix", "percent")} />
           <Knob label="Voices" min={1} max={8} defaultValue={4} onValueCommit={saved("Voices", "plain")} />
           <Knob size="lg" label="Drive" unit="percent" min={0} max={100} defaultValue={35} onValueCommit={saved("Drive", "percent")} />
           <Knob label="Locked" unit="percent" min={0} max={100} defaultValue={60} disabled />
         </div>
-      </section>
-      <section>
-        <h2>Faders and meters</h2>
+      </Card>
+      <Card title="Faders and meters" action={<IconButton size="sm" variant="ghost" icon="power" label="Bypass" shortcut="mod+b" />}>
         <div className="row top">
           <Fader size="lg" label="Level" unit="decibel" min={-60} max={6} step={0.1} defaultValue={-6} value={level} onValueChange={setLevel} onValueCommit={saved("Level", "decibel")} levels={channel} peaks={channelPeaks} />
           <Fader size="lg" label="Send" unit="decibel" min={-60} max={6} step={0.1} defaultValue={-18} onValueCommit={saved("Send", "decibel")} />
@@ -72,7 +112,7 @@ const App = () => {
             <Meter orientation="horizontal" label="Output" levels={output} peaks={outputPeaks} />
           </div>
         </div>
-      </section>
+      </Card>
       <p className="last">{last}</p>
     </main>
   );

@@ -16,21 +16,25 @@ import {
   knob,
   lengths,
   type Look,
+  menu,
   meter,
   nested,
   type Orientation,
-  type Radius,
+  panel,
+  popover,
   radius,
   segmented,
   space,
   state,
   type Text,
   text,
+  tooltip,
   type ValueSize,
   valueControl,
   type Weight,
   type Words,
   weight,
+  within,
 } from "@system/core";
 
 const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
@@ -55,6 +59,8 @@ const sized = (at: string, s: Box, w: Weight) => [
   `${at} [data-part="label"]{padding:0 ${s.labelPad}px}`,
   `${at} [data-part="icon"]{width:${s.icon}px;height:${s.icon}px}`,
 ];
+
+const written = ({ text: size, weight: w, color: tone }: Words) => `${type(size, w)};color:${ref("color", tone)}`;
 
 const filled = (control: string, look: Look) =>
   `${control}{background-color:${look.fill ? ref("color", look.fill) : "transparent"};color:${ref("color", look.text)}}`;
@@ -82,17 +88,23 @@ const outlined = (control: string, look: Look, when: { hover?: string; focus?: s
   ];
 };
 
-/** A control that is pressed: it lays some of its own text colour over its fill while hovered and held. */
-const pressable = (control: string, live: string, corner: Radius) => [
-  `${control}{box-sizing:border-box;display:inline-flex;flex:none;align-items:center;justify-content:center;margin:0;border:0;border-radius:${ref("radius", corner)};background-image:linear-gradient(var(--state,transparent),var(--state,transparent));white-space:nowrap;text-decoration:none;cursor:default;user-select:none}`,
-  `${control}:hover${live}{--state:${at("currentColor", state.hover)}}`,
-  `${control}:active${live}{--state:${at("currentColor", state.pressed)}}`,
+/** A control lays some of its own text colour over its fill while the pointer is on it, and more while it is held. */
+const layered = (control: string, hover: string, pressed: string) => [
+  `${control}{background-image:linear-gradient(var(--state,transparent),var(--state,transparent))}`,
+  `${control}${hover}{--state:${at("currentColor", state.hover)}}`,
+  `${control}${pressed}{--state:${at("currentColor", state.pressed)}}`,
+];
+
+/** A control that is pressed. While what it opened is open, it looks as it does under the pointer. */
+const pressable = (control: string, live: string, corner: string) => [
+  `${control}{box-sizing:border-box;display:inline-flex;flex:none;align-items:center;justify-content:center;margin:0;border:0;border-radius:${corner};white-space:nowrap;text-decoration:none;cursor:default;user-select:none}`,
+  ...layered(control, `:is(:hover,[data-open])${live}`, `:active${live}`),
 ];
 
 const B = `[data-slot="button"][data-variant]`;
 
 const buttons = [
-  ...pressable(B, `:not([data-disabled],[data-pending])`, button.radius),
+  ...pressable(B, `:not([data-disabled],[data-pending])`, ref("radius", button.radius)),
   `${B}[data-disabled]{opacity:${state.disabled}}`,
   ...sizes.flatMap((size) => [
     ...sized(`${B}[data-size="${size}"]`, nested(size, 0), button.weight),
@@ -106,7 +118,6 @@ const buttons = [
 
 const F = `[data-slot="field"]`;
 const G = `[data-slot="input-group"]`;
-const written = ({ text: size, weight: w, color: tone }: Words) => `${type(size, w)};color:${ref("color", tone)}`;
 const words = (part: string, line: Words) => `${F} [data-slot="field-${part}"]{margin:0;${written(line)}}`;
 const invalid = `${F}[data-invalid] ${G}`;
 const typedIn = (group: string, look: Look) => [
@@ -139,7 +150,7 @@ const segments = [
   `${S}[data-disabled]{opacity:${state.disabled}}`,
   filled(S, segmented.track),
   ...outlined(S, segmented.track, {}),
-  ...pressable(I, idle, segmented.radius),
+  ...pressable(I, idle, ref("radius", segmented.radius)),
   filled(I, { text: segmented.track.text }),
   `${I}:is(:hover,:active)${idle}{color:${ref("color", segmented.checked.text)}}`,
   filled(`${I}[data-checked]`, segmented.checked),
@@ -252,5 +263,79 @@ const meters = [
   }),
 ];
 
+const card = `[data-part="card"]`;
+
+const cards = [
+  `${card}{box-sizing:border-box;display:flex;flex-direction:column;gap:${px(panel.card.gap)};padding:${px(panel.card.pad)};border-radius:${ref("radius", panel.radius)};${type("body", "regular")}}`,
+  filled(card, panel.card.look),
+  `${card} [data-part="card-head"]{display:flex;align-items:center;justify-content:space-between;gap:${px(panel.card.gap)}}`,
+  `${card} [data-part="card-title"]{margin:0;${written(panel.card.title)}}`,
+];
+
+/** A panel that hangs over the page. It fades and grows out of what opened it. */
+const floating = (float: string) => {
+  const { look, shadow, motion } = panel.float;
+  const shadows = shadow.layers.map((layer) => `0 ${px(layer.y)} ${px(layer.blur)} ${at(ref("color", shadow.color), layer.alpha)}`);
+  return [
+    `${float}{box-sizing:border-box;border:0;outline:0;border-radius:${ref("radius", panel.radius)};box-shadow:${[line(look.edge, edgeOf(look.edge).rest), ...shadows].join(",")};transform-origin:var(--transform-origin);transition:opacity ${motion.ms}ms,scale ${motion.ms}ms}`,
+    filled(float, look),
+    `${float}:is([data-starting-style],[data-ending-style]){opacity:0;scale:${motion.scale}}`,
+    `@media (prefers-reduced-motion:reduce){${float}{transition:none}}`,
+  ];
+};
+
+const MC = `[data-slot="menu-content"]`;
+const rowsOf = (content: string) => `${content} :is([data-slot="menu-item"],[data-slot="menu-checkbox-item"],[data-slot="menu-trigger"])`;
+const R = rowsOf(MC);
+const lit = `:is([data-highlighted],[data-open]):not([data-disabled])`;
+
+const menus = [
+  `[data-slot="menu-context-trigger"]{display:contents}`,
+  ...floating(MC),
+  `${MC}{min-width:max(${px(menu.minWidth)},var(--anchor-width,0px));max-height:var(--available-height);padding:${px(menu.pad)};overflow-y:auto}`,
+  `${R}{box-sizing:border-box;display:flex;align-items:center;border-radius:${px(within(menu.pad))};outline:0;white-space:nowrap;cursor:default;user-select:none}`,
+  filled(R, menu.item),
+  filled(`${R}[data-destructive]`, menu.danger),
+  `${R}[data-disabled]{opacity:${state.disabled}}`,
+  ...layered(R, lit, `${lit}:active`),
+  ...outlined(rowsOf(`${MC}[data-modality="keyboard"]`), menu.item, { focus: "[data-highlighted]" }),
+  `${R} [data-part="label"]{flex:1}`,
+  `${R} [data-slot="menu-item-indicator"]{display:flex}`,
+  `${R} [data-slot="menu-item-indicator"][data-unchecked]{visibility:hidden}`,
+  `${R} [data-slot="menu-shortcut"]{${type(menu.shortcut.text, menu.shortcut.weight)}}`,
+  `${R}:not(${lit}) :is([data-slot="menu-shortcut"],[data-part="label"]~[data-part="icon"]){color:${ref("color", menu.shortcut.color)}}`,
+  `${MC} [data-slot="menu-group-label"]{${written(menu.group)}}`,
+  `${MC} [data-slot="menu-separator"]{height:1px;margin:${px(menu.pad)} -${px(menu.pad)};background-color:${ref("color", menu.separator)}}`,
+  ...menu.sizes.flatMap((size) => {
+    const box = boxed(size);
+    const here = `${MC}[data-size="${size}"]`;
+    const start = box.padX + box.labelPad;
+    return [
+      ...sized(rowsOf(here), box, menu.weight),
+      `${rowsOf(here)} :is([data-slot="menu-shortcut"],[data-part="label"]~[data-part="icon"]){margin-left:${px(menu.trail - box.gap)}}`,
+      `${rowsOf(here)}[data-inset] [data-part="label"]{margin-left:${px(box.icon + box.gap)}}`,
+      `${here} [data-slot="menu-group-label"]{padding:${px(box.gap + 2)} ${px(start)} ${px(box.gap)}}`,
+      `${here} [data-slot="menu-group-label"][data-inset]{padding-left:${px(start + box.icon + box.gap)}}`,
+    ];
+  }),
+];
+
+const TT = `[data-slot="tooltip-content"]`;
+
+const tooltips = [
+  ...floating(TT),
+  `${TT}{display:flex;align-items:baseline;gap:${px(tooltip.gap)};max-width:${px(tooltip.maxWidth)};padding:${px(tooltip.padY)} ${px(tooltip.padX)};${written(tooltip.words)}}`,
+  `${TT}[data-instant]{transition:none}`,
+  `${TT} [data-slot="tooltip-shortcut"]{color:${ref("color", tooltip.shortcut)}}`,
+];
+
+const PC = `[data-slot="popover-content"]`;
+
+const popovers = [
+  ...floating(PC),
+  `${PC}{display:flex;flex-direction:column;gap:${px(popover.gap)};max-width:${px(popover.maxWidth)};padding:${px(popover.pad)};${type("body", "regular")}}`,
+  `${PC} [data-slot="popover-title"]{margin:0;${written(popover.title)}}`,
+];
+
 /** The whole system as one stylesheet: the tokens of the core, and each component drawn from its contract. */
-export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters].join("\n");
+export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...menus, ...tooltips, ...popovers].join("\n");

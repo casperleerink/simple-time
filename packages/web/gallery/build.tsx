@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { type ButtonVariant, button, type ControlSize, control, field, font, type ValueSize, valueControl } from "@system/core";
 import { Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button, Fader, IconButton, Knob, Meter, SegmentedControl, systemCss, TextField } from "../src";
+import { Button, Card, Fader, IconButton, Knob, Menu, type MenuEntry, Meter, Popover, SegmentedControl, systemCss, TextField, Tooltip } from "../src";
 
 const sizes = Object.keys(control.sizes) as ControlSize[];
 const variants = Object.keys(button.variants) as ButtonVariant[];
@@ -12,11 +12,13 @@ const item = `[data-slot="segmented-control-item"]`;
 const previewCss = systemCss
   .replaceAll(":hover", `:is(:hover,[data-preview~="hover"] :not(${item}:not(:last-of-type)))`)
   .replaceAll(":active", `:is(:active,[data-preview~="pressed"] :not(${item}:not(:last-of-type)))`)
+  .replaceAll("[data-highlighted]", `:is([data-highlighted],[data-preview] :nth-child(2 of [data-slot="menu-item"]))`)
+  .replaceAll(`[data-modality="keyboard"]`, `:is([data-modality="keyboard"],[data-preview~="focus"] *)`)
   .replaceAll(":focus-visible", `:is(:focus-visible,[data-preview~="focus"] :not(${item}[data-unchecked],[data-control] input),[data-preview~="typing"] input)`);
 
 const galleryCss = `
 .gallery{display:grid;gap:var(--space-32);padding:var(--space-16);overflow-x:auto;border-radius:var(--radius-lg);background:var(--color-frame);color:var(--color-text);font:400 12px/16px var(--font);-webkit-font-smoothing:antialiased}
-.gallery section{display:grid;align-items:center;justify-items:start;gap:var(--space-12) var(--space-24)}
+.gallery>section{display:grid;align-items:center;justify-items:start;gap:var(--space-12) var(--space-24)}
 .gallery .buttons{grid-template-columns:64px repeat(4,max-content)}
 .gallery .segments{grid-template-columns:64px repeat(3,max-content)}
 .gallery .knobs{grid-template-columns:64px repeat(2,max-content);gap:var(--space-16) var(--space-32)}
@@ -29,11 +31,17 @@ const galleryCss = `
 .gallery .stack{display:grid;gap:var(--space-16);width:200px}
 .gallery .faders{grid-template-columns:64px repeat(2,max-content);gap:var(--space-16) var(--space-32)}
 .gallery .faders .set{align-items:flex-start;gap:var(--space-16)}
-.gallery .faders [data-orientation="vertical"][data-slot="meter"]{margin-top:6px}`;
+.gallery .faders [data-orientation="vertical"][data-slot="meter"]{margin-top:6px}
+.gallery .floats{grid-template-columns:64px repeat(2,max-content);align-items:start;gap:var(--space-24) var(--space-32)}
+.gallery .floats .set{flex-direction:column;align-items:flex-start;gap:var(--space-4)}
+.gallery .floats .ground{padding:var(--space-16);border-radius:var(--radius-lg);background:var(--color-surface)}
+.gallery .cards{grid-template-columns:64px 280px}
+.gallery .cards .set{display:block}
+.gallery .cards .row{display:flex;gap:var(--space-16)}`;
 
 type Row = { state: string; preview?: string; cells: ReactNode[] };
 
-const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields" | "knobs" | "faders"; heads: string[]; rows: Row[] }) => (
+const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields" | "knobs" | "faders" | "floats" | "cards"; heads: string[]; rows: Row[] }) => (
   <section className={layout}>
     <h2>{title}</h2>
     <span />
@@ -165,6 +173,64 @@ const faders: Row[] = [
   { state: "Across", cells: [across("md")] },
 ];
 
+const nothing = () => {};
+const track: readonly MenuEntry[] = [
+  { label: "Rename", shortcut: "mod+r", onSelect: nothing },
+  { label: "Duplicate", shortcut: "mod+d", onSelect: nothing },
+  { label: "Freeze", disabled: true, onSelect: nothing },
+  { type: "submenu", label: "Send to", items: [{ label: "Reverb", onSelect: nothing }] },
+  { type: "separator" },
+  { label: "Delete", danger: true, shortcut: "backspace", onSelect: nothing },
+];
+const view: readonly MenuEntry[] = [
+  { type: "group", label: "Insert", items: [
+    { label: "Filter", icon: "filter", onSelect: nothing },
+    { label: "Reverb", icon: "reverb", onSelect: nothing },
+    { label: "Empty slot", onSelect: nothing },
+  ] },
+  { type: "separator" },
+  { type: "checkbox", label: "Snap to grid", checked: true, onCheckedChange: nothing },
+  { type: "checkbox", label: "Follow playhead", checked: false, onCheckedChange: nothing },
+];
+
+const opened = (size: "sm" | "md") => [
+  <Menu key="track" size={size} defaultOpen trigger={<Button size={size} trailing="down">Track</Button>} items={track} />,
+  <Menu key="view" size={size} defaultOpen trigger={<Button size={size} trailing="down">View</Button>} items={view} />,
+];
+
+const menus: Row[] = [
+  { state: "md, hover", preview: "", cells: opened("md") },
+  { state: "md, keyboard", preview: "focus", cells: opened("md") },
+  { state: "sm, hover", preview: "", cells: opened("sm") },
+];
+
+const floats: Row[] = [
+  {
+    state: "On the frame",
+    cells: [
+      <Tooltip key="tip" defaultOpen label="Bypass" shortcut="mod+b"><Button variant="ghost">Tooltip</Button></Tooltip>,
+      <Popover key="pop" defaultOpen title="Filter" trigger={<Button trailing="down">Popover</Button>}>
+        <div style={{ display: "flex", gap: 8 }}>{dials("md").slice(0, 2)}</div>
+      </Popover>,
+    ],
+  },
+  {
+    state: "On a card",
+    cells: [
+      <div key="tip" className="ground set"><Tooltip defaultOpen label="Bypass" shortcut="mod+b"><Button variant="ghost">Tooltip</Button></Tooltip></div>,
+      <div key="pop" className="ground set"><Popover defaultOpen title="Filter" trigger={<Button trailing="down">Popover</Button>}>
+        <div style={{ display: "flex", gap: 8 }}>{dials("md").slice(0, 2)}</div>
+      </Popover></div>,
+    ],
+  },
+];
+
+const cards: Row[] = [
+  { state: "Plain", cells: [<Card key="plain"><div className="row">{dials("md")}</div></Card>] },
+  { state: "Title", cells: [<Card key="title" title="Filter"><div className="row">{dials("md")}</div></Card>] },
+  { state: "Action", cells: [<Card key="action" title="Filter" action={<IconButton size="sm" variant="ghost" icon="power" label="Bypass" />}><div className="row">{dials("md")}</div></Card>] },
+];
+
 const layerCss = await Bun.file(new URL(import.meta.resolve("@ui-sdk/core/layer.css"))).text();
 
 const sections = {
@@ -174,6 +240,9 @@ const sections = {
   segmented: <Matrix title="Segmented control" layout="segments" heads={sizes} rows={segments} />,
   knob: <Matrix title="Knob" layout="knobs" heads={knobSizes} rows={knobs} />,
   fader: <Matrix title="Fader and meter" layout="faders" heads={knobSizes} rows={faders} />,
+  card: <Matrix title="Card" layout="cards" heads={[""]} rows={cards} />,
+  menu: <Matrix title="Menu" layout="floats" heads={["Actions", "Icons, groups and checks"]} rows={menus} />,
+  float: <Matrix title="Tooltip and popover" layout="floats" heads={["Tooltip", "Popover"]} rows={floats} />,
   field: <Matrix title="Text field" layout="fields" heads={[...field.input.sizes]} rows={fields} />,
 };
 

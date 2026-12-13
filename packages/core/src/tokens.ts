@@ -48,6 +48,7 @@ export const edge = { rest: 0.3, hover: 0.5 } as const;
 export const state = { hover: 0.08, pressed: 0.14, disabled: 0.4 } as const;
 
 export type Color = keyof typeof color;
+export type Ground = (typeof grounds)[number];
 export type Text = keyof typeof text;
 export type Weight = keyof typeof weight;
 export type Space = (typeof space)[number];
