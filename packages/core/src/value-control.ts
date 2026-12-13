@@ -1,0 +1,29 @@
+import { caption, type Look, type Words } from "./control";
+import type { Color, Radius, Space } from "./tokens";
+
+/**
+ * What a knob and a fader share: a handle that is dragged, with a grip on it, and the name and the value of the control.
+ * `look` paints the grip, and its text colour draws the line from `origin` to the value. `width` keeps a row of controls in line.
+ */
+export const valueControl = {
+  gap: 4,
+  sizes: { md: { width: 64 }, lg: { width: 80 } },
+  look: { fill: "raised", text: "ink" },
+  track: "border",
+  label: caption,
+  value: { text: "label", weight: "medium", color: "text", radius: "sm" },
+} as const satisfies {
+  gap: Space;
+  sizes: Record<string, { width: number }>;
+  look: Look;
+  track: Color;
+  label: Words;
+  value: Words & { radius: Radius };
+};
+
+export type ValueSize = keyof typeof valueControl.sizes;
+
+/** How long a fader's rail and a meter's bar are, so that the two line up side by side. */
+export const lengths = { md: 96, lg: 160 } as const satisfies Record<ValueSize, number>;
+
+export type Orientation = "vertical" | "horizontal";

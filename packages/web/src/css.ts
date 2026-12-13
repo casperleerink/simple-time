@@ -7,14 +7,19 @@ import {
   color,
   control,
   edgeOf,
+  fader,
   field,
   focus,
   focusOf,
   font,
   icons,
   knob,
+  lengths,
   type Look,
+  meter,
   nested,
+  type Orientation,
+  positionOf,
   type Radius,
   radius,
   segmented,
@@ -22,6 +27,8 @@ import {
   state,
   type Text,
   text,
+  type ValueSize,
+  valueControl,
   type Weight,
   type Words,
   weight,
@@ -141,37 +148,108 @@ const segments = [
   ...sizes.flatMap((size) => sized(`${S}[data-size="${size}"] ${I}`, nested(size, segmented.inset), segmented.weight)),
 ];
 
-const K = `[data-slot="number-input"][data-knob]`;
-const D = `${K} [data-part="turn"]`;
-const V = `${K} [data-part="value"]`;
-const over = (alpha: number) => `color-mix(in srgb,${ref("color", knob.look.text)} ${alpha * 100}%,${ref("color", knob.look.fill)})`;
-const stroke = (tone: Color, width: number) => `fill:none;stroke:${ref("color", tone)};stroke-width:${width};stroke-linecap:round`;
+const C = `[data-slot="number-input"][data-control]`;
+const H = `${C} [data-part="handle"]`;
+const grip = `${H} [data-part="grip"]`;
+const V = `${C} [data-part="value"]`;
+const { look, track } = valueControl;
+const over = (alpha: number) => `color-mix(in srgb,${ref("color", look.text)} ${alpha * 100}%,${ref("color", look.fill)})`;
+const px = (points: number) => `${points}px`;
 
-const knobs = [
-  `${K}{display:inline-flex;flex:none;flex-direction:column;align-items:center;gap:${knob.gap}px}`,
-  `${K}[data-disabled]{opacity:${state.disabled}}`,
-  ...Object.entries(knob.sizes).flatMap(([size, { dial, width }]) => [
-    `${K}[data-knob="${size}"]{width:${width}px}`,
-    `${K}[data-knob="${size}"] [data-part="turn"]{width:${dial}px;height:${dial}px}`,
-  ]),
-  `${D}{position:relative;display:block;border-radius:50%;outline:0;cursor:ns-resize;touch-action:none;user-select:none}`,
-  `${K} [data-part="dial"]{position:absolute;inset:0;display:block}`,
-  `${D} [data-part="disc"]{position:absolute;inset:${((knob.grid / 2 - knob.disc) / knob.grid) * 100}%;border-radius:50%}`,
-  filled(`${D} [data-part="disc"]`, knob.look),
-  `${D}:hover:not([aria-disabled="true"]) [data-part="disc"]{background-color:${over(state.hover)}}`,
-  `${D}[data-dragging] [data-part="disc"]{background-color:${over(state.pressed)}}`,
-  ...outlined(`${D} [data-part="disc"]`, knob.look, { focus: ":focus-visible *" }),
-  `${K} [data-part="track"]{${stroke(knob.track, knob.arc.stroke)}}`,
-  `${K} [data-part="arc"]{${stroke(knob.look.text, knob.arc.stroke)}}`,
-  `${K} [data-part="pointer"]{${stroke(knob.look.text, knob.pointer.stroke)}}`,
-  `${K} [data-part="caption"]{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${written(knob.label)}}`,
-  `${V}{position:relative;align-self:stretch;border-radius:${ref("radius", knob.value.radius)};text-align:center;white-space:nowrap;cursor:text;${written(knob.value)}}`,
+/** The sides of a control that runs up, or to the right. */
+const axes = {
+  vertical: { long: "height", short: "width", start: "bottom", end: "top", cross: "left", shift: "-50% 0", to: "top", cursor: "ns-resize" },
+  horizontal: { long: "width", short: "height", start: "left", end: "right", cross: "top", shift: "0 -50%", to: "right", cursor: "ew-resize" },
+} as const satisfies Record<Orientation, Record<string, string>>;
+const orientations = Object.keys(axes) as Orientation[];
+const valueSizes = Object.keys(valueControl.sizes) as ValueSize[];
+
+const valueControls = [
+  `${C}{display:inline-flex;flex:none;flex-direction:column;align-items:center;gap:${valueControl.gap}px}`,
+  `${C}[data-disabled]{opacity:${state.disabled}}`,
+  `${H}{position:relative;display:block;flex:none;outline:0;touch-action:none;user-select:none}`,
+  filled(grip, look),
+  `${H}:hover:not([aria-disabled="true"]) [data-part="grip"]{background-color:${over(state.hover)}}`,
+  `${H}[data-dragging] [data-part="grip"]{background-color:${over(state.pressed)}}`,
+  ...outlined(grip, look, { focus: ":focus-visible *" }),
+  `${C} [data-part="caption"]{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${written(valueControl.label)}}`,
+  `${V}{position:relative;align-self:stretch;border-radius:${ref("radius", valueControl.value.radius)};text-align:center;white-space:nowrap;cursor:text;${written(valueControl.value)}}`,
   `${V}:hover{background-color:${at("currentColor", state.hover)}}`,
   `${V} input{position:absolute;inset:0;box-sizing:border-box;width:100%;margin:0;padding:0;border:0;outline:0;background:none;color:inherit;font:inherit;text-align:inherit;opacity:0}`,
   `${V}:has(input:focus-visible) input{opacity:1}`,
   `${V}:has(input:focus-visible) [data-part="readout"]{visibility:hidden}`,
-  ...outlined(V, { text: knob.value.color }, { focus: ":has(input:focus-visible)" }),
+  ...outlined(V, { text: valueControl.value.color }, { focus: ":has(input:focus-visible)" }),
+];
+
+const K = `${C}[data-control="knob"]`;
+const stroke = (tone: Color, width: number) => `fill:none;stroke:${ref("color", tone)};stroke-width:${width};stroke-linecap:round`;
+
+const knobs = [
+  ...valueSizes.flatMap((size) => [
+    `${K}[data-size="${size}"]{width:${valueControl.sizes[size].width}px}`,
+    `${K}[data-size="${size}"] [data-part="handle"]{width:${knob.sizes[size]}px;height:${knob.sizes[size]}px}`,
+  ]),
+  `${K} [data-part="handle"]{border-radius:50%;cursor:${axes.vertical.cursor}}`,
+  `${K} [data-part="dial"]{position:absolute;inset:0;display:block}`,
+  `${K} [data-part="grip"]{position:absolute;inset:${((knob.grid / 2 - knob.grip) / knob.grid) * 100}%;border-radius:50%}`,
+  `${K} [data-part="track"]{${stroke(track, knob.arc.stroke)}}`,
+  `${K} [data-part="arc"]{${stroke(look.text, knob.arc.stroke)}}`,
+  `${K} [data-part="pointer"]{${stroke(look.text, knob.pointer.stroke)}}`,
+];
+
+const FD = `${C}[data-control="fader"]`;
+const travel = `(100% - ${fader.grip.length}px)`;
+
+const faders = [
+  `${FD} :is([data-part="rail"],[data-part="fill"],[data-part="grip"]){position:absolute;border-radius:${ref("radius", "full")}}`,
+  `${FD} [data-part="rail"]{background-color:${ref("color", track)}}`,
+  `${FD} [data-part="fill"]{background-color:${ref("color", look.text)}}`,
+  `${FD} [data-part="grip"]::after{content:"";position:absolute;inset:0;margin:auto;border-radius:${px(fader.mark.stroke / 2)};background-color:currentColor}`,
+  ...valueSizes.map((size) => `${FD}[data-orientation="vertical"][data-size="${size}"]{width:${valueControl.sizes[size].width}px}`),
+  `${FD}[data-orientation="horizontal"]{display:grid;grid-template:"caption value" auto "handle handle" auto/1fr auto;align-items:center;justify-items:start;column-gap:${valueControl.gap * 2}px}`,
+  `${FD}[data-orientation="horizontal"] [data-part="handle"]{grid-area:handle;justify-self:stretch}`,
+  `${FD}[data-orientation="horizontal"] [data-part="caption"]{margin-left:${px(fader.grip.length / 2)}}`,
+  `${FD}[data-orientation="horizontal"] [data-part="value"]{min-width:${valueControl.sizes.md.width / 2}px;margin-right:${px(fader.grip.length / 2 - valueControl.gap)};padding:0 ${valueControl.gap}px;text-align:end}`,
+  ...orientations.flatMap((orientation) => {
+    const a = axes[orientation];
+    const here = `${FD}[data-orientation="${orientation}"]`;
+    const line = `${a.cross}:50%;${a.short}:${px(fader.rail)};translate:${a.shift}`;
+    return [
+      `${here} [data-part="handle"]{${a.short}:${px(fader.grip.width)};cursor:${a.cursor}}`,
+      ...(orientation === "vertical" ? valueSizes.map((size) => `${here}[data-size="${size}"] [data-part="handle"]{${a.long}:${px(lengths[size] + fader.grip.length)}}`) : []),
+      `${here} [data-part="rail"]{${line};${a.start}:${px(fader.grip.length / 2)};${a.end}:${px(fader.grip.length / 2)}}`,
+      `${here} [data-part="fill"]{${line};${a.start}:calc(${px(fader.grip.length / 2)} + min(var(--origin),var(--position))*${travel});${a.long}:calc(max(var(--position) - var(--origin),var(--origin) - var(--position))*${travel})}`,
+      `${here} [data-part="grip"]{${a.cross}:0;${a.short}:100%;${a.long}:${px(fader.grip.length)};${a.start}:calc(var(--position)*${travel})}`,
+      `${here} [data-part="grip"]::after{${a.short}:${px(fader.mark.length)};${a.long}:${px(fader.mark.stroke)}}`,
+    ];
+  }),
+];
+
+const M = `[data-slot="meter"][data-size]`;
+const share = (level: number) => `${(positionOf("decibel", level, meter.range) * 100).toFixed(2)}%`;
+const zones = meter.zones
+  .map((zone, index) => `${ref("color", zone.color)} ${share(zone.from)} ${share(meter.zones[index + 1]?.from ?? meter.range.max)}`)
+  .join(",");
+
+const meters = [
+  `${M}{display:inline-flex;flex:none;gap:${px(meter.gap)}}`,
+  `${M} [data-part="bar"]{position:relative;overflow:hidden;border-radius:${ref("radius", "full")};background-color:${ref("color", meter.track)}}`,
+  `${M} :is([data-part="level"],[data-part="peak"]){position:absolute}`,
+  `${M} [data-part="level"]{inset:0}`,
+  `${M} [data-part="peak"]{background-color:${ref("color", look.text)}}`,
+  ...orientations.flatMap((orientation) => {
+    const a = axes[orientation];
+    const here = `${M}[data-orientation="${orientation}"]`;
+    const clip = orientation === "vertical" ? "calc((1 - var(--level))*100%) 0 0 0" : "0 calc((1 - var(--level))*100%) 0 0";
+    return [
+      `${here}{${orientation === "vertical" ? "flex-direction:row" : "display:flex;flex-direction:column"}}`,
+      `${here} [data-part="bar"]{${a.short}:${px(meter.bar)}}`,
+      ...(orientation === "vertical" ? valueSizes.map((size) => `${here}[data-size="${size}"] [data-part="bar"]{${a.long}:${px(lengths[size])}}`) : []),
+      `${here} [data-part="level"]{background-image:linear-gradient(to ${a.to},${zones});clip-path:inset(${clip})}`,
+      `${here} [data-part="peak"]{${a.cross}:0;${a.short}:100%;${a.long}:${px(meter.peak)};${a.start}:calc(var(--peak)*(100% - ${px(meter.peak)}))}`,
+    ];
+  }),
 ];
 
 /** The whole system as one stylesheet: the tokens of the core, and each component drawn from its contract. */
-export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...knobs].join("\n");
+export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters].join("\n");

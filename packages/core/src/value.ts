@@ -49,9 +49,8 @@ export const move = { key: 0.01, page: 0.1, coarse: 10, fine: 0.1 } as const;
 
 export type Modifier = { shiftKey: boolean; altKey: boolean };
 
-/** A position after a move of `share` of the range, like a drag over that share of the control's travel. */
-export const moved = (position: number, share: number, { shiftKey, altKey }: Modifier) =>
-  clamp(position + share * (altKey ? move.fine : shiftKey ? move.coarse : 1));
+/** A position after a move of `share` of the range, like a drag over that share of the control's travel. It can lie past either end. */
+export const moved = (position: number, share: number, { shiftKey, altKey }: Modifier) => position + share * (altKey ? move.fine : shiftKey ? move.coarse : 1);
 
 /** A value after a key moved it by `share` of the range. It always moves at least one step. */
 export const nudged = (unit: Unit, value: number, range: Range, share: number, modifier: Modifier) => {

@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { type ButtonVariant, button, type ControlSize, control, field, font, type KnobSize, knob } from "@system/core";
+import { type ButtonVariant, button, type ControlSize, control, field, font, type ValueSize, valueControl } from "@system/core";
 import { Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button, IconButton, Knob, SegmentedControl, systemCss, TextField } from "../src";
+import { Button, Fader, IconButton, Knob, Meter, SegmentedControl, systemCss, TextField } from "../src";
 
 const sizes = Object.keys(control.sizes) as ControlSize[];
 const variants = Object.keys(button.variants) as ButtonVariant[];
@@ -12,7 +12,7 @@ const item = `[data-slot="segmented-control-item"]`;
 const previewCss = systemCss
   .replaceAll(":hover", `:is(:hover,[data-preview~="hover"] :not(${item}:not(:last-of-type)))`)
   .replaceAll(":active", `:is(:active,[data-preview~="pressed"] :not(${item}:not(:last-of-type)))`)
-  .replaceAll(":focus-visible", `:is(:focus-visible,[data-preview~="focus"] :not(${item}[data-unchecked],[data-knob] input),[data-preview~="typing"] input)`);
+  .replaceAll(":focus-visible", `:is(:focus-visible,[data-preview~="focus"] :not(${item}[data-unchecked],[data-control] input),[data-preview~="typing"] input)`);
 
 const galleryCss = `
 .gallery{display:grid;gap:var(--space-32);padding:var(--space-16);overflow-x:auto;border-radius:var(--radius-lg);background:var(--color-frame);color:var(--color-text);font:400 12px/16px var(--font);-webkit-font-smoothing:antialiased}
@@ -25,11 +25,15 @@ const galleryCss = `
 .gallery .fields .state{padding-top:30px}
 .gallery h2{grid-column:1/-1;margin:0;font-size:14px;line-height:20px;font-weight:600}
 .gallery .head,.gallery .state{color:var(--color-text-muted)}
-.gallery .set{display:flex;align-items:center;gap:var(--space-8)}`;
+.gallery .set{display:flex;align-items:center;gap:var(--space-8)}
+.gallery .stack{display:grid;gap:var(--space-16);width:200px}
+.gallery .faders{grid-template-columns:64px repeat(2,max-content);gap:var(--space-16) var(--space-32)}
+.gallery .faders .set{align-items:flex-start;gap:var(--space-16)}
+.gallery .faders [data-orientation="vertical"][data-slot="meter"]{margin-top:6px}`;
 
 type Row = { state: string; preview?: string; cells: ReactNode[] };
 
-const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields" | "knobs"; heads: string[]; rows: Row[] }) => (
+const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields" | "knobs" | "faders"; heads: string[]; rows: Row[] }) => (
   <section className={layout}>
     <h2>{title}</h2>
     <span />
@@ -122,19 +126,42 @@ const fields: Row[] = [
   { state: "Icon", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Tracks" leading="filter" placeholder="Filter tracks" />) },
 ];
 
-const dials = (size: KnobSize, disabled?: boolean) => [
+const dials = (size: ValueSize, disabled?: boolean) => [
   <Knob key="cutoff" size={size} label="Cutoff" unit="hertz" min={20} max={20000} defaultValue={1200} disabled={disabled} />,
   <Knob key="gain" size={size} label="Gain" unit="decibel" min={-24} max={24} step={0.5} defaultValue={6} origin={0} disabled={disabled} />,
   <Knob key="mix" size={size} label="Mix" unit="percent" min={0} max={100} defaultValue={100} disabled={disabled} />,
 ];
 
-const knobSizes = Object.keys(knob.sizes) as KnobSize[];
+const knobSizes = Object.keys(valueControl.sizes) as ValueSize[];
 const knobs: Row[] = [
   { state: "Rest", cells: knobSizes.map((size) => dials(size)) },
   { state: "Hover", preview: "hover", cells: knobSizes.map((size) => dials(size)) },
   { state: "Focus", preview: "focus", cells: knobSizes.map((size) => dials(size)) },
   { state: "Typing", preview: "typing", cells: knobSizes.map((size) => dials(size)) },
   { state: "Disabled", cells: knobSizes.map((size) => dials(size, true)) },
+];
+
+const strip = (size: ValueSize, disabled?: boolean) => [
+  <Fader key="level" size={size} label="Level" unit="decibel" min={-60} max={6} step={0.1} defaultValue={-12} disabled={disabled} />,
+  <Fader key="pan" size={size} label="Pan" min={-100} max={100} defaultValue={30} origin={0} disabled={disabled} />,
+  <Meter key="meter" size={size} label="Output" levels={disabled ? [-60, -60] : [-9, -15]} peaks={disabled ? undefined : [-3, -8]} />,
+  <Meter key="loud" size={size} label="Input" levels={disabled ? [-60] : [2]} peaks={disabled ? undefined : [4]} />,
+];
+
+const across = (size: ValueSize, disabled?: boolean) => (
+  <div key={size} className="stack">
+    <Fader size={size} orientation="horizontal" label="Level" unit="decibel" min={-60} max={6} step={0.1} defaultValue={-12} disabled={disabled} />
+    <Fader size={size} orientation="horizontal" label="Pan" min={-100} max={100} defaultValue={30} origin={0} disabled={disabled} />
+    <Meter size={size} orientation="horizontal" label="Output" levels={disabled ? [-60, -60] : [-9, -15]} peaks={disabled ? undefined : [-3, -8]} />
+  </div>
+);
+
+const faders: Row[] = [
+  { state: "Rest", cells: knobSizes.map((size) => strip(size)) },
+  { state: "Hover", preview: "hover", cells: knobSizes.map((size) => strip(size)) },
+  { state: "Focus", preview: "focus", cells: knobSizes.map((size) => strip(size)) },
+  { state: "Disabled", cells: knobSizes.map((size) => strip(size, true)) },
+  { state: "Across", cells: [across("md")] },
 ];
 
 const layerCss = await Bun.file(new URL(import.meta.resolve("@ui-sdk/core/layer.css"))).text();
@@ -145,6 +172,7 @@ const sections = {
   )),
   segmented: <Matrix title="Segmented control" layout="segments" heads={sizes} rows={segments} />,
   knob: <Matrix title="Knob" layout="knobs" heads={knobSizes} rows={knobs} />,
+  fader: <Matrix title="Fader and meter" layout="faders" heads={knobSizes} rows={faders} />,
   field: <Matrix title="Text field" layout="fields" heads={[...field.input.sizes]} rows={fields} />,
 };
 
