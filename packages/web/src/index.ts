@@ -21,4 +21,5 @@ export * from "./toast";
 export * from "./toggle";
 export { Toolbar, type ToolbarProps, ToolbarSeparator } from "./toolbar";
 export * from "./tooltip";
+export * from "./tree";
 export type { ValueProps } from "./value-control";

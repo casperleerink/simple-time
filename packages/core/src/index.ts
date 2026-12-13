@@ -24,6 +24,7 @@ export * from "./toast";
 export * from "./tokens";
 export * from "./toolbar";
 export * from "./tooltip";
+export * from "./tree";
 export * from "./value";
 export * from "./value-control";
 export * from "./writing";

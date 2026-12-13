@@ -48,6 +48,7 @@ import {
   toggle,
   toolbar,
   tooltip,
+  tree,
   type ValueSize,
   valueControl,
   type Weight,
@@ -355,8 +356,9 @@ const layouts = [
   `[data-part="named"] [data-part="caption"]{${written(field.label)}}`,
 ];
 
-const L = `:is([data-slot="listbox"],[data-part="list"])`;
-const LR = `:is([data-slot="listbox-item"],[data-part="list-row"])`;
+const TREE = `[data-slot="tree"]`;
+const L = `:is([data-slot="listbox"],[data-part="list"],${TREE})`;
+const LR = `:is([data-slot="listbox-item"],[data-part="list-row"],[data-slot="tree-label"])`;
 const still = `:not([data-disabled],:disabled)`;
 const cut = `min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap`;
 
@@ -377,6 +379,15 @@ const lists = [
   `${LR} [data-part="row-label"]{${cut};${written(list.label)}}`,
   `${LR} [data-part="row-description"]{${cut};${written(list.description)}}`,
   `${LR} [data-part="row-meta"]{flex:none;margin-left:${px(list.trail - list.inner)};${written(list.meta)}}`,
+];
+
+const trees = [
+  `${TREE} :is([data-slot="tree-item"],[data-slot="tree-group"]){display:flex;flex-direction:column;gap:${px(list.gap)};min-width:0;margin:0;padding:0;outline:0;list-style:none}`,
+  `${TREE} [data-slot="tree-label"]{padding-left:calc(${px(list.padX)} + (var(--tree-level) - 1)*${px(tree.indent)})}`,
+  ...outlined(`${TREE} [data-slot="tree-item"]:focus-visible>[data-slot="tree-label"]`, list.row, { focus: "*" }),
+  `${TREE} [data-slot="tree-indicator"]{display:flex;flex:none;width:${px(control.sizes.md.icon)};color:${ref("color", tree.arrow)};transition:rotate ${motion.slide}ms ${ease}}`,
+  `${TREE} [data-slot="tree-indicator"][data-expanded]{rotate:90deg}`,
+  `@media (prefers-reduced-motion:reduce){${TREE} [data-slot="tree-indicator"]{transition:none}}`,
 ];
 
 const SA = `[data-slot="scroll-area"]`;
@@ -620,4 +631,4 @@ const toolbars = [
   ...sizes.map((size) => `${TB}[data-size="${size}"] ${rod}{margin:${px(clearance(size))}}`),
 ];
 
-export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...layouts, ...lists, ...scrolls, ...reached, ...menus, ...selects, ...tooltips, ...popovers, ...choices, ...dialogs, ...toasts, ...tabbed, ...toolbars].join("\n");
+export const systemCss = [tokens, icon, ...buttons, ...fields, ...segments, ...valueControls, ...knobs, ...faders, ...meters, ...cards, ...layouts, ...lists, ...trees, ...scrolls, ...reached, ...menus, ...selects, ...tooltips, ...popovers, ...choices, ...dialogs, ...toasts, ...tabbed, ...toolbars].join("\n");

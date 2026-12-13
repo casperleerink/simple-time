@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { type ButtonVariant, button, type ControlSize, control, dialog, field, tabs as tabRules, font, type ValueSize, valueControl } from "@system/core";
 import { Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button, Card, Checkbox, Dialog, Divider, Fader, Group, IconButton, IconToggle, Knob, List, Menu, type MenuEntry, Meter, Popover, RadioGroup, Readout, Row, ScrollArea, SegmentedControl, Select, Stack, Switch, systemCss, Tabs, Text, TextField, Toggle, Toolbar, ToolbarSeparator, Tooltip } from "../src";
+import { Button, Card, Checkbox, Dialog, Divider, Fader, Group, IconButton, IconToggle, Knob, List, Menu, type MenuEntry, Meter, Popover, RadioGroup, Readout, Row, ScrollArea, SegmentedControl, Select, Stack, Switch, systemCss, Tabs, Text, TextField, Toggle, Toolbar, ToolbarSeparator, Tooltip, Tree } from "../src";
 
 const sizes = Object.keys(control.sizes) as ControlSize[];
 const variants = Object.keys(button.variants) as ButtonVariant[];
@@ -494,6 +494,33 @@ const lists: Shown[] = [
   },
 ];
 
+const library = [
+  {
+    value: "pianos",
+    label: "Pianos",
+    children: [
+      { value: "felt", label: "Felt upright", meta: "Soft" },
+      { value: "hall", label: "Concert grand in a large hall", meta: "Wide" },
+      { value: "prepared", label: "Prepared", children: [{ value: "bolts", label: "Bolts and rubber" }] },
+    ],
+  },
+  { value: "effects", label: "Effects", children: [{ value: "tape", label: "Worn tape" }] },
+  { value: "empty", label: "Untitled", disabled: true },
+] as const;
+
+const branched = (state: string, preview?: string): Shown => ({
+  state,
+  preview,
+  cells: [
+    <Tree key="tree" label="Library" nodes={library} defaultExpanded={["pianos"]} defaultValue="hall" />,
+    <Card key="card" title="Library">
+      <Tree label="Library" nodes={library} defaultExpanded={["pianos", "prepared"]} defaultValue="bolts" />
+    </Card>,
+  ],
+});
+
+const trees: Shown[] = [branched("Rest"), branched("Hover", "hover"), branched("Focus", "focus")];
+
 const sections = {
   button: variants.map((variant) => (
     <Matrix key={variant} title={`Button, ${variant}`} layout="buttons" heads={["Label", "Icon only", "Leading icon", "Trailing icon"]} rows={buttons(variant)} />
@@ -507,6 +534,7 @@ const sections = {
   toolbar: <Matrix title="Toolbar" layout="bars" heads={sizes} rows={bars} />,
   dialog: <Matrix title="Dialog" layout="dialogs" heads={[""]} rows={dialogs} />,
   card: <Matrix title="Card" layout="cards" heads={[""]} rows={cards} />,
+  tree: <Matrix title="Tree" layout="lists" heads={["On the page", "In a card"]} rows={trees} />,
   list: <Matrix title="List and scroll area" layout="lists" heads={["One is chosen", "Each is pressed"]} rows={lists} />,
   menu: <Matrix title="Menu" layout="floats" heads={["Actions", "Icons, groups and checks"]} rows={menus} />,
   float: <Matrix title="Tooltip and popover" layout="floats" heads={["Tooltip", "Popover"]} rows={floats} />,
