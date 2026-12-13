@@ -53,19 +53,25 @@ const filled = (control: string, look: Look) =>
 
 const line = (tone: Color, alpha: number) => `inset 0 0 0 ${focus.line}px ${at(ref("color", tone), alpha)}`;
 
-/** The line around a control: quiet at rest, stronger under the pointer. */
-const edged = (control: string, tone: Color, hovered?: string) => [
-  `${control}{box-shadow:${line(tone, edgeOf(tone).rest)}}`,
-  ...(hovered ? [`${hovered}{box-shadow:${line(tone, edgeOf(tone).hover)}}`] : []),
-];
-
-/** Keyboard focus, the same on every control: the line on its edge, and the ring around it. */
-const focused = (focusedControl: string, look: Look) => {
+/**
+ * The line around a control, and its keyboard focus: the line on its edge and the ring around it.
+ * Each state weighs the same, so the later one wins: rest, then the pointer, then focus.
+ */
+const outlined = (control: string, look: Look, when: { hover?: string; focus?: string }) => {
   const { color: tone, lineAlpha, ringAlpha, gap } = focusOf(look);
   const ring = `0 0 0 ${gap + focus.line + focus.ring}px ${at(ref("color", tone), ringAlpha)}`;
-  return look.edge
-    ? `${focusedControl}{box-shadow:${line(tone, lineAlpha)},${ring}}`
-    : `${focusedControl}{outline:${focus.line}px solid ${at(ref("color", tone), lineAlpha)};outline-offset:${gap}px;box-shadow:${ring}}`;
+  const edge = look.edge && { tone: look.edge, ...edgeOf(look.edge) };
+  return [
+    ...(edge ? [`${control}{box-shadow:${line(edge.tone, edge.rest)}}`] : []),
+    ...(edge && when.hover ? [`${control}:where(${when.hover}){box-shadow:${line(edge.tone, edge.hover)}}`] : []),
+    ...(when.focus
+      ? [
+          edge
+            ? `${control}:where(${when.focus}){box-shadow:${line(tone, lineAlpha)},${ring}}`
+            : `${control}:where(${when.focus}){outline:${focus.line}px solid ${at(ref("color", tone), lineAlpha)};outline-offset:${gap}px;box-shadow:${ring}}`,
+        ]
+      : []),
+  ];
 };
 
 /** A control that is pressed: it lays some of its own text colour over its fill while hovered and held. */
@@ -86,7 +92,7 @@ const buttons = [
   ]),
   ...Object.entries(button.variants).flatMap(([name, look]) => {
     const variant = `${B}[data-variant="${name}"]`;
-    return [filled(variant, look), focused(`${variant}:focus-visible`, look)];
+    return [filled(variant, look), ...outlined(variant, look, { focus: ":focus-visible" })];
   }),
 ];
 
@@ -95,10 +101,9 @@ const G = `[data-slot="input-group"]`;
 const words = (part: string, { text: size, weight: w, color: tone }: { text: Text; weight: Weight; color: Color }) =>
   `${F} [data-slot="field-${part}"]{margin:0;${type(size, w)};color:${ref("color", tone)}}`;
 const invalid = `${F}[data-invalid] ${G}`;
-const typedIn = (group: string, look: Look & { edge: Color }) => [
+const typedIn = (group: string, look: Look) => [
   filled(group, look),
-  ...edged(group, look.edge, `${group}:hover:not([data-disabled])`),
-  focused(`${group}:has(input:focus-visible)`, look),
+  ...outlined(group, look, { hover: ":hover:not([data-disabled])", focus: ":has(input:focus-visible)" }),
 ];
 
 const fields = [
@@ -125,12 +130,12 @@ const segments = [
   `${S}{position:relative;display:inline-flex;flex:none;gap:${segmented.gap}px;padding:${segmented.inset}px;border-radius:${ref("radius", segmented.radius)}}`,
   `${S}[data-disabled]{opacity:${state.disabled}}`,
   filled(S, segmented.track),
-  ...edged(S, segmented.track.edge),
+  ...outlined(S, segmented.track, {}),
   ...pressable(I, idle, segmented.radius),
   filled(I, { text: segmented.track.text }),
   `${I}:is(:hover,:active)${idle}{color:${ref("color", segmented.checked.text)}}`,
   filled(`${I}[data-checked]`, segmented.checked),
-  focused(`${I}:focus-visible`, segmented.checked),
+  ...outlined(I, segmented.checked, { focus: ":focus-visible" }),
   ...sizes.flatMap((size) => sized(`${S}[data-size="${size}"] ${I}`, nested(size, segmented.inset), segmented.weight)),
 ];
 

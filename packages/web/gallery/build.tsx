@@ -10,8 +10,8 @@ const variants = Object.keys(button.variants) as ButtonVariant[];
 /** The stylesheet with each pointer and focus state also shown inside `data-preview`, so every state is on the page at once. Of a segmented control it shows one item in that state. */
 const item = `[data-slot="segmented-control-item"]`;
 const previewCss = systemCss
-  .replaceAll(":hover", `:is(:hover,[data-preview="hover"] :not(${item}:not(:last-of-type)))`)
-  .replaceAll(":active", `:is(:active,[data-preview="pressed"] :not(${item}:not(:last-of-type)))`)
+  .replaceAll(":hover", `:is(:hover,[data-preview~="hover"] :not(${item}:not(:last-of-type)))`)
+  .replaceAll(":active", `:is(:active,[data-preview~="pressed"] :not(${item}:not(:last-of-type)))`)
   .replaceAll(":focus-visible", `:is(:focus-visible,[data-preview~="focus"] :not(${item}[data-unchecked]))`);
 
 const galleryCss = `
@@ -110,6 +110,7 @@ const fields: Row[] = [
   { state: "Rest", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Name" placeholder="Untitled" description="Shown on the track." />) },
   { state: "Hover", preview: "hover", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" />) },
   { state: "Focus", preview: "focus", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" />) },
+  { state: "Focus, hovered", preview: "focus hover", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" />) },
   { state: "Invalid", cells: field.input.sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" error="Another track has this name." />) },
   {
     state: "Invalid focus",
