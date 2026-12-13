@@ -52,6 +52,22 @@ test("every name starts in one line, whether its row has a check or not", async 
   expectInLine(await Promise.all((await names(page).all()).map(inkLeft)));
 });
 
+test("a shortcut is quieter than the name of its row, but in a row of danger it has the colour of the name", async ({ page }) => {
+  await openByKey(page);
+  await rested(menus(page));
+  const colours = async (name: string) => {
+    const colour = (part: string) =>
+      row(page, name)
+        .locator(part)
+        .evaluate((node) => getComputedStyle(node).color);
+    return { name: await colour('[data-part="label"]'), shortcut: await colour('[data-slot="menu-shortcut"]') };
+  };
+  const [plain, danger] = [await colours("Duplicate"), await colours("Delete")];
+  expect(plain.shortcut).not.toBe(plain.name);
+  expect(danger.shortcut).toBe(danger.name);
+  expect(danger.name).not.toBe(plain.name);
+});
+
 test("shortcuts end in one line, clear of the names before them", async ({ page }) => {
   await openByKey(page);
   const shortcuts = menus(page).locator('[data-slot="menu-shortcut"]');

@@ -461,7 +461,7 @@ const menus = [
   `${R} :is([data-slot="menu-item-indicator"],${check},[data-slot="select-item-icon"],[data-slot="command-item-icon"]){display:flex}`,
   `${R} [data-slot="menu-item-indicator"][data-unchecked]{visibility:hidden}`,
   `${R} ${shortcut}{${type(menu.shortcut.text, menu.shortcut.weight)}}`,
-  `${R}:not(${lit}) :is(${shortcut},[data-part="label"]~[data-part="icon"]){color:${ref("color", menu.shortcut.color)}}`,
+  `${R}:not(${lit},[data-destructive]) :is(${shortcut},[data-part="label"]~[data-part="icon"]){color:${ref("color", menu.shortcut.color)}}`,
   `${MR} ${groupLabel}{${written(menu.group)}}`,
   `${none}{${written(menu.empty)}}`,
   `${none}:not([data-empty],[data-loading]){display:none}`,
