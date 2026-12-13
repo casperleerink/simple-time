@@ -31,11 +31,6 @@ export const space = [0, 2, 4, 6, 8, 10, 12, 14, 16, 24, 32] as const;
 
 export const radius = { sm: 6, md: 10, lg: 14, full: 999 } as const;
 
-export const size = {
-  control: { sm: 24, md: 32, lg: 40 },
-  icon: { sm: 14, md: 16 },
-} as const;
-
 /** What text and controls sit on. */
 export const grounds = ["frame", "surface"] as const satisfies readonly Color[];
 
@@ -45,6 +40,9 @@ export const grounds = ["frame", "surface"] as const satisfies readonly Color[];
  */
 export const focus = { line: 1, ring: 3, gap: 2, contrast: 3.5, ringAlpha: 0.05 } as const;
 
+/** The line around a control, as a share of the strength it has under keyboard focus. */
+export const edge = { rest: 0.3, hover: 0.5 } as const;
+
 /** How much of its own text colour a control lays over its fill, and how far it fades when disabled. */
 export const state = { hover: 0.08, pressed: 0.14, disabled: 0.4 } as const;
 
@@ -53,5 +51,3 @@ export type Text = keyof typeof text;
 export type Weight = keyof typeof weight;
 export type Space = (typeof space)[number];
 export type Radius = keyof typeof radius;
-export type ControlSize = keyof typeof size.control;
-export type IconSize = keyof typeof size.icon;

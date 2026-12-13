@@ -1,11 +1,11 @@
-import type { ButtonSize, ButtonVariant, IconName } from "@system/core";
+import type { ButtonVariant, ControlSize, IconName } from "@system/core";
 import { Button as Behavior } from "@ui-sdk/react/button";
 import type { ComponentProps } from "react";
 import { Icon } from "./icon";
 
 type Shared = Omit<ComponentProps<typeof Behavior>, "className" | "style" | "children"> & {
   variant?: ButtonVariant;
-  size?: ButtonSize;
+  size?: ControlSize;
 };
 
 export type ButtonProps = Shared & { leading?: IconName; trailing?: IconName; children: string };

@@ -1,70 +1,126 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { type ButtonSize, type ButtonVariant, button, font } from "@system/core";
+import { type ButtonVariant, button, type ControlSize, control, font } from "@system/core";
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button, IconButton, systemCss } from "../src";
+import { Button, IconButton, SegmentedControl, systemCss, TextField } from "../src";
 
-const STATES = ["rest", "hover", "pressed", "focus", "disabled"] as const;
+const sizes = Object.keys(control.sizes) as ControlSize[];
 const variants = Object.keys(button.variants) as ButtonVariant[];
-const sizes = Object.keys(button.sizes) as ButtonSize[];
 
-/** The stylesheet with each pointer and focus state also reachable by an attribute, so every state shows at once. */
+/** The stylesheet with each pointer and focus state also shown inside `data-preview`, so every state is on the page at once. Of a segmented control it shows one item in that state. */
+const item = `[data-slot="segmented-control-item"]`;
 const previewCss = systemCss
-  .replaceAll(":hover", ':is(:hover,[data-preview="hover"])')
-  .replaceAll(":active", ':is(:active,[data-preview="pressed"])')
-  .replaceAll(":focus-visible", ':is(:focus-visible,[data-preview="focus"])');
+  .replaceAll(":hover", `:is(:hover,[data-preview="hover"] :not(${item}:not(:last-of-type)))`)
+  .replaceAll(":active", `:is(:active,[data-preview="pressed"] :not(${item}:not(:last-of-type)))`)
+  .replaceAll(":focus-visible", `:is(:focus-visible,[data-preview~="focus"] :not(${item}[data-unchecked]))`);
 
 const galleryCss = `
 .gallery{display:grid;gap:var(--space-32);padding:var(--space-16);overflow-x:auto;border-radius:var(--radius-lg);background:var(--color-frame);color:var(--color-text);font:400 12px/16px var(--font);-webkit-font-smoothing:antialiased}
-.gallery section{display:grid;grid-template-columns:64px repeat(4,max-content);align-items:center;gap:var(--space-8) var(--space-24)}
-.gallery h2{margin:0;font-size:14px;line-height:20px;font-weight:600;text-transform:capitalize}
+.gallery section{display:grid;align-items:center;justify-items:start;gap:var(--space-12) var(--space-24)}
+.gallery .buttons{grid-template-columns:64px repeat(4,max-content)}
+.gallery .segments{grid-template-columns:64px repeat(3,max-content)}
+.gallery .fields{grid-template-columns:64px repeat(3,176px);align-items:start;justify-items:stretch}
+.gallery .fields .set{display:block}
+.gallery .fields .state{padding-top:30px}
+.gallery h2{grid-column:1/-1;margin:0;font-size:14px;line-height:20px;font-weight:600}
 .gallery .head,.gallery .state{color:var(--color-text-muted)}
-.gallery .state{text-transform:capitalize}
 .gallery .set{display:flex;align-items:center;gap:var(--space-8)}`;
 
-const Matrix = ({ variant }: { variant: ButtonVariant }) => (
-  <section>
-    <h2>{variant}</h2>
-    {["Label", "Icon only", "Leading icon", "Trailing icon"].map((name) => (
-      <span key={name} className="head">
-        {name}
+type Row = { state: string; preview?: string; cells: ReactNode[] };
+
+const Matrix = ({ title, layout, heads, rows }: { title: string; layout: "buttons" | "segments" | "fields"; heads: string[]; rows: Row[] }) => (
+  <section className={layout}>
+    <h2>{title}</h2>
+    <span />
+    {heads.map((head) => (
+      <span key={head} className="head">
+        {head}
       </span>
     ))}
-    {STATES.map((state) => {
-      const shown = { variant, disabled: state === "disabled", "data-preview": state };
-      return [
-        <span key={state} className="state">
-          {state}
-        </span>,
-        <div key="label" className="set">
-          {sizes.map((size) => (
-            <Button key={size} size={size} {...shown}>
-              Save
-            </Button>
-          ))}
-        </div>,
-        <div key="icon" className="set">
-          {sizes.map((size) => (
-            <IconButton key={size} size={size} icon="power" label="Bypass" {...shown} />
-          ))}
-        </div>,
-        <div key="leading" className="set">
-          {sizes.map((size) => (
-            <Button key={size} size={size} leading="plus" {...shown}>
-              Add
-            </Button>
-          ))}
-        </div>,
-        <div key="trailing" className="set">
-          {sizes.map((size) => (
-            <Button key={size} size={size} trailing="down" {...shown}>
-              Filter
-            </Button>
-          ))}
-        </div>,
-      ];
-    })}
+    {rows.map((row) => [
+      <span key={row.state} className="state">
+        {row.state}
+      </span>,
+      ...row.cells.map((cell, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: the cells of a row never move
+        <div key={`${row.state}-${index}`} className="set" data-preview={row.preview}>
+          {cell}
+        </div>
+      )),
+    ])}
   </section>
 );
+
+const pressed = [
+  { state: "Rest" },
+  { state: "Hover", preview: "hover" },
+  { state: "Pressed", preview: "pressed" },
+  { state: "Focus", preview: "focus" },
+  { state: "Disabled", disabled: true },
+];
+
+const buttons = (variant: ButtonVariant) =>
+  pressed.map(({ state, preview, disabled }) => {
+    const shown = { variant, disabled };
+    return {
+      state,
+      preview,
+      cells: [
+        sizes.map((size) => (
+          <Button key={size} size={size} {...shown}>
+            Save
+          </Button>
+        )),
+        sizes.map((size) => <IconButton key={size} size={size} icon="power" label="Bypass" {...shown} />),
+        sizes.map((size) => (
+          <Button key={size} size={size} leading="plus" {...shown}>
+            Add
+          </Button>
+        )),
+        sizes.map((size) => (
+          <Button key={size} size={size} trailing="down" {...shown}>
+            Filter
+          </Button>
+        )),
+      ],
+    };
+  });
+
+const bands = [
+  { value: "low", label: "Low" },
+  { value: "band", label: "Band" },
+  { value: "high", label: "High" },
+] as const;
+
+const effects = [
+  { value: "filter", label: "Filter", icon: "filter" },
+  { value: "reverb", label: "Reverb", icon: "reverb" },
+] as const;
+
+const segments: Row[] = [
+  ...pressed.map(({ state, preview, disabled }) => ({
+    state,
+    preview,
+    cells: sizes.map((size) => <SegmentedControl key={size} label="Band" size={size} options={bands} defaultValue="low" disabled={disabled} />),
+  })),
+  { state: "Icons", cells: sizes.map((size) => <SegmentedControl key={size} label="Effect" size={size} options={effects} defaultValue="filter" />) },
+];
+
+const fields: Row[] = [
+  { state: "Rest", cells: sizes.map((size) => <TextField key={size} size={size} label="Name" placeholder="Untitled" description="Shown on the track." />) },
+  { state: "Hover", preview: "hover", cells: sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" />) },
+  { state: "Focus", preview: "focus", cells: sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" />) },
+  { state: "Invalid", cells: sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" error="Another track has this name." />) },
+  {
+    state: "Invalid focus",
+    preview: "focus",
+    cells: sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" error="Another track has this name." />),
+  },
+  { state: "Disabled", cells: sizes.map((size) => <TextField key={size} size={size} label="Name" defaultValue="Piano" disabled />) },
+  { state: "Icon", cells: sizes.map((size) => <TextField key={size} size={size} label="Tracks" leading="filter" placeholder="Filter tracks" />) },
+];
+
+const layerCss = await Bun.file(new URL(import.meta.resolve("@ui-sdk/core/layer.css"))).text();
 
 const html = `<!doctype html>
 <html lang="en">
@@ -75,14 +131,22 @@ const html = `<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=${font.family.replaceAll(" ", "+")}:wght@400;500;600&display=swap" rel="stylesheet">
-<style>${previewCss}${galleryCss}</style>
+<style>${layerCss}${previewCss}${galleryCss}</style>
 </head>
 <body>
 ${renderToStaticMarkup(
   <main className="gallery">
     {variants.map((variant) => (
-      <Matrix key={variant} variant={variant} />
+      <Matrix
+        key={variant}
+        title={`Button, ${variant}`}
+        layout="buttons"
+        heads={["Label", "Icon only", "Leading icon", "Trailing icon"]}
+        rows={buttons(variant)}
+      />
     ))}
+    <Matrix title="Segmented control" layout="segments" heads={sizes} rows={segments} />
+    <Matrix title="Text field" layout="fields" heads={sizes} rows={fields} />
   </main>,
 )}
 </body>
