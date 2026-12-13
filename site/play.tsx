@@ -1,7 +1,7 @@
 import { read } from "../system/core";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Button, Card, Checkbox, Combobox, CommandPalette, ContextMenu, confirm, Dialog, Fader, IconButton, IconToggle, Knob, List, Menu, type MenuEntry, Meter, Overlays, Popover, RadioGroup, Row, ScrollArea, Select, SegmentedControl, Switch, Tabs, TextField, Toggle, Toolbar, ToolbarSeparator, Tree, toast } from "../system/web";
+import { Button, Card, Checkbox, Combobox, CommandPalette, ContextMenu, confirm, Dialog, Fader, IconButton, IconToggle, Knob, List, Menu, type MenuEntry, Meter,  Popover, RadioGroup, Row, ScrollArea, Select, SegmentedControl, Switch, System, Tabs, TextField, Toggle, Toolbar, ToolbarSeparator, Tree, toast } from "../system/web";
 
 const presets = ["Felt", "Hall", "Tape", "Plate", "Spring", "Room", "Chamber", "Cathedral", "Tunnel", "Studio"].map((name) => ({ value: name.toLowerCase(), label: name, meta: name.length > 5 ? "Space" : "Tone" }));
 
@@ -339,9 +339,12 @@ const App = () => {
         </div>
       </Card>
       <p className="last">{last}</p>
-      <Overlays />
     </main>
   );
 };
 
-createRoot(document.getElementById("root") as HTMLElement).render(<App />);
+createRoot(document.getElementById("root") as HTMLElement).render(
+  <System>
+    <App />
+  </System>,
+);

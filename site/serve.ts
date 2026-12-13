@@ -9,6 +9,7 @@ const pages = {
   gallery: (section?: string) => ({ script: "gallery.tsx", args: section ? [section] : [], file: section ? `gallery-${section}.html` : "gallery.html" }),
   play: () => ({ script: "play.build.ts", args: [], file: "play.html" }),
   guide: () => ({ script: "guide.tsx", args: [], file: "guide.html" }),
+  examples: () => ({ script: "examples.build.ts", args: [], file: "examples.html" }),
 };
 
 const isPage = (name: string | undefined): name is keyof typeof pages => name !== undefined && name in pages;

@@ -60,3 +60,39 @@ export const meaning = {
   radius: Record<Radius, string>;
   control: Record<ControlSize, string>;
 };
+
+/**
+ * Every component of the system and what it is for. Each implementation makes all of them, under these names.
+ * Which one to take is decided here, by what the thing is to the person using it, and not by how it looks.
+ */
+export const components = {
+  button: "One action, named by a word or by an icon. In a group of buttons one is primary: what the person most likely wants.",
+  toggle: "Something that is on or off and shows it by staying pressed, like mute or bypass.",
+  segmentedControl: "One of two to five choices that are all in view, like a mode.",
+  knob: "A value that is turned: a parameter of a sound, where room is tight.",
+  fader: "A value that is slid: a level, or a parameter that needs a long and exact travel. It can show the level behind it.",
+  meter: "A level that is only shown: how loud, how much is taken away, how much of something is used.",
+  readout: "A value that is only read, under its name.",
+  textField: "One line of typed text.",
+  select: "One of a short list of options that need not all be in view.",
+  combobox: "One of a long list of options, found by typing.",
+  checkbox: "A setting that is on or off, among others that can be on together.",
+  switch: "A setting that is on or off and takes effect at once.",
+  radioGroup: "One of a few options that each need a line of words.",
+  tabs: "Views of the same place, one in view at a time.",
+  toolbar: "Controls that act on the same thing, in one row.",
+  card: "A part of the page with a name of its own: one device, or one group of settings.",
+  layout: "Rows and stacks that keep what they hold the right distance apart, and the line between two parts.",
+  text: "Words on their own, in one of the named text styles.",
+  list: "Rows of things. Either one of them is chosen, or each one is pressed.",
+  tree: "A list whose rows hold rows, like folders.",
+  scrollArea: "A window on something that is too long to show whole.",
+  menu: "The actions on a thing, behind a button or a right click.",
+  popover: "A few controls that hang from the button that opened them.",
+  tooltip: "The name of a control that shows only an icon, with its shortcut.",
+  dialog: "A question or a short task that takes the page over until it is answered.",
+  toast: "A few words on what just happened, that go away again.",
+  commandPalette: "Every command of the app in one list, found by typing.",
+} as const satisfies Record<string, string>;
+
+export type Component = keyof typeof components;

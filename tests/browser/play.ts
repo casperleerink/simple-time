@@ -1,0 +1,43 @@
+import { test as base, expect, type Locator, type Page } from "@playwright/test";
+
+const playground = new URL("../../dist/play.html", import.meta.url).href;
+
+/** A test that starts on the playground, and fails if the page reported an error while it ran. */
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    await page.goto(playground);
+    await page.evaluate(() => document.fonts.ready);
+    await use(page);
+    expect(errors).toEqual([]);
+  },
+});
+
+export { expect };
+
+/** Where the letters of a thing start, not the box they are in. */
+export const inkLeft = (words: Locator) =>
+  words.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return range.getBoundingClientRect().x;
+  });
+
+/** Where typed text starts in an input. */
+export const typedLeft = (input: Locator) => input.evaluate((element) => element.getBoundingClientRect().x + Number.parseFloat(getComputedStyle(element).paddingLeft));
+
+export const box = async (thing: Locator) => {
+  const found = await thing.boundingBox();
+  if (!found) throw new Error("It is not on the page");
+  return found;
+};
+
+/** The part of the system the keyboard is on. */
+export const focused = (page: Page) => page.evaluate(() => document.activeElement?.getAttribute("data-slot") ?? document.activeElement?.tagName);
+
+/** What the playground says was done last. */
+export const last = (page: Page) => page.locator(".last");

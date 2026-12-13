@@ -8,7 +8,9 @@
     "gallery": "bun site/gallery.tsx",
     "play": "bun site/play.build.ts",
     "guide": "bun site/guide.tsx",
-    "check": "tsc -p . && bun test"
+    "examples": "bun site/examples.build.ts",
+    "skills": "bun scripts/skills.ts",
+    "check": "tsc -p . && bun test tests/core tests/skills.test.ts && playwright test"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.25",
@@ -17,6 +19,7 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@types/bun": "^1.4.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

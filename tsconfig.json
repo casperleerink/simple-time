@@ -9,7 +9,16 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["bun"]
+    "types": [
+      "bun"
+    ],
+    "resolveJsonModule": true
   },
-  "include": ["system", "site", "examples", "tests", "scripts"]
+  "include": [
+    "system",
+    "site",
+    "examples",
+    "tests",
+    "scripts"
+  ]
 }
