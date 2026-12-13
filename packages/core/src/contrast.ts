@@ -13,7 +13,7 @@ export const over = (top: string, bottom: string, alpha = 1): string => {
   return `#${mix(0)}${mix(1)}${mix(2)}`;
 };
 
-const luminance = (hex: string) => {
+export const luminance = (hex: string) => {
   const channel = (v: number) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
   const [r, g, b] = parse(hex);
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);

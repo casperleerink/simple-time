@@ -4,6 +4,7 @@ import { button, color, contrast, over, state } from "./index";
 /** What text and controls can sit on. */
 const GROUNDS = ["frame", "surface"] as const;
 const READABLE = 4.5;
+const VISIBLE = 3;
 
 test("every text colour is readable on every ground", () => {
   for (const ground of GROUNDS)
@@ -20,4 +21,9 @@ test("every button is readable on every ground, at rest, hovered and pressed", (
         expect([name, ground, layer, contrast(color[look.text], fill) >= READABLE]).toEqual([name, ground, layer, true]);
       }
     }
+});
+
+test("the focus line stands out from every ground", () => {
+  for (const ground of GROUNDS)
+    expect([ground, contrast(over(color.focusLine, color[ground]), color[ground]) >= VISIBLE]).toEqual([ground, true]);
 });

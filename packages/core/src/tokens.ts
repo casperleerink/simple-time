@@ -10,7 +10,8 @@ export const color = {
   textMuted: "#838793",
   fill: "#FFFFFF0D",
   border: "#FFFFFF17",
-  focus: "#F4F5F7",
+  focusLine: "#F4F5F766",
+  focusRing: "#F4F5F70D",
   sound: "#7EE0A0",
   hot: "#F3D27A",
   danger: "#F7657A",
@@ -35,6 +36,9 @@ export const size = {
   control: { sm: 24, md: 32, lg: 40 },
   icon: { sm: 14, md: 16 },
 } as const;
+
+/** Keyboard focus on any control, in points: a line on its edge, a soft ring around it, and how far the line stands off a bright fill. */
+export const focus = { line: 1, ring: 3, gap: 2 } as const;
 
 /** How much of its own text colour a control lays over its fill, and how far it fades when disabled. */
 export const state = { hover: 0.08, pressed: 0.14, disabled: 0.4 } as const;
