@@ -3,6 +3,5 @@
   "framework": null,
   "buildCommand": "bun run build",
   "outputDirectory": "dist",
-  "cleanUrls": true,
-  "redirects": [{ "source": "/", "destination": "/gallery", "permanent": false }]
+  "cleanUrls": true
 }

@@ -19,6 +19,9 @@ const on = (file: string) =>
 /** A test on the playground, where every component can be used. */
 export const test = on("play.html");
 
+/** A test on the page a visitor lands on. */
+export const homeTest = on("index.html");
+
 /** A test on the page that shows every example. */
 export const exampleTest = on("examples.html");
 

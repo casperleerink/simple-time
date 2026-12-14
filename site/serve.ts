@@ -25,7 +25,7 @@ const server = Bun.serve({
   port: Number(process.env.PORT ?? 4600),
   idleTimeout: 0,
   fetch: (request) => {
-    const [name = "gallery", section] = new URL(request.url).pathname.split("/").filter(Boolean);
+    const [name = "home", section] = new URL(request.url).pathname.split("/").filter(Boolean);
     if (name === "changes") {
       let mine: ReadableStreamDefaultController<string>;
       const changes = new ReadableStream<string>({
@@ -47,4 +47,4 @@ const server = Bun.serve({
   },
 });
 
-console.log(`The gallery, the playground and the guide are on ${server.url}`);
+console.log(`The site is on ${server.url}`);

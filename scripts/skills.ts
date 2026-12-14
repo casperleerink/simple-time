@@ -4,6 +4,7 @@ import manifest from "../package.json";
 import { markdown as foundations } from "../site/foundations";
 import { type Component, components } from "../system/core";
 import * as web from "../system/web";
+import { published, type Skill } from "./published";
 
 const root = new URL("../", import.meta.url).pathname;
 
@@ -96,15 +97,12 @@ const properties = (group: string) =>
 
 const drawn = "Drawn from the source by `bun run skills`. Change the source, not this file.";
 /** The head of a skill. The description is quoted, so that a colon in it is not read as YAML. */
-const front = (name: string, description: string) => `---\nname: ${name}\ndescription: ${JSON.stringify(description)}\n---\n`;
+const front = (name: Skill) => `---\nname: ${name}\ndescription: ${JSON.stringify(published[name])}\n---\n`;
 const version = (name: keyof typeof manifest.dependencies) => `${name}@${manifest.dependencies[name]}`;
 
 /** Every file of the skills, by its path in the repository. */
 export const skills = (): Record<string, string> => ({
-  "skills/simple-time-foundations/SKILL.md": `${front(
-    "simple-time-foundations",
-    "The colours, font, text styles, spacing, corners and control sizes of the Simple Time design system, and what each one is for. Use before choosing a colour, a text size or a distance for anything that carries the Simple Time brand: a screen, a page, a picture.",
-  )}
+  "skills/simple-time-foundations/SKILL.md": `${front("simple-time-foundations")}
 # Foundations
 
 ${drawn}
@@ -127,10 +125,7 @@ ${table(["Property", "Value"], [...properties("color"), ...properties("space"), 
 A text style is not a property. Words on their own are written with \`<Text kind="note">\`, and a control brings its own text. The size of a control is its \`size\` prop.
 `,
 
-  "skills/simple-time-components/SKILL.md": `${front(
-    "simple-time-components",
-    "The components of the Simple Time design system (buttons, knobs, faders, meters, fields, menus, dialogs, lists and more), which one to use for what, and their source and examples. Use when building or changing any screen of a product that carries the Simple Time brand.",
-  )}
+  "skills/simple-time-components/SKILL.md": `${front("simple-time-components")}
 # Components
 
 ${drawn}
