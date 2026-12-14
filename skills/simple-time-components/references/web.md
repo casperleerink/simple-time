@@ -24,9 +24,11 @@ The props of a component are its types in its source file: they are the whole of
 | Fader | `Fader` | `system/web/fader.tsx` | `system/core/fader.ts` | `examples/web/channel-strip.tsx`, `examples/web/voicing.tsx` |
 | Meter | `Meter` | `system/web/meter.tsx` | `system/core/meter.ts`, `system/core/value-control.ts`, `system/core/value.ts` | `examples/web/compressor.tsx`, `examples/web/start-screen.tsx` |
 | Readout | `Readout`, `read` | `system/web/layout.tsx` | `system/core/layout.ts`, `system/core/readout.ts`, `system/core/value.ts`, `system/core/writing.ts` | `examples/web/compressor.tsx`, `examples/web/settings.tsx`, `examples/web/start-screen.tsx`, `examples/web/transport.tsx` |
+| Badge | `Badge` | `system/web/badge.tsx` | `system/core/badge.ts` | `examples/web/session-notes.tsx` |
 | Progress | `Progress`, `Spinner` | `system/web/progress.tsx` | `system/core/progress.ts` | `examples/web/workspace.tsx` |
 | Empty state | `EmptyState` | `system/web/empty-state.tsx` | `system/core/empty.ts`, `system/core/icons.ts` | `examples/web/workspace.tsx` |
 | Text field | `TextField` | `system/web/text-field.tsx` | `system/core/field.ts`, `system/core/icons.ts` | `examples/web/compressor.tsx`, `examples/web/export-dialog.tsx` |
+| Text area | `TextArea` | `system/web/text-area.tsx` | `system/core/field.ts` | `examples/web/session-notes.tsx` |
 | Number field | `NumberField` | `system/web/number-field.tsx` | `system/core/field.ts` | `examples/web/workspace.tsx` |
 | Select | `Select` | `system/web/select.tsx` | `system/core/field.ts`, `system/core/icons.ts`, `system/core/menu.ts`, `system/core/panel.ts`, `system/core/select.ts` | `examples/web/channel-strip.tsx`, `examples/web/export-dialog.tsx`, `examples/web/settings.tsx` |
 | Combobox | `Combobox` | `system/web/combobox.tsx` | `system/core/field.ts`, `system/core/menu.ts`, `system/core/panel.ts`, `system/core/select.ts` | `examples/web/browser.tsx` |
@@ -35,7 +37,7 @@ The props of a component are its types in its source file: they are the whole of
 | Radio group | `RadioGroup` | `system/web/choice.tsx` | `system/core/choice.ts` | `examples/web/export-dialog.tsx` |
 | Tabs | `Tabs` | `system/web/tabs.tsx` | `system/core/icons.ts`, `system/core/tabs.ts` | `examples/web/browser.tsx` |
 | Toolbar | `Toolbar`, `ToolbarSeparator` | `system/web/toolbar.tsx` | `system/core/control.ts`, `system/core/toolbar.ts` | `examples/web/channel-strip.tsx`, `examples/web/transport.tsx` |
-| Card | `Card`, `Group` | `system/web/card.tsx` | `system/core/panel.ts` | `examples/web/browser.tsx`, `examples/web/channel-strip.tsx`, `examples/web/compressor.tsx`, `examples/web/settings.tsx`, `examples/web/start-screen.tsx`, `examples/web/transport.tsx`, `examples/web/voicing.tsx`, `examples/web/workspace.tsx` |
+| Card | `Card`, `Group` | `system/web/card.tsx` | `system/core/panel.ts` | `examples/web/browser.tsx`, `examples/web/channel-strip.tsx`, `examples/web/compressor.tsx`, `examples/web/session-notes.tsx`, `examples/web/settings.tsx`, `examples/web/start-screen.tsx`, `examples/web/transport.tsx`, `examples/web/voicing.tsx`, `examples/web/workspace.tsx` |
 | Collapsible | `Collapsible` | `system/web/collapsible.tsx` | `system/core/collapsible.ts` | `examples/web/workspace.tsx` |
 | Split | `Split` | `system/web/split.tsx` | `system/core/split.ts`, `system/core/value-control.ts` | `examples/web/workspace.tsx` |
 | Layout | `Stack`, `Row`, `Grow`, `Divider` | `system/web/layout.tsx` | `system/core/layout.ts`, `system/core/readout.ts`, `system/core/value.ts`, `system/core/writing.ts` | `examples/web/channel-strip.tsx`, `examples/web/compressor.tsx`, `examples/web/export-dialog.tsx`, `examples/web/settings.tsx`, `examples/web/start-screen.tsx`, `examples/web/transport.tsx`, `examples/web/voicing.tsx`, `examples/web/workspace.tsx` |
@@ -44,6 +46,7 @@ The props of a component are its types in its source file: they are the whole of
 | Tree | `Tree` | `system/web/tree.tsx` | `system/core/tree.ts` | `examples/web/browser.tsx` |
 | Scroll area | `ScrollArea` | `system/web/scroll-area.tsx` | `system/core/scroll.ts` | `examples/web/browser.tsx` |
 | Menu | `Menu`, `ContextMenu` | `system/web/menu.tsx` | `system/core/icons.ts`, `system/core/menu.ts`, `system/core/panel.ts` | `examples/web/compressor.tsx`, `examples/web/transport.tsx` |
+| Menubar | `Menubar` | `system/web/menu.tsx` | `system/core/icons.ts`, `system/core/menu.ts`, `system/core/panel.ts` | `examples/web/session-notes.tsx` |
 | Popover | `Popover` | `system/web/popover.tsx` | `system/core/panel.ts`, `system/core/popover.ts` | `examples/web/transport.tsx` |
 | Tooltip | `Tooltip` | `system/web/tooltip.tsx` | `system/core/panel.ts`, `system/core/tooltip.ts` | `examples/web/transport.tsx` |
 | Dialog | `Dialog`, `confirm` | `system/web/dialog.tsx` | `system/core/button.ts`, `system/core/dialog.ts` | `examples/web/compressor.tsx`, `examples/web/export-dialog.tsx` |

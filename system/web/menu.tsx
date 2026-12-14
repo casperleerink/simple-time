@@ -13,8 +13,11 @@ import {
   MenuSubTrigger,
   MenuTrigger,
 } from "@ui-sdk/react/menu";
+import { Menubar as Bars } from "@ui-sdk/react/menubar";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
-import { type IconName, type MenuSize, menu, panel } from "../core";
+import { type IconName, type MenuSize, menu, menubar, panel } from "../core";
+import { Bar } from "./bar";
+import { Button } from "./button";
 import { Icon } from "./icon";
 
 type Row = { label: string; disabled?: boolean };
@@ -100,4 +103,26 @@ export const ContextMenu = ({ items, size = "md", children }: ContextMenuProps) 
     <MenuContextTrigger>{children}</MenuContextTrigger>
     <MenuContent data-size={size}>{rows({ items, size }, led(items))}</MenuContent>
   </Behavior>
+);
+
+export type MenubarProps = {
+  /** What the menus are of, like the name of the app. */
+  label: string;
+  menus: readonly { label: string; disabled?: boolean; items: readonly MenuEntry[] }[];
+};
+
+/** The menus of an app in one row. Each has a name that opens it. */
+export const Menubar = ({ label, menus }: MenubarProps) => (
+  <Bars aria-label={label}>
+    <Bar size={menubar.size} toolbar={false}>
+      {menus.map((each) => (
+        <Behavior key={each.label}>
+          <MenuTrigger disabled={each.disabled} render={<Button>{each.label}</Button>} />
+          <MenuContent data-size={menubar.rows} align="start" sideOffset={panel.float.gap}>
+            {rows({ items: each.items, size: menubar.rows }, led(each.items))}
+          </MenuContent>
+        </Behavior>
+      ))}
+    </Bar>
+  </Bars>
 );

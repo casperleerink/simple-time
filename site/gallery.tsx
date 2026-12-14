@@ -3,6 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { type ButtonVariant, button, type ControlSize, command, control, dialog, field, font, tabs as tabRules, type ValueSize, valueControl } from "../system/core";
 import {
+  Badge,
   Button,
   Card,
   Checkbox,
@@ -19,6 +20,7 @@ import {
   Knob,
   List,
   Menu,
+  Menubar,
   type MenuEntry,
   Meter,
   NumberField,
@@ -35,6 +37,7 @@ import {
   Switch,
   systemCss,
   Tabs,
+  TextArea,
   TextField,
   Toggle,
   Toolbar,
@@ -222,6 +225,26 @@ const numbers: Shown[] = [
   counted("Disabled", { disabled: true }),
 ];
 
+const note = "Piano and strings.\nThe second verse is a bar early.";
+
+const noted = (state: string, shown: { preview?: string; disabled?: boolean; error?: string; description?: string; text?: string }): Shown => ({
+  state,
+  preview: shown.preview,
+  cells: [
+    <TextArea key="empty" label="Notes" placeholder="What is this take" disabled={shown.disabled} error={shown.error} description={shown.description} />,
+    <TextArea key="written" label="Notes" defaultValue={shown.text ?? note} disabled={shown.disabled} error={shown.error} description={shown.description} />,
+  ],
+});
+
+const areas: Shown[] = [
+  noted("Rest", { description: "Kept with the take." }),
+  noted("Hover", { preview: "hover" }),
+  noted("Focus", { preview: "focus" }),
+  noted("Invalid", { error: "Say which take this is." }),
+  noted("Disabled", { disabled: true }),
+  noted("More than fits", { text: Array.from({ length: 12 }, (_, line) => `Take ${line + 1} is a bar early.`).join("\n") }),
+];
+
 const dials = (size: ValueSize, disabled?: boolean) => [
   <Knob key="cutoff" size={size} label="Cutoff" unit="hertz" min={20} max={20000} defaultValue={1200} disabled={disabled} />,
   <Knob key="gain" size={size} label="Gain" unit="decibel" min={-24} max={24} step={0.5} defaultValue={6} origin={0} disabled={disabled} />,
@@ -317,6 +340,51 @@ const menus: Shown[] = [
   { state: "md, hover", preview: "", cells: opened("md") },
   { state: "md, keyboard", preview: "focus", cells: opened("md") },
   { state: "sm, hover", preview: "", cells: opened("sm") },
+];
+
+const app = [
+  { label: "File", items: track },
+  { label: "View", items: view },
+  { label: "Help", disabled: true, items: track },
+];
+
+const menubars: Shown[] = [
+  { state: "Rest", cells: [<Menubar key="rest" label="Sound Tools" menus={app} />] },
+  { state: "Hover", preview: "hover", cells: [<Menubar key="hover" label="Sound Tools" menus={app} />] },
+  { state: "Focus", preview: "focus", cells: [<Menubar key="focus" label="Sound Tools" menus={app} />] },
+];
+
+const badges: Shown[] = [
+  {
+    state: "Word",
+    cells: [
+      <Row key="words">
+        <Badge>Beta</Badge>
+        <Badge>Muted</Badge>
+        <Badge>48 kHz</Badge>
+      </Row>,
+    ],
+  },
+  {
+    state: "Count",
+    cells: [
+      <Row key="counts">
+        <Badge>{3}</Badge>
+        <Badge>{12}</Badge>
+        <Badge>{128}</Badge>
+      </Row>,
+    ],
+  },
+  {
+    state: "Tone",
+    cells: [
+      <Row key="tones">
+        <Badge tone="success">Saved</Badge>
+        <Badge tone="warning">Clipping</Badge>
+        <Badge tone="error">Offline</Badge>
+      </Row>,
+    ],
+  },
 ];
 
 const floats: Shown[] = [
@@ -822,16 +890,19 @@ const sections = {
   tree: <Matrix title="Tree" layout="lists" heads={["On the page", "In a card"]} rows={trees} />,
   list: <Matrix title="List and scroll area" layout="lists" heads={["One is chosen", "Each is pressed"]} rows={lists} />,
   menu: <Matrix title="Menu" layout="floats" heads={["Actions", "Icons, groups and checks"]} rows={menus} />,
+  menubar: <Matrix title="Menubar" layout="cards" heads={[""]} rows={menubars} />,
   float: <Matrix title="Tooltip and popover" layout="floats" heads={["Tooltip", "Popover"]} rows={floats} />,
   select: <Matrix title="Select" layout="fields" heads={[...field.input.sizes]} rows={selects} />,
   combobox: <Matrix title="Combobox" layout="fields" heads={[...field.input.sizes]} rows={comboboxes} />,
   command: <Matrix title="Command palette" layout="dialogs" heads={[""]} rows={palettes} />,
   field: <Matrix title="Text field" layout="fields" heads={[...field.input.sizes]} rows={fields} />,
+  area: <Matrix title="Text area" layout="fields" heads={["Empty", "Written"]} rows={areas} />,
   number: <Matrix title="Number field" layout="fields" heads={[...field.input.sizes]} rows={numbers} />,
   collapsible: <Matrix title="Collapsible" layout="cards" heads={[""]} rows={collapsibles} />,
   split: <Matrix title="Split" layout="cards" heads={[""]} rows={splits} />,
   progress: <Matrix title="Progress and spinner" layout="cards" heads={[""]} rows={busy} />,
   empty: <Matrix title="Empty state" layout="cards" heads={[""]} rows={empties} />,
+  badge: <Matrix title="Badge" layout="cards" heads={[""]} rows={badges} />,
 };
 
 /** `bun run gallery knob` builds the page of one component. */

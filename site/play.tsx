@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { read } from "../system/core";
 import {
+  Badge,
   Button,
   Card,
   Checkbox,
@@ -18,6 +19,7 @@ import {
   Knob,
   List,
   Menu,
+  Menubar,
   type MenuEntry,
   Meter,
   NumberField,
@@ -34,6 +36,7 @@ import {
   System,
   Tabs,
   Text,
+  TextArea,
   TextField,
   Toggle,
   Toolbar,
@@ -507,6 +510,23 @@ const App = () => {
             />
           )}
         </Collapsible>
+      </Card>
+      <Card title="Notes" action={<Badge>{takes.length}</Badge>}>
+        <Menubar
+          label="Sound Tools"
+          menus={[
+            { label: "File", items: learn },
+            { label: "Track", items: track },
+            { label: "Help", disabled: true, items: learn },
+          ]}
+        />
+        <TextArea label="Notes" placeholder="What is this take" description="Kept with the take." onBlur={(event) => setLast(`Saved notes: ${event.target.value.split("\n").length} lines`)} />
+        <Row gap="sm">
+          <Badge>Beta</Badge>
+          <Badge tone="success">Saved</Badge>
+          <Badge tone="warning">Clipping</Badge>
+          <Badge tone="error">Offline</Badge>
+        </Row>
       </Card>
       <div className="window">
         <Split

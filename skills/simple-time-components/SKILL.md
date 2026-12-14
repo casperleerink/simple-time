@@ -23,9 +23,11 @@ A screen is built from these components and from nothing else.
 | Fader | A value that is slid: a level, or a parameter that needs a long and exact travel. It can show the level behind it. |
 | Meter | A level that is only shown: how loud, how much is taken away, how much of something is used. |
 | Readout | A value that is only read, under its name. |
+| Badge | A word or a count on a thing: the state it is in, or how many it holds. |
 | Progress | That a task is under way: a bar when it is known how far it is or the task has a name, a spinner when there is only room to say it is busy. |
 | Empty state | What a place says when it holds nothing, and the one thing to do about it. |
 | Text field | One line of typed text. |
+| Text area | Several lines of typed text, like a note. |
 | Number field | A number that has to be exact: typed, stepped, or changed by dragging its name. |
 | Select | One of a short list of options that need not all be in view. |
 | Combobox | One of a long list of options, found by typing. |
@@ -43,6 +45,7 @@ A screen is built from these components and from nothing else.
 | Tree | A list whose rows hold rows, like folders. |
 | Scroll area | A window on something that is too long to show whole. |
 | Menu | The actions on a thing, behind a button or a right click. |
+| Menubar | Every menu of an app in one row, at the top of its window. |
 | Popover | A few controls that hang from the button that opened them. |
 | Tooltip | The name of a control that shows only an icon, with its shortcut. |
 | Dialog | A question or a short task that takes the page over until it is answered. |

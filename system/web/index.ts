@@ -1,4 +1,5 @@
 export { type IconName, read, type Unit } from "../core";
+export * from "./badge";
 export * from "./button";
 export * from "./card";
 export * from "./choice";
@@ -23,6 +24,7 @@ export * from "./segmented-control";
 export * from "./select";
 export * from "./split";
 export * from "./tabs";
+export * from "./text-area";
 export * from "./text-field";
 export { type ToastOptions, toast } from "./toast";
 export * from "./toggle";

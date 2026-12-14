@@ -1,6 +1,8 @@
 import {
   actions,
+  type BadgeTone,
   type Box,
+  badge,
   boxed,
   button,
   type Color,
@@ -29,6 +31,7 @@ import {
   type MenuSize,
   type MeterKind,
   menu,
+  menubar,
   meter,
   motion,
   nested,
@@ -171,6 +174,11 @@ const PF = `[data-part="palette-field"]`;
 const typed = `:is(${G},${PF})`;
 const words = (part: string, line: Words) => `${F} [data-slot="field-${part}"]{margin:0;${written(line)}}`;
 const invalid = `${F}[data-invalid] ${G}`;
+const TA = `[data-slot="textarea"]`;
+const area = boxed(field.area.size);
+/** The room above and below the lines of a text area: what one line has in the box of a text field. */
+const areaPad = (area.height - text[area.text].line) / 2;
+const lines = (count: number | string) => `calc(${count}*${px(text[area.text].line)} + ${px(2 * areaPad)})`;
 const typedIn = (group: string, look: Look) => [filled(group, look), ...outlined(group, look, { hover: ":hover:not([data-disabled])", focus: ":has(input:focus-visible)" })];
 
 const fields = [
@@ -186,6 +194,11 @@ const fields = [
   ...field.input.sizes.flatMap((size) => sized(`${G}[data-size="${size}"]`, boxed(size), field.input.weight)),
   ...typedIn(G, field.input.looks.valid),
   ...typedIn(invalid, field.input.looks.invalid),
+  `${TA}{box-sizing:border-box;display:block;width:100%;min-height:${lines(`var(--rows,${field.area.rows})`)};max-height:${lines(field.area.most)};margin:0;padding:${px(areaPad)} ${px(area.padX + area.labelPad)};border:0;outline:0;border-radius:${ref("radius", field.input.radius)};resize:none;${type(area.text, field.input.weight)}}`,
+  `${TA}::placeholder{color:${ref("color", field.input.placeholder)};opacity:1}`,
+  filled(TA, field.input.looks.valid),
+  ...outlined(TA, field.input.looks.valid, { hover: ":hover:not([data-disabled])", focus: ":focus-visible" }),
+  ...outlined(`${F}[data-invalid] ${TA}`, field.input.looks.invalid, { hover: ":hover:not([data-disabled])", focus: ":focus-visible" }),
 ];
 
 const steppers = (group: string) => `${group} :is([data-slot="number-input-decrement"],[data-slot="number-input-increment"])`;
@@ -354,7 +367,7 @@ const cards = [
   `${card} [data-part="card-words"]{display:flex;flex-direction:column;min-width:0;padding-top:${px((head - text[panel.card.title.text].line) / 2)}}`,
   `${card} [data-part="card-title"]{margin:0;${written(panel.card.title)}}`,
   `${card} [data-part="card-description"]{margin:0;${written(panel.card.description)}}`,
-  `${card} [data-part="card-action"]{display:flex;flex:none;align-items:center;gap:${px(toolbar.gap)};margin-right:${px(-control.sizes[panel.card.head].padX)}}`,
+  `${card} [data-part="card-action"]{display:flex;flex:none;align-items:center;gap:${px(toolbar.gap)};min-height:${px(head)};margin-right:${px(-control.sizes[panel.card.head].padX)}}`,
   `${card} [data-part="card-action"]:has([data-icon-only]:nth-last-child(1 of :not([data-slot="tooltip-content"]))){margin-right:${px(-boxed(panel.card.head).padX)}}`,
   `${body}{display:flex;flex:1 1 auto;flex-direction:column;gap:${px(gaps[panel.card.body])};min-width:0}`,
   `${card} [data-part="card-actions"]{display:flex;justify-content:flex-end;gap:${px(actions.gap)};margin-top:auto}`,
@@ -516,6 +529,20 @@ const menus = [
       `${here} ${groupLabel}[data-inset]{padding-left:${px(start + led)}}`,
     ];
   }),
+];
+
+const menubars = [`[data-slot="menubar"]{display:inline-flex;flex:none;align-items:center;gap:${px(menubar.gap)}}`];
+
+const BG = `[data-part="badge"]`;
+
+const badges = [
+  `${BG}{box-sizing:border-box;display:inline-flex;flex:none;align-items:center;justify-content:center;gap:${px(badge.gap)};min-width:${px(badge.height)};height:${px(badge.height)};padding:0 ${px(badge.padX)};border-radius:${ref("radius", badge.radius)};white-space:nowrap;${written(badge.words)}}`,
+  filled(BG, badge.look),
+  `${BG} [data-part="label"]{padding:0 ${px(badge.labelPad)}}`,
+  `${BG}:not([data-tone]) [data-part="label"]{padding:0}`,
+  `${BG} [data-part="badge-dot"]{flex:none;width:${px(badge.dot)};height:${px(badge.dot)};border-radius:${ref("radius", "full")}}`,
+  `[data-part="card-action"]:has(>${BG}:last-child){margin-right:0}`,
+  ...(Object.keys(badge.tones) as BadgeTone[]).map((tone) => `${BG}[data-tone="${tone}"] [data-part="badge-dot"]{background-color:${ref("color", badge.tones[tone])}}`),
 ];
 
 const ST = `[data-slot="select-trigger"]`;
@@ -814,6 +841,8 @@ export const systemCss = [
   ...scrolls,
   ...reached,
   ...menus,
+  ...menubars,
+  ...badges,
   ...selects,
   ...tooltips,
   ...popovers,

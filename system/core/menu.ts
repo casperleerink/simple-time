@@ -36,3 +36,9 @@ export const menu = {
 };
 
 export type MenuSize = (typeof menu.sizes)[number];
+
+/**
+ * Every menu of an app in one row. The names of the menus are quiet buttons of the size `size`, `gap` apart, and each menu hangs under its name.
+ * The keyboard enters the row once and walks the names with the arrow keys. While one menu is open, the pointer on another name opens that one instead.
+ */
+export const menubar = { size: "sm", rows: "md", gap: 2 } as const satisfies { size: ControlSize; rows: MenuSize; gap: Space };
